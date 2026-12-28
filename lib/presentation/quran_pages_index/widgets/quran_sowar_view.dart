@@ -78,13 +78,18 @@ class QuranSowarView extends StatelessWidget {
               buildWhen: (previous, current) =>
                   previous.sowarList != current.sowarList,
               builder: (context, state) {
+                // A search shortens the list, so the number comes from the
+                // full list, not from the row.
+                final allSurahNames = QuranPagesIndexUseCase.getAllSurahNames(
+                  context: context,
+                );
                 return ListView.builder(
                   itemCount: state.sowarList.length,
                   itemBuilder: (context, index) {
                     final surahName = state.sowarList[index];
                     final isCurrent = currentSowrahName == surahName;
                     return SowrahTileView(
-                      index: index,
+                      index: allSurahNames.indexOf(surahName),
                       sowrahName: surahName,
                       isCurrentPage: isCurrent,
                       sowrahType: QuranPagesIndexUseCase.getSurahType(
