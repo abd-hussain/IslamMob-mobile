@@ -73,11 +73,10 @@ class SettingBottomSheet {
                 title: localize.changeLocationSettings,
                 color: const Color(0xff008480),
                 onPressed: () async {
-                  final navigator = Navigator.of(context, rootNavigator: true);
                   await locator<IslamPreferences>().saveMultiValue(
                     data: {
                       DatabaseFieldInBoardingStageConstant.finishInBoarding:
-                          null,
+                          false,
                       DatabaseFieldInBoardingStageConstant.inBoardingStage: 0,
                     },
                   );

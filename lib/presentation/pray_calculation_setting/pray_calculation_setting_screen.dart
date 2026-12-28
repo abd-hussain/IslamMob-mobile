@@ -130,7 +130,7 @@ class PrayCalculationSettingScreen extends StatelessWidget {
                 final navigator = Navigator.of(context, rootNavigator: true);
                 await locator<IslamPreferences>().saveMultiValue(
                   data: {
-                    DatabaseFieldInBoardingStageConstant.finishInBoarding: null,
+                    DatabaseFieldInBoardingStageConstant.finishInBoarding: false,
                     DatabaseFieldInBoardingStageConstant.inBoardingStage: 0,
                   },
                 );

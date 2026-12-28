@@ -54,6 +54,7 @@
       options: [UIApplication.OpenURLOptionsKey : Any] = [:]
     ) -> Bool {
       return GIDSignIn.sharedInstance.handle(url)
+        || super.application(app, open: url, options: options)
     }
 
     // // MARK: - Background Fetch (iOS < 13)
@@ -112,8 +113,10 @@
         appWindow.makeKeyAndVisible()
       }
 
-      if !connectionOptions.urlContexts.isEmpty {
-        super.scene(scene, openURLContexts: connectionOptions.urlContexts)
+      // Opened by a link while closed: iOS gives the link only to the scene. Hand it to
+      // the app delegate, which serves both Google Sign-In and the plugins.
+      for context in connectionOptions.urlContexts {
+        _ = appDelegate?.application(UIApplication.shared, open: context.url, options: [:])
       }
     }
   }

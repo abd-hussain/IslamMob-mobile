@@ -3,6 +3,7 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
+import 'package:islam_app/domain/extensions/share_origin.dart';
 import 'package:islam_app/domain/model/hisn_al_muslim.dart';
 import 'package:islam_app/presentation/hisn_al_muslim/details/bloc/hisn_al_muslim_details_bloc.dart';
 import 'package:islam_app/presentation/hisn_al_muslim/details/widgets/hisn_al_muslim_text_view.dart';
@@ -174,15 +175,19 @@ class _HisnAlMuslimDetailsScreenState extends State<HisnAlMuslimDetailsScreen> {
     BuildContext context,
     HisnAlMuslimDetailsState state,
   ) {
-    return IconButton(
-      onPressed: () => context.read<HisnAlMuslimDetailsBloc>().add(
-        HisnAlMuslimDetailsEvent.shareItem(
-          title: state.isRtlLanguage
-              ? state.item?.title.ar ?? ""
-              : state.item?.title.en ?? "",
+    // Builder: the context of the button itself, for its place on screen.
+    return Builder(
+      builder: (buttonContext) => IconButton(
+        onPressed: () => context.read<HisnAlMuslimDetailsBloc>().add(
+          HisnAlMuslimDetailsEvent.shareItem(
+            title: state.isRtlLanguage
+                ? state.item?.title.ar ?? ""
+                : state.item?.title.en ?? "",
+            origin: buttonContext.shareOrigin,
+          ),
         ),
+        icon: const Icon(Icons.ios_share_rounded),
       ),
-      icon: const Icon(Icons.ios_share_rounded),
     );
   }
 }

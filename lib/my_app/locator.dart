@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:islam_app/domain/repository/local_notifications.dart';
+import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/application_version_usecase.dart';
 import 'package:islam_app/domain/usecase/download_file_usecase.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
@@ -48,6 +49,8 @@ Future<void> setupLocator() async {
   locator.registerSingleton<IslamPreferences>(
     await IslamPreferencesImpl.create(),
   );
+
+  locator.registerSingleton<PraySettingsChanges>(PraySettingsChanges());
 
   // UseCases
   locator.registerSingleton<TimingUseCase>(TimingUseCase());

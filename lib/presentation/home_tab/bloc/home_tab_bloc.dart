@@ -66,6 +66,8 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
     Emitter<HomeTabState> emit,
   ) async {
     await _fetchPermissions();
+    // The tab was built again while the location was being read.
+    if (isClosed) return;
 
     scrollController.addListener(_scrollListener);
     initializePrayerTimings();
@@ -92,9 +94,11 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
         .checkLocationPermission();
     final PermissionStatus notificationStatus =
         await Permission.notification.status;
+    if (isClosed) return;
 
     if (locationStatus) {
       await _updateLocation();
+      if (isClosed) return;
       add(HomeTabEvent.updateShowingLocationView(false));
     } else {
       add(HomeTabEvent.updateShowingLocationView(true));

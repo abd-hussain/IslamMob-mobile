@@ -128,13 +128,13 @@ return shareItem(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( HisnAlMuslimModel? item)?  fillInitialValue,TResult Function()?  updateFavoriteItem,TResult Function( String description)?  updateTextToShare,TResult Function( String title)?  shareItem,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( HisnAlMuslimModel? item)?  fillInitialValue,TResult Function()?  updateFavoriteItem,TResult Function( String description)?  updateTextToShare,TResult Function( String title,  Rect? origin)?  shareItem,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FillInitialValue() when fillInitialValue != null:
 return fillInitialValue(_that.item);case _UpdateFavoriteItem() when updateFavoriteItem != null:
 return updateFavoriteItem();case _UpdateTextToShare() when updateTextToShare != null:
 return updateTextToShare(_that.description);case _ShareItem() when shareItem != null:
-return shareItem(_that.title);case _:
+return shareItem(_that.title,_that.origin);case _:
   return orElse();
 
 }
@@ -152,13 +152,13 @@ return shareItem(_that.title);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( HisnAlMuslimModel? item)  fillInitialValue,required TResult Function()  updateFavoriteItem,required TResult Function( String description)  updateTextToShare,required TResult Function( String title)  shareItem,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( HisnAlMuslimModel? item)  fillInitialValue,required TResult Function()  updateFavoriteItem,required TResult Function( String description)  updateTextToShare,required TResult Function( String title,  Rect? origin)  shareItem,}) {final _that = this;
 switch (_that) {
 case _FillInitialValue():
 return fillInitialValue(_that.item);case _UpdateFavoriteItem():
 return updateFavoriteItem();case _UpdateTextToShare():
 return updateTextToShare(_that.description);case _ShareItem():
-return shareItem(_that.title);case _:
+return shareItem(_that.title,_that.origin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -175,13 +175,13 @@ return shareItem(_that.title);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( HisnAlMuslimModel? item)?  fillInitialValue,TResult? Function()?  updateFavoriteItem,TResult? Function( String description)?  updateTextToShare,TResult? Function( String title)?  shareItem,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( HisnAlMuslimModel? item)?  fillInitialValue,TResult? Function()?  updateFavoriteItem,TResult? Function( String description)?  updateTextToShare,TResult? Function( String title,  Rect? origin)?  shareItem,}) {final _that = this;
 switch (_that) {
 case _FillInitialValue() when fillInitialValue != null:
 return fillInitialValue(_that.item);case _UpdateFavoriteItem() when updateFavoriteItem != null:
 return updateFavoriteItem();case _UpdateTextToShare() when updateTextToShare != null:
 return updateTextToShare(_that.description);case _ShareItem() when shareItem != null:
-return shareItem(_that.title);case _:
+return shareItem(_that.title,_that.origin);case _:
   return null;
 
 }
@@ -369,10 +369,11 @@ as String,
 
 
 class _ShareItem implements HisnAlMuslimDetailsEvent {
-  const _ShareItem({required this.title});
+  const _ShareItem({required this.title, this.origin});
   
 
  final  String title;
+ final  Rect? origin;
 
 /// Create a copy of HisnAlMuslimDetailsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -384,16 +385,16 @@ _$ShareItemCopyWith<_ShareItem> get copyWith => __$ShareItemCopyWithImpl<_ShareI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShareItem&&(identical(other.title, title) || other.title == title));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShareItem&&(identical(other.title, title) || other.title == title)&&(identical(other.origin, origin) || other.origin == origin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,title);
+int get hashCode => Object.hash(runtimeType,title,origin);
 
 @override
 String toString() {
-  return 'HisnAlMuslimDetailsEvent.shareItem(title: $title)';
+  return 'HisnAlMuslimDetailsEvent.shareItem(title: $title, origin: $origin)';
 }
 
 
@@ -404,7 +405,7 @@ abstract mixin class _$ShareItemCopyWith<$Res> implements $HisnAlMuslimDetailsEv
   factory _$ShareItemCopyWith(_ShareItem value, $Res Function(_ShareItem) _then) = __$ShareItemCopyWithImpl;
 @useResult
 $Res call({
- String title
+ String title, Rect? origin
 });
 
 
@@ -421,10 +422,11 @@ class __$ShareItemCopyWithImpl<$Res>
 
 /// Create a copy of HisnAlMuslimDetailsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? title = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? title = null,Object? origin = freezed,}) {
   return _then(_ShareItem(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,
+as String,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as Rect?,
   ));
 }
 
