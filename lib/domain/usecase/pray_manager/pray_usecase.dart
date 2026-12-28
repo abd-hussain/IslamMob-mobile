@@ -5,6 +5,7 @@ import 'package:islam_app/domain/repository/pray_manager.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/all_pray_time_usecase.dart';
+import 'package:islam_app/domain/usecase/pray_manager/last_pray_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/next_pray_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_calculation_db_parser.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -71,6 +72,11 @@ class PrayUsecase {
   /// or null if no next prayer can be determined.
   DateTime? getNextPrayTime() {
     return NextPrayUsecase(_prayManager).nextPrayerTime();
+  }
+
+  /// Gets the last prayer whose time has come, at [now] or at this moment.
+  SalahTimeState getLastPrayType({DateTime? now}) {
+    return LastPrayUsecase(_prayManager).lastPrayerType(now: now);
   }
 
   /// Retrieves all prayer times for today as DateTime objects.
