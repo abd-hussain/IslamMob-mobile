@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import XCTest
 
 class RunnerTests: XCTestCase {
@@ -31,4 +32,15 @@ class RunnerTests: XCTestCase {
     wait(for: [firstFrame], timeout: 15)
   }
 
+  @MainActor
+  func testAdhanNotificationSetupAfterLaunch() throws {
+    let appDelegate = try XCTUnwrap(UIApplication.shared.delegate as? FlutterAppDelegate)
+    XCTAssertTrue(UNUserNotificationCenter.current().delegate === appDelegate)
+
+    for index in 1...9 {
+      let sound = "adhan\(index)"
+      XCTAssertNotNil(Bundle.main.url(forResource: sound, withExtension: "wav"),
+                      "Missing \(sound).wav in the app bundle")
+    }
+  }
 }
