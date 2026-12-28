@@ -15,12 +15,13 @@ class RunnerTests: XCTestCase {
     let window = try XCTUnwrap(delegate.window)
     XCTAssertTrue(window.windowScene === scene)
     XCTAssertTrue((application.delegate as? FlutterAppDelegate)?.window === window)
+    XCTAssertTrue(window.isKeyWindow)
 
     let controller = try XCTUnwrap(window.rootViewController as? FlutterViewController)
     for plugin in [
       "FlutterLocalNotificationsPlugin", "FLTFirebaseMessagingPlugin",
       "FLTGoogleMobileAdsPlugin", "GeolocatorPlugin", "FlutterDownloaderPlugin",
-      "PathProviderPlugin", "PdfxPlugin",
+      "PathProviderPlugin", "PdfxPlugin", "FlutterContactsPlugin",
     ] {
       XCTAssertTrue(controller.hasPlugin(plugin), "Missing plugin on the visible engine: \(plugin)")
     }

@@ -14,8 +14,11 @@
     ) -> Bool {
 
       setupLocalNotifications()
-      
-      // Register on Flutter 3.35's launch engine before Firebase observes app launch.
+
+      // Plugins look for the window while they register (flutter_contacts crashes without it).
+      makeFlutterWindow()
+
+      // Must stay in this method: Firebase waits for the end of app launch.
       GeneratedPluginRegistrant.register(with: self)
 
       // Assign UNUserNotificationCenter delegate on iOS >= 10
@@ -73,6 +76,15 @@
     //   task.setTaskCompleted(success: true)
     // }
 
+    // With scenes, iOS no longer makes the window before launch ends, so make it here.
+    // SceneDelegate shows it on screen.
+    private func makeFlutterWindow() {
+      let launchWindow = UIWindow(frame: UIScreen.main.bounds)
+      launchWindow.rootViewController =
+        UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+      window = launchWindow
+    }
+
     // MARK: - Flutter Local Notifications Setup
     private func setupLocalNotifications() {
       FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
@@ -89,25 +101,19 @@
     ) {
       super.scene(scene, willConnectTo: session, options: connectionOptions)
 
-      // Ads and file previews still look up the window through UIApplicationDelegate.
+      // Show the window made at launch. The app delegate keeps it if iOS drops the scene,
+      // so the next scene gets the same Flutter screen, with its plugins already registered.
       let appDelegate = UIApplication.shared.delegate as? FlutterAppDelegate
-      appDelegate?.window = window
-
-      // After a disconnect, Main can create a new engine instead of reusing the launch engine.
-      if let controller = window?.rootViewController as? FlutterViewController,
-         !controller.hasPlugin("FlutterLocalNotificationsPlugin") {
-        GeneratedPluginRegistrant.register(with: controller)
+      if let windowScene = scene as? UIWindowScene, let appWindow = appDelegate?.window {
+        if appWindow.windowScene !== windowScene {
+          appWindow.windowScene = windowScene
+        }
+        window = appWindow
+        appWindow.makeKeyAndVisible()
       }
 
       if !connectionOptions.urlContexts.isEmpty {
         super.scene(scene, openURLContexts: connectionOptions.urlContexts)
-      }
-    }
-
-    override func sceneDidDisconnect(_ scene: UIScene) {
-      let appDelegate = UIApplication.shared.delegate as? FlutterAppDelegate
-      if appDelegate?.window === window {
-        appDelegate?.window = nil
       }
     }
   }
