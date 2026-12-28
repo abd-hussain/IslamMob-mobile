@@ -5,13 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:internet_connection_checkup/internet_connection_checkup.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_refresh_service.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_local_notification_when_app_open_usecase.dart';
-import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
-import 'package:location_manager/location_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 part 'home_tab_bloc.freezed.dart';
@@ -59,16 +58,15 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
     on<_UpdateNextPrayTypeAndTime>(_handleUpdateNextPrayTypeAndTime);
   }
 
-  final LocationManagerBase _locationManager = LocationManagerBase();
-
   FutureOr<void> _initialize(
     _Initialize event,
     Emitter<HomeTabState> emit,
   ) async {
-    await _fetchPermissions();
-
     scrollController.addListener(_scrollListener);
+    // From the saved place, so the screen never waits for the location.
     initializePrayerTimings();
+
+    final permissions = _fetchPermissions();
 
     // Store context locally to avoid using it across async gaps
     final context = event.context;
@@ -79,6 +77,7 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
         context: context,
       );
     }
+    await permissions;
   }
 
   /// Initializes prayer timings and sets the next prayer type.
@@ -88,41 +87,17 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
   }
 
   Future<void> _fetchPermissions() async {
-    final bool locationStatus = await _locationManager
-        .checkLocationPermission();
+    final bool locationStatus = await locator<PlaceRefreshService>()
+        .checkPermission();
     final PermissionStatus notificationStatus =
         await Permission.notification.status;
+    // The tab was built again in the meantime.
+    if (isClosed) return;
 
-    if (locationStatus) {
-      await _updateLocation();
-      add(HomeTabEvent.updateShowingLocationView(false));
-    } else {
-      add(HomeTabEvent.updateShowingLocationView(true));
-    }
-
-    if (notificationStatus.isGranted) {
-      add(HomeTabEvent.updateShowingNotificationView(false));
-    } else {
-      add(HomeTabEvent.updateShowingNotificationView(true));
-    }
-  }
-
-  Future<void> _updateLocation() async {
-    // Request location details
-    final locationDetails = await _locationManager.getLocationDetails();
-    if (locationDetails.containsKey('error') == false) {
-      final location = LocationModel(
-        countryCode: (locationDetails['isoCountryCode'] as String?) ?? "",
-        country: (locationDetails['country'] as String?) ?? "",
-        city: (locationDetails['city'] as String?) ?? "",
-        subCity: (locationDetails['subCity'] as String?) ?? "",
-        street: (locationDetails['street'] as String?) ?? "",
-        latitude: (locationDetails['latitude'] as double?) ?? 0.0,
-        longitude: (locationDetails['longitude'] as double?) ?? 0.0,
-        thoroughfare: (locationDetails['thoroughfare'] as String?) ?? "",
-      );
-      await SetupUserSettingUseCase.setLocation(location);
-    }
+    add(HomeTabEvent.updateShowingLocationView(!locationStatus));
+    add(
+      HomeTabEvent.updateShowingNotificationView(!notificationStatus.isGranted),
+    );
   }
 
   /// Listens to scroll changes and updates the expanded status.

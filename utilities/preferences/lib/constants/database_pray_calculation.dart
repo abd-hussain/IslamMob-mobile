@@ -45,4 +45,19 @@ class DatabaseFieldPrayCalculationConstant {
 
   /// Key for storing the high latitude calculation method setting.
   static const String selectedHighLatitude = "selectedHighLatitude";
+
+  /// The country whose method, Asr school and high latitude rule were last
+  /// applied.
+  static const String praySettingsCountryCode = "praySettingsCountryCode";
+
+  /// Set when the user chose it by hand: it then stays in every country.
+  static const String calculationMethodChosenByHand =
+      "calculationMethodChosenByHand";
+  static const String madhabChosenByHand = "madhabChosenByHand";
+  static const String highLatitudeChosenByHand = "highLatitudeChosenByHand";
+
+  /// The phone's own UTC difference when the saved one was last taken from it,
+  /// in minutes, and when that was.
+  static const String lastDeviceUtcOffsetMinutes = "lastDeviceUtcOffsetMinutes";
+  static const String lastDeviceUtcOffsetAt = "lastDeviceUtcOffsetAt";
 }

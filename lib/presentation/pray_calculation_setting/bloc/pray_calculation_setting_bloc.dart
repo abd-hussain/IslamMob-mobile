@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/madhab.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
+import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -258,6 +259,13 @@ class PrayCalculationSettingBloc
     _SaveChanges event,
     Emitter<PrayCalculationSettingState> emit,
   ) async {
+    // What the user changes by hand stays when the country changes.
+    await CountryPraySettingsUseCase.rememberHandChoices(
+      calculationMethod: state.calculationMethod.toString(),
+      madhab: state.madhab.toString(),
+      highLatitude: state.hightLatitudeCaluclation.toString(),
+    );
+
     final saveMapping = {
       DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: state
           .timeZone

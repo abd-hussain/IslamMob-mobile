@@ -52,9 +52,12 @@ class HomeScreen extends StatelessWidget {
         ..add(HomeTabEvent.prepareNextSalahTypeAndTime()),
       child: BlocBuilder<HomeTabBloc, HomeTabState>(
         buildWhen: (previous, current) =>
-            previous.loadingStatus != current.loadingStatus,
+            previous.loadingStatus != current.loadingStatus ||
+            (previous.nextPrayDateTime == null) !=
+                (current.nextPrayDateTime == null),
         builder: (context, state) {
-          if (state.loadingStatus == const HomeScreenProcessState.loading()) {
+          if (state.loadingStatus == const HomeScreenProcessState.loading() ||
+              state.nextPrayDateTime == null) {
             return const Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(Color(0xff292929)),

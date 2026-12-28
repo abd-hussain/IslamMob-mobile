@@ -19,7 +19,7 @@ class LocationManagerBase {
 
     try {
       final position = await Geolocator.getCurrentPosition();
-      return await _getPlacemarkDetails(position);
+      return await _getPlacemarkDetails(position.latitude, position.longitude);
     } on PlatformException catch (e) {
       _logPlatformException(e);
     } catch (e) {
@@ -27,6 +27,68 @@ class LocationManagerBase {
     }
     return {'error': 'Error retrieving location'};
   }
+
+  /// Whether the location may be read now.
+  ///
+  /// Never asks for permission and never opens the phone's settings.
+  Future<bool> hasPermission() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return false;
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse;
+  }
+
+  /// Where the phone is now, or null without permission or without a fix.
+  ///
+  /// Never asks for permission. Medium accuracy is plenty for prayer times and
+  /// uses less battery. Works without the internet.
+  Future<({double latitude, double longitude})?> getCurrentCoordinates() async {
+    try {
+      if (!await hasPermission()) return null;
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 20),
+        ),
+      );
+      return (latitude: position.latitude, longitude: position.longitude);
+    } catch (e) {
+      LoggerManagerBase.logErrorMessage(error: e, message: 'No location');
+      return null;
+    }
+  }
+
+  /// The country and city of a position, or a map with an `error` key.
+  ///
+  /// Needs the internet.
+  Future<Map<String, dynamic>> getPlaceDetails(
+    double latitude,
+    double longitude,
+  ) async {
+    try {
+      // A lookup that never answers would block every later update.
+      return await _getPlacemarkDetails(
+        latitude,
+        longitude,
+      ).timeout(const Duration(seconds: 20));
+    } catch (e) {
+      LoggerManagerBase.logErrorMessage(error: e, message: 'No place name');
+      return {'error': 'Error retrieving place'};
+    }
+  }
+
+  /// The distance between two positions.
+  double distanceInMeters({
+    required double fromLatitude,
+    required double fromLongitude,
+    required double toLatitude,
+    required double toLongitude,
+  }) => Geolocator.distanceBetween(
+    fromLatitude,
+    fromLongitude,
+    toLatitude,
+    toLongitude,
+  );
 
   /// Checks and requests location permissions.
   Future<bool> checkLocationPermission() async {
@@ -63,17 +125,15 @@ class LocationManagerBase {
     }
 
     // ✅ If you reach here, you have permission & services are enabled
-    final position = await Geolocator.getCurrentPosition();
-    LoggerManagerBase.logInfo(message: "✅ Location: $position");
     return true;
   }
 
   /// Retrieves placemark details from coordinates.
-  Future<Map<String, dynamic>> _getPlacemarkDetails(Position position) async {
-    final placemarks = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
-    );
+  Future<Map<String, dynamic>> _getPlacemarkDetails(
+    double latitude,
+    double longitude,
+  ) async {
+    final placemarks = await placemarkFromCoordinates(latitude, longitude);
 
     if (placemarks.isNotEmpty) {
       final placemark = placemarks.first;
@@ -88,8 +148,8 @@ class LocationManagerBase {
         'thoroughfare': placemark.thoroughfare ?? 'Unknown',
         'subThoroughfare': placemark.subThoroughfare ?? 'Unknown',
         'name': placemark.name ?? 'Unknown',
-        'latitude': position.latitude,
-        'longitude': position.longitude,
+        'latitude': latitude,
+        'longitude': longitude,
       };
     }
 

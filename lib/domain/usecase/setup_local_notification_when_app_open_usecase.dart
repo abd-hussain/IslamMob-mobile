@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -47,8 +48,37 @@ class SetupLocalNotificationWhenAppOpenUseCase {
   /// Ensures only one countdown notification is scheduled to avoid duplicates.
   bool nextCounttdownNotificationScheduled = false;
 
+  static Future<void>? _running;
+  static int _latestRequest = 0;
+  static BuildContext? _latestContext;
+
   /// Entry method: cancels existing notifications, then schedules new ones.
+  ///
+  /// Only one plan runs at a time, so an older one (for the old place) can
+  /// never write over a newer one. Requests that pile up meanwhile become one.
   Future<void> call({required BuildContext context}) async {
+    final request = ++_latestRequest;
+    _latestContext = context;
+    while (_running != null) {
+      await _running;
+    }
+
+    // Nothing is cancelled unless this request can also schedule again.
+    if (!context.mounted) return;
+    // A newer request does the same work, if its screen is still there.
+    if (request != _latestRequest && (_latestContext?.mounted ?? false)) return;
+
+    final done = Completer<void>();
+    _running = done.future;
+    try {
+      await _plan(context);
+    } finally {
+      _running = null;
+      done.complete();
+    }
+  }
+
+  Future<void> _plan(BuildContext context) async {
     // 1. Cancel all existing notifications
     await _localNotificationRepository.cancelAllNotifications();
 
@@ -322,6 +352,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     required DateTime time,
     required NotificationTypeState type,
   }) async {
+    // The screen that asked was replaced: the new one plans everything again.
+    if (!context.mounted) return 0;
+
     if (time.isAfter(DateTime.now())) {
       await _localNotificationRepository.scheduleNotification(
         id: _notificationCount++,
@@ -336,7 +369,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
       }
 
       // Optionally handle countdown on Android
-      if (Platform.isAndroid && !nextCounttdownNotificationScheduled) {
+      if (Platform.isAndroid &&
+          context.mounted &&
+          !nextCounttdownNotificationScheduled) {
         if (type == const NotificationTypeStateFajir() ||
             type == const NotificationTypeStateZuhr() ||
             type == const NotificationTypeStateAsr() ||

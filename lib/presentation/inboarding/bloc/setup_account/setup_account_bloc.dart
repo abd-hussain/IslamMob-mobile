@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
 
 part 'setup_account_bloc.freezed.dart';
@@ -46,6 +47,7 @@ class SetupAccountBloc extends Bloc<SetupAccountEvent, SetupAccountState> {
     await SetupUserSettingUseCase.setupMadhabByCountryCode();
     await SetupUserSettingUseCase.setupPrayCalculationMethod();
     await SetupUserSettingUseCase.setupHighLatitudeRule();
+    await CountryPraySettingsUseCase.followCountry();
   }
 
   FutureOr<void> _setup(_Setup event, Emitter<SetupAccountState> emit) async {

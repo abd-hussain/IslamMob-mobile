@@ -128,6 +128,11 @@ class SetupUserSettingUseCase {
             hours.toString(),
         DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin:
             minutes.toString(),
+        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes:
+            offset.inMinutes,
+        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetAt: now
+            .toUtc()
+            .toIso8601String(),
       },
     );
   }
