@@ -15,7 +15,7 @@
 
       setupLocalNotifications()
       
-      // Register Flutter plugins
+      // Register on Flutter 3.35's launch engine before Firebase observes app launch.
       GeneratedPluginRegistrant.register(with: self)
 
       // Assign UNUserNotificationCenter delegate on iOS >= 10
@@ -80,6 +80,38 @@
       }
     }
   }
+
+  final class SceneDelegate: FlutterSceneDelegate {
+    override func scene(
+      _ scene: UIScene,
+      willConnectTo session: UISceneSession,
+      options connectionOptions: UIScene.ConnectionOptions
+    ) {
+      super.scene(scene, willConnectTo: session, options: connectionOptions)
+
+      // Ads and file previews still look up the window through UIApplicationDelegate.
+      let appDelegate = UIApplication.shared.delegate as? FlutterAppDelegate
+      appDelegate?.window = window
+
+      // After a disconnect, Main can create a new engine instead of reusing the launch engine.
+      if let controller = window?.rootViewController as? FlutterViewController,
+         !controller.hasPlugin("FlutterLocalNotificationsPlugin") {
+        GeneratedPluginRegistrant.register(with: controller)
+      }
+
+      if !connectionOptions.urlContexts.isEmpty {
+        super.scene(scene, openURLContexts: connectionOptions.urlContexts)
+      }
+    }
+
+    override func sceneDidDisconnect(_ scene: UIScene) {
+      let appDelegate = UIApplication.shared.delegate as? FlutterAppDelegate
+      if appDelegate?.window === window {
+        appDelegate?.window = nil
+      }
+    }
+  }
+
     // MARK: - Register Plugins for FlutterDownloader
     private func registerPlugins(registry: FlutterPluginRegistry) {
       if !registry.hasPlugin("FlutterDownloaderPlugin") {
