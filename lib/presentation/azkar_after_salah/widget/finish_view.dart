@@ -8,10 +8,9 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 /// Widget displayed when all post-prayer azkar have been completed.
 ///
 /// This widget provides a completion interface for the azkar after salah
-/// (post-prayer remembrances), showing congratulatory messages and options
-/// for continuing the spiritual practice. It features:
+/// (post-prayer remembrances), showing a completion message and an option to
+/// start again. It features:
 /// - **Completion message** acknowledging the finished azkar session
-/// - **Islamic blessing** with "May Allah accept" message
 /// - **Reset functionality** to start a new azkar session
 /// - **Elegant design** with rounded corners and subtle shadows
 ///
@@ -22,14 +21,13 @@ class AzkarFinishView extends StatelessWidget {
   /// Creates an [AzkarFinishView] widget.
   ///
   /// This widget displays the completion interface for post-prayer azkar
-  /// with congratulatory messages and reset functionality.
+  /// with a completion message and reset functionality.
   const AzkarFinishView({super.key});
 
   /// Builds the azkar completion view with messages and reset button.
   ///
   /// This method constructs a completion interface featuring:
-  /// - Congratulatory message for completing the azkar
-  /// - Islamic blessing message (May Allah accept)
+  /// - Message that the azkar are finished
   /// - Reset button to start a new azkar session
   /// - Elegant container design with Islamic-appropriate styling
   ///
@@ -62,12 +60,6 @@ class AzkarFinishView extends StatelessWidget {
               CustomText(
                 title: localize.youfinishazkarTitle,
                 fontSize: 14,
-                color: const Color(0xff444444),
-                fontWeight: FontWeight.bold,
-              ),
-              CustomText(
-                title: localize.mayAllaAcept,
-                fontSize: 20,
                 color: const Color(0xff444444),
                 fontWeight: FontWeight.bold,
               ),

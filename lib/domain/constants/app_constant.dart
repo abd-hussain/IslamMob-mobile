@@ -27,24 +27,31 @@ class AppConstant {
   /// that should be displayed in the app bar or page header.
   static const String pageTitle = 'pageTitle';
 
-  /// Direct link to the Islam Mob app on the Google Play Store.
+  /// Plain link to the app on Google Play, for everything that is not an
+  /// invitation, such as sharing from Hisn al-Muslim.
   ///
-  /// This URL is used for:
-  /// - App sharing functionality
-  /// - Directing users to download or rate the app
-  /// - Update notifications and prompts
-  /// - External marketing and promotional materials
+  /// Never add a campaign label here: use [androidInviteLink].
   static const String androidAppLink =
       'https://play.google.com/store/apps/details?id=com.islammob.app';
 
-  /// Direct link to the Islam Mob app on the Apple App Store.
+  /// Plain link to the app on the Apple App Store, for everything that is not
+  /// an invitation.
   ///
-  /// This URL is used for:
-  /// - App sharing functionality on iOS devices
-  /// - Directing users to download or rate the app
-  /// - Update notifications and prompts
-  /// - External marketing and promotional materials
+  /// Never add a campaign link here: use [iOSInviteLink].
   static const String iOSAppLink = 'https://apps.apple.com/app/id6670502375';
+
+  /// The Google Play link sent when a user invites somebody to the app.
+  ///
+  /// A campaign label goes here, so store visits from invitations can be
+  /// counted. It must be one fixed value, the same for every user. It has no
+  /// label yet.
+  static const String androidInviteLink = androidAppLink;
+
+  /// The App Store link sent when a user invites somebody to the app.
+  ///
+  /// Replace the value with the campaign link created in App Store Connect,
+  /// exactly as Apple gives it. Until then it is the plain link.
+  static const String iOSInviteLink = iOSAppLink;
 
   /// The unique App Store identifier for the iOS version of Islam Mob.
   ///

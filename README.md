@@ -2,6 +2,8 @@
 
 All Muslim Application
 
+There are two apps, one for testing and one for everybody: see [docs/two-apps.md](docs/two-apps.md).
+
 ## Languages
 
 The languages spoken by Muslims around the world vary significantly depending on the region and population. Here are some of the major languages used by Muslim communities:

@@ -1,9 +1,20 @@
 # Fastlane configuration
 # Docs: https://docs.fastlane.tools
+#
+# FLAVOR=prod (or empty): the app in the stores, com.islammob.app, scheme Runner.
+# FLAVOR=dev: the testers' app, com.islammob.app.dev, scheme dev.
 
 default_platform(:ios)
 
 platform :ios do
+  def app
+    case (ENV["FLAVOR"].to_s.empty? ? "prod" : ENV["FLAVOR"])
+    when "prod" then { id: "com.islammob.app", scheme: "Runner", flutter: [] }
+    when "dev" then { id: "com.islammob.app.dev", scheme: "dev", flutter: ["--flavor", "dev"] }
+    else UI.user_error!("FLAVOR must be prod or dev, not #{ENV['FLAVOR']}")
+    end
+  end
+
   desc "Set Info.plist Version and Build Number from pubspec via flutter_version"
   lane :set_full_version do
     version = flutter_version() # from fastlane-plugin-flutter_version
@@ -23,16 +34,19 @@ platform :ios do
     ].gsub(/\s+/, ' ').strip
   end
 
-  desc "Build and upload a new beta to TestFlight"
-  lane :deploy do
+  def build_signed
     set_full_version()
+    # Flutter writes which app it is, and its version, before Xcode builds it.
+    Dir.chdir(File.expand_path("../..", __dir__)) { sh("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *app[:flutter]) }
     setup_ci if is_ci
     cocoapods(clean_install: is_ci)
 
     match(
       type: "appstore",
-      readonly: is_ci,
-      app_identifier: ["com.islammob.app"],
+      # The testers' app may make its own signing profile the first time. The app in the stores never does that here.
+      readonly: is_ci && app[:scheme] != "dev",
+      api_key_path: (app[:scheme] == "dev" ? File.expand_path("../app_store_connect.json", __dir__) : nil),
+      app_identifier: [app[:id]],
       team_id: "DX9H87DTX5"
     )
 
@@ -41,22 +55,26 @@ platform :ios do
 
     build_app(
       workspace: "Runner.xcworkspace",
-      scheme: "Runner",
+      scheme: app[:scheme],
       destination: "generic/platform=iOS",
       archive_path: "../build/ios/Runner.xcarchive",
       output_directory: "../build/ios/Runner",
+      output_name: "Runner.ipa",
       export_method: "app-store",
       xcargs: signing_xcargs,
       export_options: {
         # keep profile mapping only for export step (app target)
-        provisioningProfiles: {
-          "com.islammob.app" => "match AppStore com.islammob.app"
-        }
+        provisioningProfiles: { app[:id] => "match AppStore #{app[:id]}" }
       }
     )
+  end
 
+  desc "Build and upload a new beta to TestFlight"
+  lane :deploy do
+    build_signed
     upload_to_testflight(
       api_key_path: "./app_store_connect.json",
+      app_identifier: app[:id],
       ipa: "../build/ios/Runner/Runner.ipa",
       skip_waiting_for_build_processing: true
     )
@@ -64,35 +82,7 @@ platform :ios do
 
   desc "Build iOS archive only (no upload)"
   lane :build_archive do
-    set_full_version()
-    setup_ci if is_ci
-    cocoapods(clean_install: is_ci)
-
-    match(
-      type: "appstore",
-      readonly: is_ci,
-      app_identifier: ["com.islammob.app"],
-      team_id: "DX9H87DTX5"
-    )
-
-    ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] = "120"
-    ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"]  = "6"
-
-    build_app(
-      workspace: "Runner.xcworkspace",
-      scheme: "Runner",
-      destination: "generic/platform=iOS",
-      archive_path: "../build/ios/Runner.xcarchive",
-      output_directory: "../build/ios/Runner",
-      export_method: "app-store",
-      xcargs: signing_xcargs,
-      export_options: {
-        provisioningProfiles: {
-          "com.islammob.app" => "match AppStore com.islammob.app"
-        }
-      }
-    )
-
+    build_signed
     puts "✅ iOS archive built successfully at ../build/ios/Runner/Runner.ipa"
   end
 end

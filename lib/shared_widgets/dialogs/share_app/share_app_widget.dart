@@ -100,7 +100,7 @@ class ShareAppDialogWidget extends StatelessWidget {
                           final origin = buttonContext.shareOrigin;
                           Navigator.of(context, rootNavigator: true).pop();
                           await Share.share(
-                            "${localize.shareMessageBody} \n Android : ${AppConstant.androidAppLink} \n iOS : ${AppConstant.iOSAppLink}",
+                            "${localize.shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}",
                             subject: localize.shareMessageTitle,
                             sharePositionOrigin: origin,
                           );

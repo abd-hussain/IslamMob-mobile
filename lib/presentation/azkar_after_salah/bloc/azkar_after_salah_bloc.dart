@@ -36,8 +36,10 @@ class AzkarAfterSalahBloc
     on<_IncrementCounter>(_incrementCounter);
   }
 
-  /// Checks if all counters are filled.
+  /// Checks if all counters are filled. A list that has not loaded yet is not
+  /// finished.
   bool isCounterFilled() =>
+      state.azkarList.isNotEmpty &&
       state.azkarList.every((zeker) => zeker.currentCount >= zeker.maxCount);
 
   FutureOr<void> _resetCounter(
