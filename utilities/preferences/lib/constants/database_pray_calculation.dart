@@ -57,7 +57,10 @@ class DatabaseFieldPrayCalculationConstant {
   static const String highLatitudeChosenByHand = "highLatitudeChosenByHand";
 
   /// The phone's own UTC difference when the saved one was last taken from it,
-  /// in minutes, and when that was.
+  /// in minutes.
   static const String lastDeviceUtcOffsetMinutes = "lastDeviceUtcOffsetMinutes";
-  static const String lastDeviceUtcOffsetAt = "lastDeviceUtcOffsetAt";
+
+  /// The time zone of the saved place: the phone's UTC difference there in
+  /// January and in July, in minutes, such as "120,180".
+  static const String placeZoneOffsets = "placeZoneOffsets";
 }

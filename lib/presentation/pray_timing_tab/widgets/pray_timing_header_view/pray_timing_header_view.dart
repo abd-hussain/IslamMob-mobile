@@ -144,6 +144,14 @@ class PrayTimingHeaderView extends StatelessWidget {
 
   /// Builds the location information.
   Widget _buildLocationInfo(PrayTimingHeaderBloc bloc) {
+    // Without internet a new position has no name yet.
+    final names = [
+      bloc.currentSubCity(),
+      bloc.currentCity(),
+      bloc.currentCountry(),
+    ].where((name) => name.isNotEmpty).join(', ');
+    if (names.isEmpty) return const SizedBox.shrink();
+
     return Container(
       decoration: _blackOverlayDecoration(),
       padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -152,11 +160,7 @@ class PrayTimingHeaderView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.location_on, color: Color(0xff008480), size: 12),
-          CustomText(
-            title:
-                "${bloc.currentSubCity()}, ${bloc.currentCity()}, ${bloc.currentCountry()}",
-            fontSize: 10,
-          ),
+          CustomText(title: names, fontSize: 10),
         ],
       ),
     );

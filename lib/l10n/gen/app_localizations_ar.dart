@@ -986,9 +986,6 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get highLatitudeDetails => 'طريقة الحساب في مناطق خطوط العرض المرتفعة';
 
   @override
-  String get hightLatitudeCaluclationNone => 'لا أحد';
-
-  @override
   String get hightLatitudeCaluclationAngleBasedMethod =>
       'الطريقة المعتمدة على الزاوية';
 
@@ -1261,6 +1258,10 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get changeLocationSettings => 'تغيير الموقع';
+
+  @override
+  String get locationUnknownNote =>
+      'تعذّر تحديد موقعك. المواقيت المعروضة لآخر مكان محفوظ.';
 
   @override
   String get onboardingSetupAccountMessage1 => 'الحمد لله، أنت جاهز للبدء!';

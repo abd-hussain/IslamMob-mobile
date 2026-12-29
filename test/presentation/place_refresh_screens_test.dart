@@ -1,19 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:islam_app/domain/sealed/high_latitude_method.dart';
+import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
 import 'package:islam_app/domain/services/place_refresh_service.dart';
+import 'package:islam_app/domain/services/pray_settings_changes.dart';
+import 'package:islam_app/domain/usecase/calculation_setting_usecase.dart';
+import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_local_notification_when_app_open_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/home_tab/bloc/home_tab_bloc.dart';
+import 'package:islam_app/presentation/home_tab/home_screen.dart';
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_salah_view.dart';
+import 'package:islam_app/presentation/pray_calculation_setting/bloc/pray_calculation_setting_bloc.dart';
+import 'package:islam_app/presentation/pray_calculation_setting/pray_calculation_setting_screen.dart';
+import 'package:islam_app/presentation/pray_calculation_setting/widgets/pray_calculation_header_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/salah_timing_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/widgets/salah_box.dart';
+import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 import 'package:islam_app/shared_widgets/refresh_place_on_open.dart';
 import 'package:islam_app/shared_widgets/reload_on_pray_settings_change.dart';
 import 'package:preferences/preferences.dart';
@@ -37,6 +48,7 @@ class _HomeHeader extends StatelessWidget {
       ..add(HomeTabEvent.initialize(context))
       ..add(HomeTabEvent.prepareNextSalahTypeAndTime()),
     child: BlocBuilder<HomeTabBloc, HomeTabState>(
+      buildWhen: HomeScreen.cardChanged,
       builder: (context, state) => state.nextPrayDateTime == null
           ? const SizedBox()
           : SingleChildScrollView(
@@ -97,9 +109,129 @@ void main() {
       RoutesConstants.homeScreen,
       RoutesConstants.prayTimesScreen,
       RoutesConstants.calenderScreen,
+      RoutesConstants.prayCalculationSettingScreen,
     ]) {
       expect(routes[route], isA<ReloadOnPraySettingsChange>(), reason: route);
     }
+  });
+
+  test('the Home card is built again when the name or time changes', () {
+    final shown = HomeTabState(
+      nextPrayType: const SalahTimeStateZhur(),
+      nextPrayDateTime: DateTime(2026, 12, 29, 11, 36),
+    );
+    bool rebuilds(HomeTabState next) => HomeScreen.cardChanged(shown, next);
+
+    expect(rebuilds(shown), isFalse);
+    expect(
+      rebuilds(shown.copyWith(nextPrayType: const SalahTimeStateAsr())),
+      isTrue,
+    );
+    expect(
+      rebuilds(
+        shown.copyWith(nextPrayDateTime: DateTime(2026, 12, 29, 12, 20)),
+      ),
+      isTrue,
+    );
+  });
+
+  for (final (language, note) in [
+    (
+      'en',
+      "Your location couldn't be found. These prayer times are for the last "
+          'saved place.',
+    ),
+    ('ar', 'تعذّر تحديد موقعك. المواقيت المعروضة لآخر مكان محفوظ.'),
+  ]) {
+    testWidgets('a note shows while the position is unknown ($language)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(
+        _app(
+          const SingleChildScrollView(child: PlaceUnknownNote()),
+          locale: Locale(language),
+        ),
+      );
+      expect(find.text(note), findsNothing);
+
+      location.here = null;
+      await locator<PlaceRefreshService>().refresh();
+      await tester.pumpAndSettle();
+
+      expect(find.text(note), findsOneWidget);
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(note));
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+
+      location.here = ammanPosition;
+      await locator<PlaceRefreshService>().refresh();
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsNothing);
+    });
+  }
+
+  testWidgets('open calculation settings follow, so Save keeps new values', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1800, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    locator.registerFactory<GetUserSettingUseCase>(GetUserSettingUseCase.new);
+    PrayCalculationSettingBloc bloc() => tester
+        .element(find.byType(PrayCalculationHeaderView))
+        .read<PrayCalculationSettingBloc>();
+
+    await tester.pumpWidget(
+      _app(
+        const ReloadOnPraySettingsChange(child: PrayCalculationSettingScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      bloc().state.calculationMethod,
+      const PrayCalculationMethodState.jordanAwqaf(),
+    );
+
+    // The app moves to another country while the screen is open.
+    await locator<IslamPreferences>().setValue(
+      key: DatabaseFieldPrayCalculationConstant.selectedCalculationMethod,
+      value: 'PrayCalculationMethodState.ummAlQura()',
+    );
+    locator<PraySettingsChanges>().saved();
+    await tester.pumpAndSettle();
+    expect(
+      bloc().state.calculationMethod,
+      const PrayCalculationMethodState.ummAlQura(),
+    );
+
+    bloc().add(PrayCalculationSettingEvent.saveChanges());
+    await tester.pumpAndSettle();
+    expect(
+      savedValue(
+        DatabaseFieldPrayCalculationConstant.selectedCalculationMethod,
+        '',
+      ),
+      'PrayCalculationMethodState.ummAlQura()',
+    );
+  });
+
+  test('with no high latitude rule, «منتصف الليل» is the one shown', () {
+    final localizations = lookupIslamMobLocalizations(const Locale('ar'));
+    final rules = CalculationSettingUsecase.getHightLatitudeCaluclationList(
+      localizations,
+      const PrayHightLatitudeCaluclationState.none(),
+    );
+
+    expect(rules, hasLength(3));
+    expect(rules.where((rule) => rule.isSelected).map((rule) => rule.name), [
+      localizations.hightLatitudeCaluclationMidnight,
+    ]);
   });
 
   testWidgets('it looks on opening and on return from the background', (

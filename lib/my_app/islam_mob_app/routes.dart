@@ -158,8 +158,9 @@ final Map<String, Widget> routes = {
   RoutesConstants.inBoardingScreen: const InBoardingScreen(),
   RoutesConstants.prayNotificationSettingScreen:
       const PrayNotificationSettingScreen(),
+  // Read again when the place changes, so Save can't write the old values.
   RoutesConstants.prayCalculationSettingScreen:
-      const PrayCalculationSettingScreen(),
+      const ReloadOnPraySettingsChange(child: PrayCalculationSettingScreen()),
   RoutesConstants.calenderScreen: const ReloadOnPraySettingsChange(
     child: CalenderScreen(),
   ),

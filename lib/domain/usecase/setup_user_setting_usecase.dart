@@ -130,12 +130,20 @@ class SetupUserSettingUseCase {
             minutes.toString(),
         DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes:
             offset.inMinutes,
-        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetAt: now
-            .toUtc()
-            .toIso8601String(),
+        DatabaseFieldPrayCalculationConstant.placeZoneOffsets: zoneOffsets(
+          now.year,
+          (time) => time.timeZoneOffset,
+        ),
       },
     );
   }
+
+  /// Tells one time zone from another by its UTC difference in January and in
+  /// July: Amman is "180,180", Cairo "120,180". Two places with the same
+  /// difference today can still change their clocks differently.
+  static String zoneOffsets(int year, Duration Function(DateTime) offsetAt) =>
+      '${offsetAt(DateTime(year, 1, 15)).inMinutes},'
+      '${offsetAt(DateTime(year, 7, 15)).inMinutes}';
 
   /// Updates the notification token in storage
   static Future<void> setNotificationToken(String token) async {
@@ -160,9 +168,16 @@ class SetupUserSettingUseCase {
     return locator<IslamPreferences>().saveMultiValue(data: copyData);
   }
 
-  /// Updates location details in storage
-  static Future<void> setLocation(LocationModel location) async {
+  /// Updates location details in storage.
+  ///
+  /// [pickedByHand] is true for a choice from the country list. Automatic
+  /// updates must check [isLocationPickedByHand] before calling this.
+  static Future<void> setLocation(
+    LocationModel location, {
+    bool pickedByHand = false,
+  }) async {
     final locationData = {
+      DatabaseFieldLocationConstant.selectedLocationByHand: pickedByHand,
       DatabaseFieldLocationConstant.selectedCountryCode: location.countryCode,
       DatabaseFieldLocationConstant.selectedCountry: location.country,
       DatabaseFieldLocationConstant.selectedCity: location.city,
@@ -174,6 +189,28 @@ class SetupUserSettingUseCase {
     };
 
     await locator<IslamPreferences>().saveMultiValue(data: locationData);
+  }
+
+  /// Whether the user picked the location from the list, so GPS must not
+  /// replace it until location is allowed in setup again.
+  static bool isLocationPickedByHand() {
+    final preferences = locator<IslamPreferences>();
+    final bool? marked = preferences.getValue(
+      key: DatabaseFieldLocationConstant.selectedLocationByHand,
+      defaultValue: null,
+    );
+    if (marked != null) return marked;
+
+    // Version 2.1.0 had no mark, but it saved a hand pick without a code.
+    final String country = preferences.getValue(
+      key: DatabaseFieldLocationConstant.selectedCountry,
+      defaultValue: "",
+    );
+    final String countryCode = preferences.getValue(
+      key: DatabaseFieldLocationConstant.selectedCountryCode,
+      defaultValue: "",
+    );
+    return country.isNotEmpty && countryCode.isEmpty;
   }
 
   /// Updates the selected language in storage and rebuilds the app

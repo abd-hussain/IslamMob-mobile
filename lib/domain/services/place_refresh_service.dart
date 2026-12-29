@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
@@ -31,6 +32,10 @@ class PlaceRefreshService {
 
   /// The phone's UTC difference at a given moment.
   final Duration Function(DateTime) _offsetAt;
+
+  /// True while the phone can't say where it is: the screens then note that
+  /// the times are for the last saved place.
+  final ValueNotifier<bool> positionUnknown = ValueNotifier(false);
 
   Future<void>? _running;
   bool _again = false;
@@ -89,17 +94,27 @@ class PlaceRefreshService {
   }
 
   Future<void> _refreshOnce() async {
+    final updated = await CountryPraySettingsUseCase.updateFromOlderVersion();
+
     // True when the saved place is where the phone is now.
     var placeKnown = false;
     var placeChanged = false;
 
-    final here = await _location.getCurrentCoordinates();
-    if (here != null) {
-      if (!_hasMoved(here.latitude, here.longitude)) {
+    if (_keepsHandPick()) {
+      positionUnknown.value = false;
+    } else {
+      final here = await _location.getCurrentCoordinates();
+      positionUnknown.value = here == null;
+      if (here != null) {
+        final moved = _hasMoved(here.latitude, here.longitude);
+        if (moved || _namePending) {
+          placeChanged = await _savePlace(
+            here.latitude,
+            here.longitude,
+            moved: moved,
+          );
+        }
         placeKnown = true;
-      } else {
-        placeChanged = await _saveNewPlace(here.latitude, here.longitude);
-        placeKnown = placeChanged;
       }
     }
 
@@ -111,56 +126,77 @@ class PlaceRefreshService {
     final newDay = _day != null && _day != day;
     _day = day;
 
-    if (placeChanged || offsetChanged || newDay) {
+    if (updated || placeChanged || offsetChanged || newDay) {
       locator<PraySettingsChanges>().saved();
     }
   }
 
-  bool _hasMoved(double latitude, double longitude) {
-    // A country picked by hand has no code: the phone's place replaces it.
-    final countryCode = _preferences.getValue(
-      key: DatabaseFieldLocationConstant.selectedCountryCode,
-      defaultValue: '',
-    );
-    if (countryCode.isEmpty) return true;
+  double get _savedLatitude => _preferences.getValue<double>(
+    key: DatabaseFieldLocationConstant.selectedLat,
+    defaultValue: 0,
+  );
 
-    return _location.distanceInMeters(
-          fromLatitude: _preferences.getValue<double>(
-            key: DatabaseFieldLocationConstant.selectedLat,
-            defaultValue: 0,
-          ),
-          fromLongitude: _preferences.getValue<double>(
-            key: DatabaseFieldLocationConstant.selectedLong,
-            defaultValue: 0,
-          ),
-          toLatitude: latitude,
-          toLongitude: longitude,
-        ) >
-        movedMeters;
-  }
+  double get _savedLongitude => _preferences.getValue<double>(
+    key: DatabaseFieldLocationConstant.selectedLong,
+    defaultValue: 0,
+  );
 
-  /// False when the place has no name yet (no internet): the last one stays.
-  Future<bool> _saveNewPlace(double latitude, double longitude) async {
+  bool get _namePending => _preferences.getValue(
+    key: DatabaseFieldLocationConstant.placeNamePending,
+    defaultValue: false,
+  );
+
+  /// A country picked from the list stays until location is allowed in setup
+  /// again. "Other" in that list is at 0, 0: there is no place to keep.
+  bool _keepsHandPick() =>
+      SetupUserSettingUseCase.isLocationPickedByHand() &&
+      (_savedLatitude != 0 || _savedLongitude != 0);
+
+  bool _hasMoved(double latitude, double longitude) =>
+      _location.distanceInMeters(
+        fromLatitude: _savedLatitude,
+        fromLongitude: _savedLongitude,
+        toLatitude: latitude,
+        toLongitude: longitude,
+      ) >
+      movedMeters;
+
+  /// Saves where the phone is. Without internet the place has no name or
+  /// country yet: a new position is still used at once, with the old country's
+  /// settings, and the name is looked up again later.
+  ///
+  /// Returns false when nothing was saved.
+  Future<bool> _savePlace(
+    double latitude,
+    double longitude, {
+    required bool moved,
+  }) async {
     final details = await _location.getPlaceDetails(latitude, longitude);
-    if (details.containsKey('error')) return false;
+    final named = !details.containsKey('error');
+    if (!named && !moved) return false;
 
+    String text(String key) => named ? (details[key] as String?) ?? '' : '';
     final from = _preferences.getValue(
       key: DatabaseFieldLocationConstant.selectedCountryCode,
       defaultValue: '',
     );
-    final countryCode = (details['isoCountryCode'] as String?) ?? '';
+    final countryCode = named ? text('isoCountryCode') : from;
 
     await SetupUserSettingUseCase.setLocation(
       LocationModel(
         countryCode: countryCode,
-        country: (details['country'] as String?) ?? '',
-        city: (details['city'] as String?) ?? '',
-        subCity: (details['subCity'] as String?) ?? '',
-        street: (details['street'] as String?) ?? '',
+        country: text('country'),
+        city: text('city'),
+        subCity: text('subCity'),
+        street: text('street'),
         latitude: latitude,
         longitude: longitude,
-        thoroughfare: (details['thoroughfare'] as String?) ?? '',
+        thoroughfare: text('thoroughfare'),
       ),
+    );
+    await _preferences.setValue<bool>(
+      key: DatabaseFieldLocationConstant.placeNamePending,
+      value: !named,
     );
 
     if (countryCode.toUpperCase() != from.toUpperCase()) {
@@ -172,23 +208,34 @@ class PlaceRefreshService {
   /// Follows the phone's time zone and summer time. Returns whether the saved
   /// difference changed.
   ///
-  /// A difference picked by hand stays as long as the phone's own doesn't
-  /// change.
+  /// Without the phone's position, only the time zone of the saved place is
+  /// followed: a new or unknown zone keeps the old difference. A difference
+  /// picked by hand stays as long as the phone's own doesn't change.
   Future<bool> _syncUtcOffset({required bool placeKnown}) async {
     final now = _now();
     final phone = _offsetAt(now);
+    final zone = SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt);
+    final sameZone =
+        _preferences.getValue(
+          key: DatabaseFieldPrayCalculationConstant.placeZoneOffsets,
+          defaultValue: '',
+        ) ==
+        zone;
+    if (!placeKnown && !sameZone) return false;
+
     final lastMinutes = _preferences.getValue<int?>(
       key: DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes,
       defaultValue: null,
     );
+    if (!sameZone) {
+      await _preferences.setValue<String>(
+        key: DatabaseFieldPrayCalculationConstant.placeZoneOffsets,
+        value: zone,
+      );
+    }
     if (lastMinutes == phone.inMinutes) return false;
 
     final saved = _savedOffset() ?? phone;
-
-    // Without the new place, a new time zone must not move the old place's
-    // times. Summer time in the same zone still applies.
-    if (!placeKnown && !_isSameZone(lastMinutes, saved, now)) return false;
-
     await _preferences.saveMultiValue(
       data: {
         DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: phone
@@ -200,29 +247,9 @@ class PlaceRefreshService {
             .toString(),
         DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes:
             phone.inMinutes,
-        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetAt: now
-            .toUtc()
-            .toIso8601String(),
       },
     );
     return saved != phone;
-  }
-
-  bool _isSameZone(int? lastMinutes, Duration saved, DateTime now) {
-    final lastAt = DateTime.tryParse(
-      _preferences.getValue(
-        key: DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetAt,
-        defaultValue: '',
-      ),
-    );
-    // Would the phone's zone of today have given the same difference back then?
-    if (lastMinutes != null && lastAt != null) {
-      return _offsetAt(lastAt).inMinutes == lastMinutes;
-    }
-    // Set up by an older version: is it this zone's winter or summer time?
-    return saved == _offsetAt(now) ||
-        saved == _offsetAt(DateTime(now.year)) ||
-        saved == _offsetAt(DateTime(now.year, 7));
   }
 
   Duration? _savedOffset() {

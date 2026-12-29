@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/madhab.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
+import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_setting_usecase.dart';
@@ -310,16 +311,18 @@ class PrayCalculationSettingBloc
           .toString(),
     };
 
-    await FirebaseAnalyticsRepository.logEvent(
-      name: "PraySettingsSaved",
-      parameters: saveMapping,
-    );
-
     for (final entry in saveMapping.entries) {
       await locator<IslamPreferences>().setValue(
         key: entry.key,
         value: entry.value,
       );
     }
+    locator<PraySettingsChanges>().saved();
+
+    // Last: it waits for the network.
+    await FirebaseAnalyticsRepository.logEvent(
+      name: "PraySettingsSaved",
+      parameters: saveMapping,
+    );
   }
 }

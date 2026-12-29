@@ -27,4 +27,11 @@ class DatabaseFieldLocationConstant {
 
   /// Key for storing the selected thoroughfare (main road or street).
   static const String selectedThoroughfare = "selectedThoroughfare";
+
+  /// Key for storing whether the user picked the location from the list.
+  /// While true, GPS must not replace it.
+  static const String selectedLocationByHand = "selectedLocationByHand";
+
+  /// Set when the saved position has no name or country yet (no internet).
+  static const String placeNamePending = "placeNamePending";
 }

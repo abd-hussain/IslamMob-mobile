@@ -26,8 +26,7 @@ final Map<String, Object> savedAmman = {
   DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: '3',
   DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: '0',
   DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes: 180,
-  DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetAt:
-      '2026-06-01T00:00:00.000Z',
+  DatabaseFieldPrayCalculationConstant.placeZoneOffsets: '180,180',
   DatabaseFieldPrayCalculationConstant.selectedCalculationMethod:
       'PrayCalculationMethodState.jordanAwqaf()',
   DatabaseFieldPrayCalculationConstant.selectedMadhab: 'MadhabState.shafi()',

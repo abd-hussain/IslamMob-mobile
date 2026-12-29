@@ -992,9 +992,6 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
       'Method of calculation in regions of high latitude';
 
   @override
-  String get hightLatitudeCaluclationNone => 'None';
-
-  @override
   String get hightLatitudeCaluclationAngleBasedMethod => 'Angle based method';
 
   @override
@@ -1271,6 +1268,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get changeLocationSettings => 'Change Location';
+
+  @override
+  String get locationUnknownNote =>
+      'Your location couldn\'t be found. These prayer times are for the last saved place.';
 
   @override
   String get onboardingSetupAccountMessage1 =>

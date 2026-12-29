@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/usecase/pray_country_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:preferences/preferences.dart';
@@ -21,7 +23,22 @@ class CountryPraySettingsUseCase {
     ),
   ];
 
+  /// Countries older versions had no settings for, because their code was
+  /// missing or wrong in the list: they got the settings of an unknown country.
+  static const _unlistedBefore = {'AF', 'IT', 'KM', 'KW', 'XK'};
+
   static IslamPreferences get _preferences => locator<IslamPreferences>();
+
+  /// Every version wrote the added minutes on Save, and only then.
+  static bool get _savedByUser => _preferences
+      .getValue(
+        key: DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin,
+        defaultValue: '',
+      )
+      .isNotEmpty;
+
+  static String _stored(String key) =>
+      _preferences.getValue(key: key, defaultValue: '');
 
   /// The country's values, in the order of [_keys].
   static List<String> _defaultsFor(String countryCode) {
@@ -35,6 +52,13 @@ class CountryPraySettingsUseCase {
     ];
   }
 
+  /// «لا أحد» and «منتصف الليل» are one rule: choosing between them is not a
+  /// choice.
+  static String _sameRule(String value) =>
+      value == const PrayHightLatitudeCaluclationState.none().toString()
+      ? const PrayHightLatitudeCaluclationState.midnight().toString()
+      : value;
+
   /// Call after the first start (also after a reset) wrote the country's
   /// values: all three follow the country again.
   static Future<void> followCountry() async {
@@ -43,10 +67,7 @@ class CountryPraySettingsUseCase {
     }
     await _preferences.setValue<String>(
       key: DatabaseFieldPrayCalculationConstant.praySettingsCountryCode,
-      value: _preferences.getValue(
-        key: DatabaseFieldLocationConstant.selectedCountryCode,
-        defaultValue: '',
-      ),
+      value: _stored(DatabaseFieldLocationConstant.selectedCountryCode),
     );
   }
 
@@ -59,14 +80,47 @@ class CountryPraySettingsUseCase {
   }) async {
     final chosen = [calculationMethod, madhab, highLatitude];
     for (var i = 0; i < _keys.length; i++) {
-      final stored = _preferences.getValue(
-        key: _keys[i].value,
-        defaultValue: '',
-      );
-      if (stored.isNotEmpty && stored != chosen[i]) {
+      final stored = _stored(_keys[i].value);
+      if (stored.isNotEmpty && _sameRule(stored) != _sameRule(chosen[i])) {
         await _preferences.setValue<bool>(key: _keys[i].byHand, value: true);
       }
     }
+  }
+
+  /// Once, on the first run after updating from a version that never changed
+  /// these settings after the first start: settings the user never saved get
+  /// today's values of the saved country. Returns whether any value changed.
+  ///
+  /// Only values that version itself gave this country are replaced. Somebody
+  /// set up in another country keeps their method.
+  static Future<bool> updateFromOlderVersion() async {
+    final applied = _preferences.getValue<String?>(
+      key: DatabaseFieldPrayCalculationConstant.praySettingsCountryCode,
+      defaultValue: null,
+    );
+    if (applied != null || _savedByUser) return false;
+    final code = _stored(
+      DatabaseFieldLocationConstant.selectedCountryCode,
+    ).toUpperCase();
+    if (code.isEmpty) return false;
+
+    final stored = [for (final key in _keys) _stored(key.value)];
+    final older = _defaultsFor(_unlistedBefore.contains(code) ? '' : code);
+    final current = _defaultsFor(code);
+    final update = listEquals(stored, older) && !listEquals(stored, current);
+    if (update) {
+      for (var i = 0; i < _keys.length; i++) {
+        await _preferences.setValue<String>(
+          key: _keys[i].value,
+          value: current[i],
+        );
+      }
+    }
+    await _preferences.setValue<String>(
+      key: DatabaseFieldPrayCalculationConstant.praySettingsCountryCode,
+      value: code,
+    );
+    return update;
   }
 
   /// The user moved from the country [from] to [countryCode].
@@ -90,16 +144,17 @@ class CountryPraySettingsUseCase {
 
     final before = _defaultsFor(applied);
     final after = _defaultsFor(code);
+    final savedByUser = _savedByUser;
     for (var i = 0; i < _keys.length; i++) {
       if (_preferences.getValue(key: _keys[i].byHand, defaultValue: false)) {
         continue;
       }
-      final stored = _preferences.getValue(
-        key: _keys[i].value,
-        defaultValue: '',
-      );
-      // Not the old country's value, so the user picked it: keep it for good.
-      if (stored.isNotEmpty && stored != before[i]) {
+      final stored = _stored(_keys[i].value);
+      // Saved by an older version and not the old country's value, so the user
+      // picked it: keep it for good.
+      if (savedByUser &&
+          stored.isNotEmpty &&
+          _sameRule(stored) != _sameRule(before[i])) {
         await _preferences.setValue<bool>(key: _keys[i].byHand, value: true);
         continue;
       }

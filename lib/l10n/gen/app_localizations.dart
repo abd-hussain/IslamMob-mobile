@@ -1991,12 +1991,6 @@ abstract class IslamMobLocalizations {
   /// **'Method of calculation in regions of high latitude'**
   String get highLatitudeDetails;
 
-  /// No description provided for @hightLatitudeCaluclationNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get hightLatitudeCaluclationNone;
-
   /// No description provided for @hightLatitudeCaluclationAngleBasedMethod.
   ///
   /// In en, this message translates to:
@@ -2512,6 +2506,12 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Change Location'**
   String get changeLocationSettings;
+
+  /// No description provided for @locationUnknownNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location couldn\'t be found. These prayer times are for the last saved place.'**
+  String get locationUnknownNote;
 
   /// No description provided for @onboardingSetupAccountMessage1.
   ///

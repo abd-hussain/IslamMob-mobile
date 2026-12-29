@@ -450,7 +450,6 @@ class CalculationSettingUsecase {
   /// This method creates options for handling prayer time calculations in
   /// extreme latitudes where normal astronomical calculations may not work
   /// properly during certain times of the year. The methods include:
-  /// - **None**: No special adjustments (standard calculation)
   /// - **Angle-based method**: Uses angle-based approximations
   /// - **Midnight**: Splits night between Maghrib and Fajr
   /// - **One-seventh**: Divides night into seven parts
@@ -471,12 +470,6 @@ class CalculationSettingUsecase {
   ) {
     return [
       HighLatitudeSetting(
-        name: localizations.hightLatitudeCaluclationNone,
-        method: const PrayHightLatitudeCaluclationState.none(),
-        isSelected:
-            currentState == const PrayHightLatitudeCaluclationState.none(),
-      ),
-      HighLatitudeSetting(
         name: localizations.hightLatitudeCaluclationAngleBasedMethod,
         method: const PrayHightLatitudeCaluclationState.angleBasedMethod(),
         isSelected:
@@ -486,8 +479,11 @@ class CalculationSettingUsecase {
       HighLatitudeSetting(
         name: localizations.hightLatitudeCaluclationMidnight,
         method: const PrayHightLatitudeCaluclationState.midnight(),
+        // With no rule saved, this is the one in use.
         isSelected:
-            currentState == const PrayHightLatitudeCaluclationState.midnight(),
+            currentState ==
+                const PrayHightLatitudeCaluclationState.midnight() ||
+            currentState == const PrayHightLatitudeCaluclationState.none(),
       ),
       HighLatitudeSetting(
         name: localizations.hightLatitudeCaluclationOneSeventh,
