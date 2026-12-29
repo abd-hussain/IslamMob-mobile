@@ -15,8 +15,12 @@ jobs:
     - name: Setup Flutter Env
       uses: subosito/flutter-action@v2
       with:
+        flutter-version: 3.35.3
         channel: stable
         cache: true
 
     - name: Run Test
-      run: make test
+      run: |
+        flutter pub get
+        flutter gen-l10n
+        make test

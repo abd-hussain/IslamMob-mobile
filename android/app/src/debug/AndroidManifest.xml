@@ -28,7 +28,7 @@
 
        <application
         android:usesCleartextTraffic="true"
-        android:label="Islam Mob"
+        android:label="${appName}"
         android:enableOnBackInvokedCallback="true"
         android:hasCode="true"
         android:requestLegacyExternalStorage="true"
@@ -85,7 +85,7 @@
             android:value="2" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-0120000896649737~9685432335"/>
+            android:value="${adMobAppId}"/>
                 
         <!-- <service
             android:name="dev.fluttercommunity.plus.androidalarmmanager.AlarmService"

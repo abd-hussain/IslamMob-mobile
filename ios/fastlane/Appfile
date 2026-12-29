@@ -1,4 +1,4 @@
-app_identifier("com.islammob.app") # The bundle identifier of your app
+app_identifier(ENV["FLAVOR"] == "dev" ? "com.islammob.app.dev" : "com.islammob.app") # The bundle identifier of your app
 apple_id("abd.alhaj.hussain@gmail.com") # Your Apple Developer Portal username
 
 itc_team_id("108758801") # App Store Connect Team ID
