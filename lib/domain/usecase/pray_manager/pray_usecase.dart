@@ -79,6 +79,13 @@ class PrayUsecase {
     return LastPrayUsecase(_prayManager).lastPrayerType(now: now);
   }
 
+  /// Whether it is Friday, at [now] or at this moment, on the same clock as the
+  /// prayer times.
+  bool isFriday({DateTime? now}) {
+    final localNow = (now ?? DateTime.now()).toUtc().add(_prayManager.utcOffset);
+    return localNow.weekday == DateTime.friday;
+  }
+
   /// Retrieves all prayer times for today as DateTime objects.
   ///
   /// This method returns today's complete prayer schedule including

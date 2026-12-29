@@ -2945,6 +2945,18 @@ abstract class IslamMobLocalizations {
   /// **'Azkar After Salah'**
   String get azkarAfterSalah;
 
+  /// Arabic until the Islamic Reviewer passes an English text.
+  ///
+  /// In en, this message translates to:
+  /// **'السنّة أن تُقال بعد السلام مباشرة'**
+  String get azkarSunnahTimeNote;
+
+  /// Arabic until the Islamic Reviewer passes an English text.
+  ///
+  /// In en, this message translates to:
+  /// **'يُقال قبل السلام أو بعده، على خلاف بين العلماء'**
+  String get azkarBeforeOrAfterSalamNote;
+
   /// No description provided for @alhajjTitle.
   ///
   /// In en, this message translates to:

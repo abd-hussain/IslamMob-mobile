@@ -5,6 +5,7 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
+import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/azkar_after_salah/bloc/azkar_after_salah_bloc.dart';
 import 'package:islam_app/presentation/azkar_after_salah/widget/finish_view.dart';
@@ -30,7 +31,17 @@ class AzkarAfterSalahScreen extends StatelessWidget {
   /// This screen expects to receive an [AzkarSalahTimeState] argument
   /// through the route settings to determine which prayer-specific
   /// Azkar collection to display.
-  const AzkarAfterSalahScreen({super.key});
+  const AzkarAfterSalahScreen({
+    super.key,
+    this.now = DateTime.now,
+    this.banner = const AddMobBanner(verticalPadding: 0),
+  });
+
+  /// The clock that decides whether it is Friday; tests pass their own.
+  final DateTime Function() now;
+
+  /// The ad under the list. Tests replace it: ads cannot run there.
+  final Widget banner;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +60,7 @@ class AzkarAfterSalahScreen extends StatelessWidget {
         backgroundColor: const Color(0xff292929),
         iconTheme: const IconThemeData(color: Colors.white),
         title: CustomText(
-          title:
-              localizations.azkarAfterSalah +
-              " " +
-              _salahName(salahTime, localizations),
+          title: _title(salahTime, localizations),
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
@@ -69,7 +77,7 @@ class AzkarAfterSalahScreen extends StatelessWidget {
                 child: Stack(children: [_buildAzkarList(), _buildFinishView()]),
               ),
               const SizedBox(height: 10),
-              const AddMobBanner(verticalPadding: 0),
+              banner,
             ],
           ),
         ),
@@ -96,18 +104,36 @@ class AzkarAfterSalahScreen extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
+        final localizations = IslamMobLocalizations.of(context);
+
         return Padding(
           padding: const EdgeInsets.all(8),
           child: ListView.builder(
-            itemCount: state.azkarList.length,
+            // One more than the azkar: the note sits above the first.
+            itemCount: state.azkarList.length + 1,
             shrinkWrap: true,
             itemBuilder: (context, index) {
-              final azkar = state.azkarList[index];
+              if (index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    localizations.azkarSunnahTimeNote,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: const Color(0xff444444),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
+
+              final azkar = state.azkarList[index - 1];
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ZekerView(
                   azkarModel: azkar,
+                  surahName: _surahName(azkar, localizations),
+                  note: _note(azkar, localizations),
                   isDisabled: azkar.currentCount >= azkar.maxCount,
                   onTap: () => _incrementAzkar(context, azkar),
                 ),
@@ -125,6 +151,36 @@ class AzkarAfterSalahScreen extends StatelessWidget {
     context.read<AzkarAfterSalahBloc>().add(
       AzkarAfterSalahEvent.incrementCounter(updatedAzkar),
     );
+  }
+
+  /// Names the prayer, except for Dhuhr on a Friday: some prayed Jumuah.
+  String _title(
+    AzkarSalahTimeState salahTime,
+    IslamMobLocalizations localizations,
+  ) {
+    if (salahTime is AzkarSalahTimeStateZhur &&
+        PrayUsecase().isFriday(now: now())) {
+      return localizations.azkarTitle;
+    }
+    return "${localizations.azkarAfterSalah} "
+        "${_salahName(salahTime, localizations)}";
+  }
+
+  /// The name of the surah an item holds, or null when it is not a surah.
+  String? _surahName(AzkarModel azkar, IslamMobLocalizations localizations) {
+    final name = switch (azkar.id) {
+      7 => localizations.quranSorahName112,
+      8 => localizations.quranSorahName113,
+      9 => localizations.quranSorahName114,
+      _ => null,
+    };
+    return name == null ? null : "${localizations.quranSorah} $name";
+  }
+
+  /// The note shown under an item, or null when it has none.
+  String? _note(AzkarModel azkar, IslamMobLocalizations localizations) {
+    // 14 is «اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ».
+    return azkar.id == 14 ? localizations.azkarBeforeOrAfterSalamNote : null;
   }
 
   String _salahName(

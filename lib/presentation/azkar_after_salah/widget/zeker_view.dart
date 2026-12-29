@@ -26,6 +26,12 @@ class ZekerView extends StatelessWidget {
   /// Callback function triggered when the user taps to increment the count.
   final Function() onTap;
 
+  /// The surah's name, shown above its text.
+  final String? surahName;
+
+  /// A note about this dhikr, shown under its text.
+  final String? note;
+
   /// Creates a [ZekerView] widget for displaying an individual azkar item.
   ///
   /// Parameters:
@@ -37,6 +43,8 @@ class ZekerView extends StatelessWidget {
     required this.azkarModel,
     required this.isDisabled,
     required this.onTap,
+    this.surahName,
+    this.note,
   });
 
   @override
@@ -54,6 +62,15 @@ class ZekerView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (surahName != null)
+                Text(
+                  surahName!,
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: const Color(0xff444444),
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               if (azkarModel.title.isNotEmpty)
                 Text(
                   azkarModel.title,
@@ -73,6 +90,16 @@ class ZekerView extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (note != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  note!,
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: const Color(0xff444444),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
               const SizedBox(height: 10),
               Container(height: 1, color: Colors.grey),
               const SizedBox(height: 2),
