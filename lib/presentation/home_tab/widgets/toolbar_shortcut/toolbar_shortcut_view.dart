@@ -1,7 +1,8 @@
-import 'package:azkar/model/azkar_salah_time.dart';
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
+import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
+import 'package:islam_app/domain/usecase/salah_time_state_parser.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/presentation/home_tab/widgets/toolbar_shortcut/toolbar_cell.dart';
@@ -22,14 +23,14 @@ import 'package:islam_app/presentation/home_tab/widgets/toolbar_shortcut/toolbar
 /// Islamic calendar, Hisn Al-Muslim supplications, Tasbeeh counter, Hajj/Omrah
 /// guidance, Istikharah prayer, and post-prayer Azkar.
 class ToolbarShortcutView extends StatelessWidget {
-  /// The current prayer time state for context-aware Azkar navigation.
-  final AzkarSalahTimeState salahTime;
+  /// The clock that decides which prayer has just passed.
+  final DateTime Function() now;
 
   /// Creates a [ToolbarShortcutView] widget for Islamic app navigation.
   ///
   /// Parameters:
-  /// - [salahTime]: Current prayer time state for appropriate Azkar content
-  const ToolbarShortcutView({super.key, required this.salahTime});
+  /// - [now]: The current moment; tests pass their own
+  const ToolbarShortcutView({super.key, this.now = DateTime.now});
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +52,12 @@ class ToolbarShortcutView extends StatelessWidget {
                       title: localize.azkarTitle,
                       imagePath: "assets/images/toolbar/azkar_after_salah.png",
                       onTap: () async {
+                        // Worked out on each tap, so it stays right however
+                        // long Home has been open.
+                        final salahTime =
+                            SalahTimeStateParser.getSalahTimeState(
+                              PrayUsecase().getLastPrayType(now: now()),
+                            );
                         await FirebaseAnalyticsRepository.logEvent(
                           name: "AzkarAfterSalahScreenFromHomeToolBar",
                         );
