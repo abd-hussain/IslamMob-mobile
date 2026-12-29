@@ -1,23 +1,27 @@
 name: CI/CD Deploy
 
-# dev  -> the testers' app "Islam Mob Dev" (com.islammob.app.dev): TestFlight and Google Play internal testing.
+# dev       -> only the tests: code arrives here all day.
+# testers-* -> the testers' app "Islam Mob Dev" (com.islammob.app.dev): TestFlight and Google Play internal testing.
+#              The office sets this tag on dev, at most twice a day.
 # main -> the app in the stores (com.islammob.app): TestFlight and a draft in Google Play. Only the founder pushes here.
 on:
   push:
     branches:
       - main
       - dev
+    tags:
+      - 'testers-*'
 
 permissions:
   contents: read
 
 # One at a time for each app. When several wait, only the newest is built.
 concurrency:
-  group: deploy-${{ github.ref_name }}
+  group: deploy-${{ github.ref_type == 'tag' && 'testers' || github.ref_name }}
   cancel-in-progress: false
 
 env:
-  FLAVOR: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+  FLAVOR: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
 
 jobs:
   test:
@@ -36,6 +40,7 @@ jobs:
 
   android:
     needs: test
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -56,6 +61,11 @@ jobs:
           flutter-version: '3.35.3'
           channel: 'stable'
           cache: true
+
+      # The tag's own number, so the office can name the build that is on the phone.
+      - name: Build number
+        if: github.ref_type == 'tag'
+        run: echo "BUILD_NUMBER=${GITHUB_REF_NAME#testers-}" >> "$GITHUB_ENV"
 
       - run: flutter pub get
       - run: flutter gen-l10n
@@ -117,6 +127,7 @@ jobs:
 
   ios:
     needs: test
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -135,6 +146,11 @@ jobs:
           flutter-version: '3.35.3'
           channel: 'stable'
           cache: true
+
+      # The tag's own number, so the office can name the build that is on the phone.
+      - name: Build number
+        if: github.ref_type == 'tag'
+        run: echo "BUILD_NUMBER=${GITHUB_REF_NAME#testers-}" >> "$GITHUB_ENV"
 
       - run: flutter pub get
       - run: flutter gen-l10n

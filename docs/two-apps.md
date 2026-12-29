@@ -4,7 +4,7 @@
 |---|---|---|
 | For | The founder and invited testers only | Everybody |
 | ID | `com.islammob.app.dev` | `com.islammob.app` |
-| Comes from | every push to `dev`, by itself | a push to `main`, which only the founder makes |
+| Comes from | the newest `dev`, at most twice a day: the office sets a tag `testers-<number>` | a push to `main`, which only the founder makes |
 | iPhone | TestFlight | TestFlight, then the founder releases it |
 | Android | Google Play, internal testing | Google Play, as a draft the founder releases |
 | Icon | with an orange DEV band | the normal one |
@@ -33,12 +33,12 @@ On iPhone the app in the stores has no flavor: its scheme is still `Runner`. In 
 
 **Google**
 1. Play Console, Create app: "Islam Mob Dev", free.
-2. GitHub, Actions, the newest run on `dev`: download `islam-mob-dev-android`. Upload the `.aab` in it to Testing, Internal testing. Google takes only the very first file by hand.
+2. GitHub, Actions, the newest run of a `testers-` tag: download `islam-mob-dev-android`. Upload the `.aab` in it to Testing, Internal testing. Google takes only the very first file by hand.
 3. Add the testers' email addresses there, and open the invitation link on the phone.
 4. Users and permissions: the service account that uploads "Islam Mob" also needs access to this app.
 5. The same page on GitHub as above: `DEV_ANDROID_READY` = `true`.
 
-Until a variable is `true`, that app is built and checked at every push, but not sent.
+Until a variable is `true`, that app is built and checked, but not sent. A push to `dev` alone only runs the tests.
 
 ## Rules
 
