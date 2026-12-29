@@ -49,7 +49,9 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
   /// - Permission view visibility management
   /// - Next prayer type updates and calculations
   /// - Scroll-based UI state changes
-  HomeTabBloc() : super(const HomeTabState()) {
+  HomeTabBloc({LocationManagerBase? locationManager})
+    : _locationManager = locationManager ?? LocationManagerBase(),
+      super(const HomeTabState()) {
     on<_Initialize>(_initialize);
     on<_UpdateExpandedStatus>(_handleExpandedStatusUpdate);
     on<_UpdateShowingNotificationView>(_handleNotificationViewUpdate);
@@ -59,7 +61,7 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
     on<_UpdateNextPrayTypeAndTime>(_handleUpdateNextPrayTypeAndTime);
   }
 
-  final LocationManagerBase _locationManager = LocationManagerBase();
+  final LocationManagerBase _locationManager;
 
   FutureOr<void> _initialize(
     _Initialize event,
@@ -112,6 +114,9 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
   }
 
   Future<void> _updateLocation() async {
+    // The user's own choice from the list stays.
+    if (SetupUserSettingUseCase.isLocationPickedByHand()) return;
+
     // Request location details
     final locationDetails = await _locationManager.getLocationDetails();
     if (locationDetails.containsKey('error') == false) {

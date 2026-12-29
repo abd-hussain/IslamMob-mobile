@@ -79,6 +79,8 @@ class PrayManagerRepository {
   }
 
   /// Returns both the next `Prayer` and its `DateTime`.
+  ///
+  /// Without the minutes the user added: screens use `NextPrayUsecase`.
   Map<Prayer, DateTime?> getNextPrayerWithTime() {
     final prayerTimes = getPrayerTimes();
     final currentTimeInUTC = DateTime.now().toUtc().add(utcOffset);

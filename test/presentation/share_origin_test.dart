@@ -55,6 +55,8 @@ void main() {
       const Locale('en'),
     );
     final button = find.text(localize.shareOnSocialMedia);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     final buttonCentre = tester.getCenter(button);
     await tester.tap(button);
     await tester.pumpAndSettle();

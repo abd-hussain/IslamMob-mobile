@@ -40,15 +40,18 @@ class LocationNothavePermissionView extends StatelessWidget {
             color: const Color(0xff292929),
             fontWeight: FontWeight.bold,
             textAlign: TextAlign.center,
-            maxLines: 4,
+            maxLines: null,
           ),
         ),
-        CustomText(
-          title: localization.whyyoushouldallowlocationdetails,
-          fontSize: 14,
-          color: const Color(0xff292929),
-          textAlign: TextAlign.center,
-          maxLines: 4,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CustomText(
+            title: localization.whyyoushouldallowlocationdetails,
+            fontSize: 14,
+            color: const Color(0xff292929),
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
         ),
         CustomButton(
           isEnabled: true,

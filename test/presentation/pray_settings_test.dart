@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
+import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -40,9 +41,10 @@ Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
   localizationsDelegates: IslamMobLocalizations.localizationsDelegates,
   supportedLocales: IslamMobLocalizations.supportedLocales,
   onGenerateRoute: (settings) => MaterialPageRoute<void>(
+    // The real screens are Scaffolds, which the messages need.
     builder: (_) => settings.name == RoutesConstants.inBoardingScreen
-        ? const Text('first start')
-        : home,
+        ? const Scaffold(body: Text('first start'))
+        : Scaffold(body: home),
   ),
 );
 
@@ -139,6 +141,8 @@ void main() {
 
       expect(find.text('first start'), findsOneWidget);
       expect(_onboardingDone(), isFalse);
+      expect(_storedMinutes(), ['0', '0']);
+      expect(find.text(localize.addedMinutesReset), findsOneWidget);
     });
   }
 
@@ -160,8 +164,30 @@ void main() {
 
     expect(find.text('first start'), findsOneWidget);
     expect(_onboardingDone(), isFalse);
+    expect(_storedMinutes(), ['0', '0']);
+    expect(find.text(localize.addedMinutesReset), findsOneWidget);
+  });
+
+  test('nothing to tell when no minutes were added', () async {
+    await locator<IslamPreferences>().saveMultiValue(
+      data: {
+        DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin: '0',
+        DatabaseFieldPrayCalculationConstant.selectedTimeIshaMin: '0',
+      },
+    );
+
+    expect(await SetupUserSettingUseCase.restartSetup(), isFalse);
   });
 }
+
+/// The stored Fajr and Isha minutes.
+List<String> _storedMinutes() => [
+  for (final key in [
+    DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeIshaMin,
+  ])
+    locator<IslamPreferences>().getValue(key: key, defaultValue: ''),
+];
 
 class _Probe extends StatefulWidget {
   const _Probe({required this.onCreate});
