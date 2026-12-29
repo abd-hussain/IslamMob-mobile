@@ -31,13 +31,16 @@ class ContactsEvent with _$ContactsEvent {
     required UserContacts contact,
   }) = _UpdateSelectedContact;
 
-  /// Event to share Islamic content with selected contacts via SMS.
+  /// Event to send the invitation from the user's own phone.
   ///
-  /// This event sends the specified Islamic message to all selected contacts
-  /// via SMS, enabling users to share prayer reminders, Islamic quotes,
-  /// or other beneficial religious content with their network.
+  /// To the ticked contacts through the SMS app. With nobody ticked, through
+  /// the system share sheet.
   ///
   /// Parameters:
-  /// - [message]: The Islamic content message to share with selected contacts
-  const factory ContactsEvent.shareItem({required String message}) = _ShareItem;
+  /// - [message]: The invitation text
+  /// - [origin]: Where the button is. iOS opens the share sheet from there.
+  const factory ContactsEvent.shareItem({
+    required String message,
+    Rect? origin,
+  }) = _ShareItem;
 }
