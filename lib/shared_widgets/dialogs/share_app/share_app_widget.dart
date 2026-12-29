@@ -91,7 +91,7 @@ class ShareAppDialogWidget extends StatelessWidget {
                       onTap: () async {
                         Navigator.of(context, rootNavigator: true).pop();
                         await Share.share(
-                          "${localize.shareMessageBody} \n Android : ${AppConstant.androidAppLink} \n iOS : ${AppConstant.iOSAppLink}",
+                          "${localize.shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}",
                           subject: localize.shareMessageTitle,
                         );
                       },
