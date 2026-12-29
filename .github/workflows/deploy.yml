@@ -1,340 +1,164 @@
 name: CI/CD Deploy
 
+# dev  -> the testers' app "Islam Mob Dev" (com.islammob.app.dev): TestFlight and Google Play internal testing.
+# main -> the app in the stores (com.islammob.app): TestFlight and a draft in Google Play. Only the founder pushes here.
 on:
   push:
     branches:
       - main
+      - dev
+
+permissions:
+  contents: read
+
+# One at a time for each app. When several wait, only the newest is built.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
 
 env:
-  BUILD_TIMESTAMP: ${{ github.run_number }}
+  FLAVOR: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
 jobs:
-  android:
+  test:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
         with:
-          fetch-depth: 1
-      
-      - name: 🧹 Free disk space (Android & tooling)
-        run: |
-          echo "Before cleanup:" && df -h
-          # Remove huge Android images & emulator
-          sudo rm -rf "$ANDROID_HOME/system-images" || true
-          sudo rm -rf "$ANDROID_HOME/emulator" || true
-          # Remove all NDKs (add a keep rule if you actually use NDK)
-          sudo rm -rf "$ANDROID_HOME/ndk" || true
-          # Clear APT caches & ghcup (large on runners)
-          sudo apt-get clean
-          sudo rm -rf /var/lib/apt/lists/*
-          sudo rm -rf /opt/ghc /usr/local/.ghcup || true
-          # Docker cleanup (safe on hosted runners)
-          docker system prune -af || true
-          echo "After cleanup:" && df -h
+          flutter-version: '3.35.3'
+          channel: 'stable'
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: make test
 
-      - name: 📊 Display Build Information
-        run: |
-          echo "🚀 Starting CI/CD Deploy #${{ github.run_number }}"
-          echo "📅 Build Date: $(date '+%Y-%m-%d %H:%M UTC')"
-          echo "🔢 Run Number: ${{ github.run_number }}"
-          echo "📝 Commit: ${{ github.sha }}"
-          echo "👤 Author: ${{ github.actor }}"
-          echo "🌿 Branch: ${{ github.ref_name }}"
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: 🔥 Set Up Java
-        uses: actions/setup-java@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf "$ANDROID_HOME/system-images" "$ANDROID_HOME/emulator" /opt/ghc /usr/local/.ghcup /usr/share/dotnet || true
+          df -h /
+
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'oracle'
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: 🔎 Clean Gradle Cache (optional)
-        run: rm -rf ~/.gradle/caches
-
-      - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.35.3'
           channel: 'stable'
           cache: true
 
-      - name: ✅ Accept Android Licenses
-        run: sudo ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses <<< "y"
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: 🗳️ Flutter gen-l10n
-        run: flutter gen-l10n
-
-      - name: 🗳️ Flutter Pub Get
-        run: flutter pub get
-
-      - name: 🗃️ Generate code (Optional)
-        run: flutter pub run build_runner build --delete-conflicting-outputs
-
-      - name: 🔑 Set up key.properties
+      - name: Signing key
         env:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_CONTENT: ${{ secrets.ANDROID_KEY_CONTENT }}
         run: |
-          if [ -n "$ANDROID_KEY_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_CONTENT" ]; then
-            echo "keyPassword=$ANDROID_KEY_PASSWORD" > android/key.properties
-            echo "storePassword=$ANDROID_KEY_PASSWORD" >> android/key.properties
-            echo "keyAlias=$ANDROID_KEY_ALIAS" >> android/key.properties
-            echo "$ANDROID_KEY_CONTENT" | base64 --decode > android/androidkeystore.jks
-            ls -la android/
-          else
-            echo "Warning: Android signing secrets not found. Skipping key setup."
-          fi
+          set -euo pipefail
+          [ -n "$ANDROID_KEY_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_CONTENT" ] || { echo "::error::The Android signing secrets are missing."; exit 1; }
+          printf 'keyPassword=%s\nstorePassword=%s\nkeyAlias=%s\n' "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" > android/key.properties
+          echo "$ANDROID_KEY_CONTENT" | base64 --decode > android/androidkeystore.jks
 
-      - name: 🔑 Set up local.properties
+      - name: Build
+        run: make build-android
+
+      - name: Check which app was built
         run: |
-          echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
-          echo "sdk.dir=$ANDROID_SDK_ROOT" >> android/local.properties
+          set -euo pipefail
+          FILE=build/app/outputs/bundle/${FLAVOR}Release/app-${FLAVOR}-release.aab
+          WANT=$([ "$FLAVOR" = prod ] && echo com.islammob.app || echo com.islammob.app.dev)
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          read_value() { java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$FILE" --xpath "$1"; }
+          GOT=$(read_value /manifest/@package); TARGET=$(read_value /manifest/uses-sdk/@android:targetSdkVersion)
+          echo "$GOT, target $TARGET, code $(read_value /manifest/@android:versionCode)"
+          [ "$GOT" = "$WANT" ] || { echo "::error::Built $GOT but this branch makes $WANT."; exit 1; }
+          [ "$TARGET" -ge 36 ] || { echo "::error::Google Play asks for target 36 or higher."; exit 1; }
 
-      - name: 🔑 Set up Play Store Secret
+      # Google Play takes the very first file of a new app only by hand: this is where the founder gets it.
+      - name: Keep the file
+        if: env.FLAVOR == 'dev'
+        uses: actions/upload-artifact@v4
+        with:
+          name: islam-mob-dev-android
+          path: build/app/outputs/bundle/devRelease/app-dev-release.aab
+          retention-days: 14
+
+      - name: Not sent yet
+        if: env.FLAVOR == 'dev' && vars.DEV_ANDROID_READY != 'true'
+        run: echo "::notice::Built, not sent. Set the repository variable DEV_ANDROID_READY to true once the app exists in Google Play and has its first file."
+
+      - uses: ruby/setup-ruby@v1
+        if: env.FLAVOR == 'prod' || vars.DEV_ANDROID_READY == 'true'
+        with:
+          ruby-version: '3.3'
+
+      - name: Send to Google Play
+        if: env.FLAVOR == 'prod' || vars.DEV_ANDROID_READY == 'true'
         env:
           PLAY_STORE_SECRET: ${{ secrets.PLAY_STORE_SECRET }}
         run: |
-          if [ -n "$PLAY_STORE_SECRET" ]; then
-            echo "$PLAY_STORE_SECRET" | base64 --decode > android/play_store_secret.json
-          else
-            echo "Warning: Play Store secret not found. Skipping Play Store setup."
-          fi
-
-      - name: 🎯 Setup Fastlane
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.3
-          rubygems: latest
-
-      - name: 🔎 Cleaning cache before we start
-        run: |
-          flutter clean
-          rm -rf ~/.pub-cache
-          rm -rf pubspec.lock
-          rm -rf $HOME/.gradle/caches
-          flutter pub get
-
-      - name: 🔍 Dump full dependency tree
-        run: flutter pub deps --style=compact
-
-      - name: 📦 Install Android SDK 35/36 + Build-Tools
-        run: |
-          sudo ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager \
-            "platforms;android-35" "build-tools;35.0.0" \
-            "platforms;android-36" "build-tools;36.0.0" \
-            "platform-tools"
-
-      - name: 🔐 Fix Android config dir perms (prevent keystore issues)
-        run: |
-          mkdir -p "$HOME/.android" "$HOME/.config/.android"
-          sudo chown -R "$USER:$USER" "$HOME/.android" "$HOME/.config" || true
-          chmod -R u+rwX "$HOME/.android" "$HOME/.config"
-
-      # ✅ Fast & reliable verification using a debug APK + aapt
-      - name: 🔍 Verify targetSdk with aapt (must be 35)
-        run: |
           set -euo pipefail
-          flutter build apk --debug
-          APK="build/app/outputs/flutter-apk/app-debug.apk"
-          test -f "$APK" || { echo "❌ Not found: $APK"; exit 1; }
-          INFO="$(${ANDROID_HOME}/build-tools/36.0.0/aapt dump badging "$APK")"
-          echo "$INFO" | grep -E "sdkVersion|targetSdkVersion" || true
-          # robust parse + trim
-          TSDK="$(echo "$INFO" | grep -Po "targetSdkVersion:'\K[0-9]+" | head -n1 | tr -dc '0-9')"
-          if [ -z "$TSDK" ]; then
-            echo "❌ Could not parse targetSdkVersion from aapt output"
-            exit 2
-          fi
-          if [ "$TSDK" != "35" ]; then
-            echo "❌ Expected targetSdkVersion=35 but found: $TSDK"
-            exit 2
-          fi
-          echo "🎯 targetSdkVersion=$TSDK (OK)"
-
-      - name: 🛠️ Build and Deploy
-        id: build
-        run: |
-          make deploy-android
-          # Extract build number from pubspec.yaml for commit message
-          BUILD_NUMBER=$(grep "^version:" pubspec.yaml | sed 's/version: .*+//')
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "Build completed with build number: $BUILD_NUMBER"
-
-      - name: 📝 Update commit message with build number
-        if: success()
-        run: |
-          BUILD_NUMBER="${{ steps.build.outputs.build_number }}"
-          COMMIT_MSG="🚀 Deploy build $BUILD_NUMBER - $(date '+%Y-%m-%d %H:%M:%S')"
-          echo "Updated commit message: $COMMIT_MSG"
-
-
+          [ -n "$PLAY_STORE_SECRET" ] || { echo "::error::The secret PLAY_STORE_SECRET is missing."; exit 1; }
+          echo "$PLAY_STORE_SECRET" | base64 --decode > android/play_store_secret.json
+          make upload-android
 
   ios:
-    runs-on: 'macos-15'
-
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
-        - name: 📚 Set up git and fetch all history for all branches and tags
-          uses: actions/checkout@v4
-          with:
-            fetch-depth: 0
+      - uses: actions/checkout@v4
 
-        - name: 📊 Display iOS Build Information
-          run: |
-              echo "🍎 Starting iOS CI/CD Deploy #${{ github.run_number }}"
-              echo "📅 Build Date: $(date '+%Y-%m-%d %H:%M UTC')"
-              echo "🔢 Run Number: ${{ github.run_number }}"
-              echo "📝 Commit: ${{ github.sha }}"
-              echo "👤 Author: ${{ github.actor }}"
-              echo "🌿 Branch: ${{ github.ref_name }}"
+      # Since April 2026 Apple takes only apps built with Xcode 26 or newer.
+      - name: Xcode
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK=$(xcodebuild -version -sdk iphoneos ProductVersion)
+          [ "${SDK%%.*}" -ge 26 ] || { echo "::error::Apple asks for the iOS 26 SDK or newer, this is $SDK."; exit 1; }
 
-        - name: 🧰 Finalize Xcode components
-          run: |
-            sudo xcode-select -s /Applications/Xcode_16.app
-            sudo xcodebuild -runFirstLaunch
-  
-        - name: 🧪 Check Xcode Version
-          run: xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.3'
+          channel: 'stable'
+          cache: true
 
-        - name: 🐦 Setup Flutter
-          uses: subosito/flutter-action@v2
-          with:
-            flutter-version: '3.35.3'
-            channel: 'stable'
-            cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
 
-        - name: 🗳️ Flutter gen-l10n
-          run: flutter gen-l10n
+      - name: Build without sending
+        if: env.FLAVOR == 'dev' && vars.DEV_IOS_READY != 'true'
+        run: |
+          flutter build ios --release --no-codesign --flavor dev
+          echo "::notice::Built, not sent. Set the repository variable DEV_IOS_READY to true once the app exists in App Store Connect."
 
-        - name: 🗳️ Flutter Pub Get
-          run: flutter pub get
-  
-        - name: 🗃️ Generate code (Optional)
-          run: flutter pub run build_runner build --delete-conflicting-outputs
+      - uses: ruby/setup-ruby@v1
+        if: env.FLAVOR == 'prod' || vars.DEV_IOS_READY == 'true'
+        with:
+          ruby-version: '3.2'
 
-        - name: 🧰 Set up App Store Connect (place where Fastlane expects it)
-          env:
-            APPSTORE_CONNECT: ${{ secrets.APPSTORE_CONNECT }}
-          run: |
-            if [ -n "$APPSTORE_CONNECT" ]; then
-              mkdir -p ios/fastlane
-              echo "$APPSTORE_CONNECT" | base64 --decode > ios/app_store_connect.json
-            else
-              echo "Warning: App Store Connect secret not found. Skipping App Store setup."
-            fi
-        
-        - name: 🎯 Setup Ruby
-          uses: ruby/setup-ruby@v1
-          with:
-            ruby-version: '3.2'
-            bundler-cache: true   # will cache gems in the runner toolcache
-          env:
-            RUNNER_TOOL_CACHE: /Users/runner/hostedtoolcache
-            RUNNER_TEMP: /Users/runner/work/_temp
-  
-        - name: 📦 Install fastlane (no global writes)
-          run: |
-            gem install fastlane --no-document
-            ruby -v
-            which ruby
-            fastlane -v
-
-        # ✅ Wire xcconfigs BEFORE pods
-        - name: 🧩 Ensure Flutter xcconfigs include Pods
-          run: |
-           ensure_line () { FILE="$1"; LINE="$2"; grep -qF "$LINE" "$FILE" || echo "$LINE" >> "$FILE"; }
-           ensure_line ios/Flutter/Debug.xcconfig   '#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"'
-           ensure_line ios/Flutter/Release.xcconfig '#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"'
-           ensure_line ios/Flutter/Profile.xcconfig '#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"'
-          
-        - name: 🧹 Pods clean install
-          run: |
-            pushd ios
-            pod deintegrate
-            rm -f Podfile.lock
-            pod install
-            popd
-
-        - name: 🔀 Select Xcode with iPhoneOS SDK
-          shell: bash
-          run: |
-            set -euo pipefail
-        
-            choose_xcode() {
-              for X in "$@"; do
-                DS="$X/Contents/Developer/Platforms/iPhoneOS.platform/DeviceSupport"
-                SDK="$X/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iphoneos.sdk"
-                [[ -d "$SDK" ]] || continue
-        
-                # Debug to STDERR only:
-                >&2 echo "Checking $X"
-                [[ -d "$DS" ]] && >&2 ls "$DS" | tail -5 || true
-        
-                # Prefer an SDK that reports iOS 18 (fallback to any iOS SDK present)
-                if /usr/libexec/PlistBuddy -c 'Print :DTPlatformVersion' "$SDK/SDKSettings.plist" 2>/dev/null | grep -q '^18'; then
-                  echo "$X"; return 0
-                fi
-                # fallback acceptable
-                echo "$X"; return 0
-              done
-              return 1
-            }
-        
-            PICK="$(choose_xcode \
-              /Applications/Xcode_16.4.app \
-              /Applications/Xcode_16.3.app \
-              /Applications/Xcode_16.2.app \
-              /Applications/Xcode_16.1.app \
-              /Applications/Xcode_16.app \
-              /Applications/Xcode.app)"
-        
-            if [[ -z "$PICK" ]]; then
-              echo "❌ No suitable Xcode found" >&2
-              exit 1
-            fi
-        
-            echo "Using Xcode: $PICK" >&2
-            echo "DEVELOPER_DIR=$PICK/Contents/Developer" >> "$GITHUB_ENV"
-        
-            # Sanity:
-            xcodebuild -version
-            xcodebuild -showsdks || true
-
-        - name: 🧪 Pre-warm xcodebuild & validate scheme
-          run: |
-            xcodebuild -version
-            xcodebuild -list -workspace ios/Runner.xcworkspace
-            xcodebuild -resolvePackageDependencies \
-              -workspace ios/Runner.xcworkspace \
-              -scheme Runner \
-              -destination 'generic/platform=iOS'
-          
-        - name: 🛠️ Build and Deploy
-          id: build-ios
-          env:
-            MATCH_PASSWORD: ${{ secrets.IOS_MATCH_PASSWORD }}
-            MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.GIT_BASIC_AUTHORIZATION }}
-            FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
-            FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
-          run: |
-            if [ -n "$MATCH_PASSWORD" ] && [ -n "$MATCH_GIT_BASIC_AUTHORIZATION" ]; then
-              make deploy-ios
-              # Extract build number from pubspec.yaml for commit message
-              BUILD_NUMBER=$(grep "^version:" pubspec.yaml | sed 's/version: .*+//')
-              echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-              echo "iOS build completed with build number: $BUILD_NUMBER"
-            else
-              echo "Warning: iOS deployment secrets not found. Skipping iOS deployment."
-              exit 1
-            fi
-
-        - name: 📝 Update commit message with build number
-          if: success()
-          run: |
-              BUILD_NUMBER="${{ steps.build-ios.outputs.build_number }}"
-              COMMIT_MSG="🍎 iOS Deploy build $BUILD_NUMBER - $(date '+%Y-%m-%d %H:%M')"
-              echo "Updated commit message: $COMMIT_MSG"
-              # Note: This will be visible in the workflow run summary
-
-  
+      - name: Send to TestFlight
+        if: env.FLAVOR == 'prod' || vars.DEV_IOS_READY == 'true'
+        env:
+          APPSTORE_CONNECT: ${{ secrets.APPSTORE_CONNECT }}
+          MATCH_PASSWORD: ${{ secrets.IOS_MATCH_PASSWORD }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.GIT_BASIC_AUTHORIZATION }}
+        run: |
+          set -euo pipefail
+          for NAME in APPSTORE_CONNECT MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION; do [ -n "${!NAME}" ] || { echo "::error::The secret for $NAME is missing."; exit 1; }; done
+          echo "$APPSTORE_CONNECT" | base64 --decode > ios/app_store_connect.json
+          make deploy-ios
