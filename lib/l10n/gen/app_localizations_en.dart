@@ -674,7 +674,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get locationDataDisclosure =>
-      'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the correct Qibla direction for prayers, 3) Providing location-specific Islamic calendar information. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.';
+      'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.';
 
   @override
   String get termstitle5 => '5. Intellectual Property';
@@ -789,7 +789,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get whyyoushouldallowlocationdetails =>
-      'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the correct Qibla direction for prayers, 3) Provide location-specific Islamic calendar information. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.';
+      'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.';
 
   @override
   String get nolocationPermissionButton => 'Activate from settings';
@@ -1103,6 +1103,48 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get ummAlQuraCalendar => 'Umm al-Qura calendar';
+
+  @override
+  String get hijriNightNote => '';
+
+  @override
+  String get hijriMonthStartNote => '';
+
+  @override
+  String get hijriMonth1 => 'Muharram';
+
+  @override
+  String get hijriMonth2 => 'Safar';
+
+  @override
+  String get hijriMonth3 => 'Rabi\' Al-Awwal';
+
+  @override
+  String get hijriMonth4 => 'Rabi\' Al-Thani';
+
+  @override
+  String get hijriMonth5 => 'Jumada Al-Awwal';
+
+  @override
+  String get hijriMonth6 => 'Jumada Al-Thani';
+
+  @override
+  String get hijriMonth7 => 'Rajab';
+
+  @override
+  String get hijriMonth8 => 'Sha\'aban';
+
+  @override
+  String get hijriMonth9 => 'Ramadan';
+
+  @override
+  String get hijriMonth10 => 'Shawwal';
+
+  @override
+  String get hijriMonth11 => 'Dhu Al-Qi\'dah';
+
+  @override
+  String get hijriMonth12 => 'Dhu Al-Hijjah';
 
   @override
   String get quicksettings => 'Quick Settings';
@@ -1841,11 +1883,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get location_desc_two =>
-      'Qibla Direction: Finding the correct direction to Mecca';
-
-  @override
-  String get location_desc_three =>
-      'Islamic Calendar: Location-specific Islamic dates';
+      'Qibla Direction: Finding the direction to Mecca';
 
   @override
   String get privacy_protected => 'Your privacy is protected:';

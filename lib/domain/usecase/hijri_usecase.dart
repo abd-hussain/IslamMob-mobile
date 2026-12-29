@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
 
 /// Use case for managing Hijri (Islamic) calendar operations and conversions.
 ///
@@ -20,6 +21,28 @@ class HijriUsecase {
   /// calendar and not in hours, so a clock change cannot move it to another day.
   static DateTime calendarDay(DateTime from, {int dayOffset = 0}) =>
       DateTime(from.year, from.month, from.day + dayOffset, 12);
+
+  /// The name of Hijri month [month] (1 to 12) in the app's language.
+  ///
+  /// The hijri package's own names follow a setting of its own, which the app
+  /// leaves at English, so the screens take theirs from the app's strings.
+  static String localizedMonthName(
+    IslamMobLocalizations localizations,
+    int month,
+  ) => [
+    localizations.hijriMonth1,
+    localizations.hijriMonth2,
+    localizations.hijriMonth3,
+    localizations.hijriMonth4,
+    localizations.hijriMonth5,
+    localizations.hijriMonth6,
+    localizations.hijriMonth7,
+    localizations.hijriMonth8,
+    localizations.hijriMonth9,
+    localizations.hijriMonth10,
+    localizations.hijriMonth11,
+    localizations.hijriMonth12,
+  ][month - 1];
 
   /// Gets the name of the current Hijri month.
   ///

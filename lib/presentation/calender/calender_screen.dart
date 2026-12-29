@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/model/calender.dart';
+import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/presentation/calender/widgets/calender_cell_view.dart';
 import 'package:islam_app/presentation/calender/widgets/calender_header_view.dart';
@@ -108,7 +110,7 @@ class CalenderScreen extends StatelessWidget {
                                 final rowIndex = index ~/ 7; // Row index
                                 final colIndex = index % 7; // Column index
                                 final calender = state.list[rowIndex];
-                                return _buildCell(calender, colIndex);
+                                return _buildCell(context, calender, colIndex);
                               },
                               itemCount:
                                   state.list.length * 7, // Each row has 8 cells
@@ -128,11 +130,18 @@ class CalenderScreen extends StatelessWidget {
   }
 
   /// Builds a single cell based on the column index.
-  Widget _buildCell(CalenderModel calender, int colIndex) {
+  Widget _buildCell(
+    BuildContext context,
+    CalenderModel calender,
+    int colIndex,
+  ) {
     switch (colIndex) {
       case 0:
         return CalenderCellView(
-          title: calender.dayName,
+          title: locator<TimingUseCase>().localizeDayName(
+            context: context,
+            dayName: calender.dayName,
+          ),
           color: calender.isToday ? Colors.redAccent : Colors.white,
         );
       case 1:

@@ -1400,7 +1400,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @locationDataDisclosure.
   ///
   /// In en, this message translates to:
-  /// **'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the correct Qibla direction for prayers, 3) Providing location-specific Islamic calendar information. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.'**
+  /// **'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.'**
   String get locationDataDisclosure;
 
   /// No description provided for @termstitle5.
@@ -1610,7 +1610,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @whyyoushouldallowlocationdetails.
   ///
   /// In en, this message translates to:
-  /// **'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the correct Qibla direction for prayers, 3) Provide location-specific Islamic calendar information. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.'**
+  /// **'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.'**
   String get whyyoushouldallowlocationdetails;
 
   /// No description provided for @nolocationPermissionButton.
@@ -2206,6 +2206,90 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Umm al-Qura calendar'**
   String get ummAlQuraCalendar;
+
+  /// No description provided for @hijriNightNote.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get hijriNightNote;
+
+  /// No description provided for @hijriMonthStartNote.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get hijriMonthStartNote;
+
+  /// No description provided for @hijriMonth1.
+  ///
+  /// In en, this message translates to:
+  /// **'Muharram'**
+  String get hijriMonth1;
+
+  /// No description provided for @hijriMonth2.
+  ///
+  /// In en, this message translates to:
+  /// **'Safar'**
+  String get hijriMonth2;
+
+  /// No description provided for @hijriMonth3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi\' Al-Awwal'**
+  String get hijriMonth3;
+
+  /// No description provided for @hijriMonth4.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi\' Al-Thani'**
+  String get hijriMonth4;
+
+  /// No description provided for @hijriMonth5.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada Al-Awwal'**
+  String get hijriMonth5;
+
+  /// No description provided for @hijriMonth6.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada Al-Thani'**
+  String get hijriMonth6;
+
+  /// No description provided for @hijriMonth7.
+  ///
+  /// In en, this message translates to:
+  /// **'Rajab'**
+  String get hijriMonth7;
+
+  /// No description provided for @hijriMonth8.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha\'aban'**
+  String get hijriMonth8;
+
+  /// No description provided for @hijriMonth9.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get hijriMonth9;
+
+  /// No description provided for @hijriMonth10.
+  ///
+  /// In en, this message translates to:
+  /// **'Shawwal'**
+  String get hijriMonth10;
+
+  /// No description provided for @hijriMonth11.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu Al-Qi\'dah'**
+  String get hijriMonth11;
+
+  /// No description provided for @hijriMonth12.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu Al-Hijjah'**
+  String get hijriMonth12;
 
   /// No description provided for @quicksettings.
   ///
@@ -3608,14 +3692,8 @@ abstract class IslamMobLocalizations {
   /// No description provided for @location_desc_two.
   ///
   /// In en, this message translates to:
-  /// **'Qibla Direction: Finding the correct direction to Mecca'**
+  /// **'Qibla Direction: Finding the direction to Mecca'**
   String get location_desc_two;
-
-  /// No description provided for @location_desc_three.
-  ///
-  /// In en, this message translates to:
-  /// **'Islamic Calendar: Location-specific Islamic dates'**
-  String get location_desc_three;
 
   /// No description provided for @privacy_protected.
   ///

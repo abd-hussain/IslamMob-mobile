@@ -91,6 +91,9 @@ class _NextSalahViewState extends State<NextSalahView> {
                   Expanded(flex: 2, child: _buildSalahImage(widget.salahType)),
                 ],
               ),
+              // Across the whole card: in the narrow column above it would be
+              // one long line.
+              const HijriNightNote(),
               const Divider(color: Colors.white),
               InkWell(
                 onTap: () {
@@ -200,6 +203,7 @@ class _NextSalahViewState extends State<NextSalahView> {
   Widget _buildHijriDate() {
     final hijriDate = timingUsecase.formatHijriDate(
       timingUsecase.getHijriDateWithDayOffset(dayOffset: 0),
+      IslamMobLocalizations.of(context),
     );
     return CustomText(
       title: hijriDate,

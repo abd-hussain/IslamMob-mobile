@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/bloc/pray_timing_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/pray_timing_header_view/pray_timing_header_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/salah_timing_view.dart';
+import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 
 class PrayTimingScreen extends StatelessWidget {
   const PrayTimingScreen({super.key});
@@ -34,6 +35,11 @@ class PrayTimingScreen extends StatelessWidget {
                 children: [
                   _buildAppBarSpacer(),
                   const SalahTimingView(),
+                  // Under the swiper, which has a fixed height.
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: HijriNightNote(color: Color(0xff444444)),
+                  ),
                   const AddMobBanner(verticalPadding: 0),
                   const SizedBox(height: 75),
                 ],

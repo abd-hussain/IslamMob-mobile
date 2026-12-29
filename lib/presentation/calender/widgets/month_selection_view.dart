@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:islam_app/domain/usecase/hijri_usecase.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
@@ -46,6 +48,9 @@ class MonthSelectionView extends StatelessWidget {
         buildWhen: (previous, current) =>
             previous.monthName != current.monthName,
         builder: (context, state) {
+          // The bloc keeps the English name: 1 to 12, or 0 before it is set.
+          final month =
+              HijriUsecase.getMonthNames().indexOf(state.monthName) + 1;
           return Row(
             children: [
               Padding(
@@ -71,16 +76,27 @@ class MonthSelectionView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       CustomText(
-                        title: state.monthName,
+                        title: month == 0
+                            ? ''
+                            : HijriUsecase.localizedMonthName(
+                                IslamMobLocalizations.of(context),
+                                month,
+                              ),
                         fontSize: 14,
                         color: const Color(0xff444444),
                         fontWeight: FontWeight.bold,
                         textAlign: TextAlign.center,
+                        // A long month name goes to a second line.
+                        maxLines: 2,
                       ),
                       const HijriCalendarLabel(
                         fontSize: 10,
                         color: Color(0xff444444),
                         textAlign: TextAlign.center,
+                      ),
+                      HijriMonthStartNote(
+                        month: month,
+                        color: const Color(0xff444444),
                       ),
                     ],
                   ),

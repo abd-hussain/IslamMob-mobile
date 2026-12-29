@@ -674,7 +674,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get locationDataDisclosure =>
-      'جمع واستخدام بيانات الموقع: يجمع هذا التطبيق ويستخدم بيانات موقعك الدقيقة (إحداثيات GPS ومعلومات العنوان) للأغراض التالية: 1) حساب مواقيت الصلاة الإسلامية الدقيقة بناءً على موقعك الجغرافي، 2) تحديد اتجاه القبلة الصحيح للصلاة، 3) توفير معلومات التقويم الإسلامي الخاصة بالموقع. يتم تخزين بيانات موقعك محلياً على جهازك ولا يتم مشاركتها مع أطراف ثالثة. هذا الجمع للبيانات ضروري لوظائف العبادة الإسلامية الأساسية للتطبيق.';
+      'جمع واستخدام بيانات الموقع: يجمع هذا التطبيق ويستخدم بيانات موقعك الدقيقة (إحداثيات GPS ومعلومات العنوان) للأغراض التالية: 1) حساب مواقيت الصلاة الإسلامية الدقيقة بناءً على موقعك الجغرافي، 2) يُحسب اتجاه القبلة من موقعك. يتم تخزين بيانات موقعك محلياً على جهازك ولا يتم مشاركتها مع أطراف ثالثة. هذا الجمع للبيانات ضروري لوظائف العبادة الإسلامية الأساسية للتطبيق.';
 
   @override
   String get termstitle5 => '5. الملكية الفكرية';
@@ -786,7 +786,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get whyyoushouldallowlocationdetails =>
-      'الوصول إلى الموقع مطلوب لـ: 1) حساب مواقيت الصلاة الدقيقة بناءً على موقعك الجغرافي، 2) تحديد اتجاه القبلة الصحيح للصلاة، 3) توفير معلومات التقويم الإسلامي الخاصة بالموقع. يتم جمع بيانات موقعك وتخزينها محلياً واستخدامها فقط لأغراض العبادة الإسلامية هذه.';
+      'الوصول إلى الموقع مطلوب لـ: 1) حساب مواقيت الصلاة الدقيقة بناءً على موقعك الجغرافي، 2) يُحسب اتجاه القبلة من موقعك. يتم جمع بيانات موقعك وتخزينها محلياً واستخدامها فقط لأغراض العبادة الإسلامية هذه.';
 
   @override
   String get nolocationPermissionButton => 'تفعيل من الاعدادات';
@@ -1096,6 +1096,50 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get ummAlQuraCalendar => 'تقويم أم القرى';
+
+  @override
+  String get hijriNightNote =>
+      'الأصل أن الليلة تتبع اليوم الذي بعدها وتبدأ من غروب الشمس، أما التاريخ هنا فيتغيّر الساعة 12 ليلًا';
+
+  @override
+  String get hijriMonthStartNote =>
+      'بداية الشهر هنا محسوبة، والمعتمد ما تعلنه الجهة الرسمية في بلدك';
+
+  @override
+  String get hijriMonth1 => 'محرم';
+
+  @override
+  String get hijriMonth2 => 'صفر';
+
+  @override
+  String get hijriMonth3 => 'ربيع الأول';
+
+  @override
+  String get hijriMonth4 => 'ربيع الآخر';
+
+  @override
+  String get hijriMonth5 => 'جمادى الأولى';
+
+  @override
+  String get hijriMonth6 => 'جمادى الآخرة';
+
+  @override
+  String get hijriMonth7 => 'رجب';
+
+  @override
+  String get hijriMonth8 => 'شعبان';
+
+  @override
+  String get hijriMonth9 => 'رمضان';
+
+  @override
+  String get hijriMonth10 => 'شوال';
+
+  @override
+  String get hijriMonth11 => 'ذو القعدة';
+
+  @override
+  String get hijriMonth12 => 'ذو الحجة';
 
   @override
   String get quicksettings => 'اعدادات سريعه';
@@ -1828,12 +1872,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
       'أوقات الصلاة الدقيقة: تختلف أوقات الصلاة الإسلامية حسب الموقع';
 
   @override
-  String get location_desc_two =>
-      'اتجاه القبلة: إيجاد الاتجاه الصحيح لمكة المكرمة';
-
-  @override
-  String get location_desc_three =>
-      'التقويم الإسلامي: التواريخ الإسلامية الخاصة بالموقع';
+  String get location_desc_two => 'اتجاه القبلة: يُحسب من موقعك';
 
   @override
   String get privacy_protected => 'خصوصيتك محمية:';

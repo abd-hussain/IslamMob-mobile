@@ -8,7 +8,7 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 /// This dialog provides clear, prominent disclosure about location data collection
 /// and usage as required by Google Play Store policies. It explains:
 /// - What location data is collected (GPS coordinates and address information)
-/// - How it's used (prayer times, Qibla direction, Islamic calendar)
+/// - How it's used (prayer times and Qibla direction)
 /// - Where it's stored (locally on device)
 /// - That it's not shared with third parties
 /// - Why it's essential for the app's functionality
@@ -114,7 +114,6 @@ class LocationDisclosureDialog extends StatelessWidget {
             const SizedBox(height: 8),
             _buildBulletPoint(localization.location_desc_one),
             _buildBulletPoint(localization.location_desc_two),
-            _buildBulletPoint(localization.location_desc_three),
             const SizedBox(height: 16),
             CustomText(
               title: localization.privacy_protected,
@@ -164,6 +163,8 @@ class LocationDisclosureDialog extends StatelessWidget {
               title: text,
               fontSize: 14,
               color: const Color(0xff444444),
+              // A sentence that is cut off doesn't say what is collected.
+              maxLines: 4,
             ),
           ),
         ],

@@ -58,8 +58,14 @@ class TimingUseCase {
   /// ```
   String formatDate(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
 
-  /// Formats a [HijriCalendar] object to `dd/MM/yyyy`.
-  String formatHijriDate(HijriCalendar date) => date.toFormat("dd/MM/yyyy");
+  /// A Hijri date with its month's name, such as `20 Rajab 1448`.
+  String formatHijriDate(
+    HijriCalendar date,
+    IslamMobLocalizations localizations,
+  ) {
+    final month = HijriUsecase.localizedMonthName(localizations, date.hMonth);
+    return '${date.hDay} $month ${date.hYear}';
+  }
 
   /// The calendar day [dayOffset] days from today.
   DateTime getDateWithDayOffset({required int dayOffset}) =>
@@ -72,9 +78,17 @@ class TimingUseCase {
       );
 
   /// Gets the localized name of the day for a given [date].
-  String getDayName({required BuildContext context, required DateTime date}) {
-    final dayName = DateFormat('EEEE').format(date);
+  String getDayName({required BuildContext context, required DateTime date}) =>
+      localizeDayName(
+        context: context,
+        dayName: DateFormat('EEEE').format(date),
+      );
 
+  /// The app's word for an English day name, such as `Wednesday`.
+  String localizeDayName({
+    required BuildContext context,
+    required String dayName,
+  }) {
     final localizations = IslamMobLocalizations.of(context);
     switch (dayName) {
       case "Sunday":

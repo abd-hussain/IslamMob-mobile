@@ -1,0 +1,100 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/presentation/inboarding/widgets/sub_widgets/location_disclosure_dialog.dart';
+
+const _keys = [
+  'NSLocationWhenInUseUsageDescription',
+  'NSLocationAlwaysAndWhenInUseUsageDescription',
+  'NSLocationAlwaysUsageDescription',
+];
+
+/// The sentences of an `InfoPlist.strings` file, by key.
+Map<String, String> _strings(String language) => {
+  for (final match in RegExp(r'^"(\w+)" = "(.*)";$', multiLine: true).allMatches(
+    File('ios/Runner/$language.lproj/InfoPlist.strings').readAsStringSync(),
+  ))
+    match.group(1)!: match.group(2)!,
+};
+
+String _plistValue(String key) {
+  final plist = File('ios/Runner/Info.plist').readAsStringSync();
+  return RegExp('<key>$key</key>\\s*<string>(.*)</string>')
+      .firstMatch(plist)!
+      .group(1)!;
+}
+
+void main() {
+  test('the iPhone asks for location in both languages, and truthfully', () {
+    final english = _strings('en');
+    final arabic = _strings('ar');
+
+    for (final key in _keys) {
+      // Info.plist is what a phone in any other language shows.
+      expect(english[key], _plistValue(key), reason: key);
+      expect(english[key], isNot(contains('mosque')), reason: key);
+      expect(arabic[key], contains('موقعك'), reason: key);
+    }
+  });
+
+  test('the iPhone app is built with both sentences files', () {
+    final project = File(
+      'ios/Runner.xcodeproj/project.pbxproj',
+    ).readAsStringSync();
+
+    expect(project, contains('path = en.lproj/InfoPlist.strings'));
+    expect(project, contains('path = ar.lproj/InfoPlist.strings'));
+    expect(project, contains('InfoPlist.strings in Resources */,'));
+  });
+
+  for (final language in ['ar', 'en']) {
+    test('no location text promises a calendar or the correct qibla '
+        '($language)', () {
+      final localizations = lookupIslamMobLocalizations(Locale(language));
+
+      for (final text in [
+        localizations.locationDataDisclosure,
+        localizations.whyyoushouldallowlocationdetails,
+        localizations.location_desc_one,
+        localizations.location_desc_two,
+      ]) {
+        expect(text, isNot(contains('التقويم')));
+        expect(text, isNot(contains('الصحيح')));
+        expect(text.toLowerCase(), isNot(contains('calendar')));
+        expect(text.toLowerCase(), isNot(contains('correct')));
+      }
+    });
+
+    testWidgets('the location notice shows its sentences whole ($language)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final localizations = lookupIslamMobLocalizations(Locale(language));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          localizationsDelegates: IslamMobLocalizations.localizationsDelegates,
+          supportedLocales: IslamMobLocalizations.supportedLocales,
+          home: LocationDisclosureDialog(onAccept: () {}, onDecline: () {}),
+        ),
+      );
+      await tester.pump();
+
+      for (final text in [
+        localizations.locationDataDisclosure,
+        localizations.location_desc_one,
+        localizations.location_desc_two,
+      ]) {
+        expect(find.text(text), findsOneWidget);
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+        expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+      }
+    });
+  }
+}
