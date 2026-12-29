@@ -105,7 +105,9 @@ class HomeScreen extends StatelessWidget {
           previous.nextPrayType != current.nextPrayType,
       builder: (context, state) {
         return ToolbarShortcutView(
-          salahTime: SalahTimeStateParser.getSalahTimeState(state.nextPrayType),
+          salahTime: SalahTimeStateParser.getSalahTimeState(
+            context.read<HomeTabBloc>().azkarSalahType,
+          ),
         );
       },
     );

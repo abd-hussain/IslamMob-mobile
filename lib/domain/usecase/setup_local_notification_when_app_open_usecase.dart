@@ -55,10 +55,14 @@ class SetupLocalNotificationWhenAppOpenUseCase {
   /// Entry method: cancels existing notifications, then schedules new ones.
   ///
   /// Only one plan runs at a time, so an older one (for the old place) can
-  /// never write over a newer one. Requests that pile up meanwhile become one.
+  /// never write over a newer one. Requests made together, or while a plan is
+  /// running, become one.
   Future<void> call({required BuildContext context}) async {
     final request = ++_latestRequest;
     _latestContext = context;
+    // Home and the Prayer tab ask at the same moment: let both arrive, so one
+    // plan serves them.
+    await Future<void>.delayed(Duration.zero);
     while (_running != null) {
       await _running;
     }

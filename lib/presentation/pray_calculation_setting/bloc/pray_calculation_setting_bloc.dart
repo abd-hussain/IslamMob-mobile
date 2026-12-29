@@ -322,7 +322,23 @@ class PrayCalculationSettingBloc
     // Last: it waits for the network.
     await FirebaseAnalyticsRepository.logEvent(
       name: "PraySettingsSaved",
-      parameters: saveMapping,
+      parameters: statisticsOf(saveMapping),
     );
+  }
+
+  /// What the usage statistics are told about a save.
+  ///
+  /// The calculation method and the Asr school can show a person's religious
+  /// school, so they stay on the phone.
+  @visibleForTesting
+  static Map<String, String> statisticsOf(Map<String, String> saved) {
+    const private = {
+      DatabaseFieldPrayCalculationConstant.selectedCalculationMethod,
+      DatabaseFieldPrayCalculationConstant.selectedMadhab,
+    };
+    return {
+      for (final entry in saved.entries)
+        if (!private.contains(entry.key)) entry.key: entry.value,
+    };
   }
 }

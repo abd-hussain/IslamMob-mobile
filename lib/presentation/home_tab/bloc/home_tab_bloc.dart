@@ -145,7 +145,11 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
 
     emit(
       state.copyWith(
-        nextPrayType: event.nextPrayType,
+        // After Isha today has no prayer left. The card already names
+        // tomorrow's Fajr, which "none" must not wipe.
+        nextPrayType: event.nextPrayType == const SalahTimeState.none()
+            ? state.nextPrayType
+            : event.nextPrayType,
         loadingStatus: const HomeScreenProcessState.done(),
         showInternetConnectionView: !haveInternetConnection,
       ),
@@ -201,6 +205,16 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
       ),
     );
   }
+
+  /// The prayer the azkar shortcut opens with.
+  ///
+  /// After Isha the card names tomorrow's Fajr, but Fajr's azkar must not come
+  /// up then: today has no next prayer.
+  SalahTimeState get azkarSalahType =>
+      prayUsecase.specificDate != null &&
+          state.nextPrayType == const SalahTimeState.fajir()
+      ? const SalahTimeState.none()
+      : state.nextPrayType;
 
   /// Formats the next Salah time in 12-hour format.
   String getNextSalahTime() {

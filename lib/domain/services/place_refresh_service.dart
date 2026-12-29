@@ -209,19 +209,22 @@ class PlaceRefreshService {
   /// difference changed.
   ///
   /// Without the phone's position, only the time zone of the saved place is
-  /// followed: a new or unknown zone keeps the old difference. A difference
-  /// picked by hand stays as long as the phone's own doesn't change.
+  /// followed: a new zone keeps the old difference. Version 2.1.0 recorded no
+  /// zone: the phone's is taken for it when the saved difference equals the
+  /// phone's own. A difference picked by hand stays as long as the phone's
+  /// own doesn't change.
   Future<bool> _syncUtcOffset({required bool placeKnown}) async {
     final now = _now();
     final phone = _offsetAt(now);
     final zone = SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt);
-    final sameZone =
-        _preferences.getValue(
-          key: DatabaseFieldPrayCalculationConstant.placeZoneOffsets,
-          defaultValue: '',
-        ) ==
-        zone;
-    if (!placeKnown && !sameZone) return false;
+    final savedZone = _preferences.getValue(
+      key: DatabaseFieldPrayCalculationConstant.placeZoneOffsets,
+      defaultValue: '',
+    );
+    final sameZone = savedZone == zone;
+    final saved = _savedOffset() ?? phone;
+    final firstRecord = savedZone.isEmpty && saved == phone;
+    if (!placeKnown && !sameZone && !firstRecord) return false;
 
     final lastMinutes = _preferences.getValue<int?>(
       key: DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes,
@@ -235,7 +238,6 @@ class PlaceRefreshService {
     }
     if (lastMinutes == phone.inMinutes) return false;
 
-    final saved = _savedOffset() ?? phone;
     await _preferences.saveMultiValue(
       data: {
         DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: phone

@@ -4,7 +4,9 @@ import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
+import 'package:islam_app/presentation/inboarding/bloc/location/location_bloc.dart';
 import 'package:islam_mob_adhan/adhan.dart';
+import 'package:location_manager/location_manager.dart';
 import 'package:preferences/preferences.dart';
 
 import '../../helpers/place_fakes.dart';
@@ -236,6 +238,44 @@ void main() {
       expect(timesToldToReload(), 1);
     });
 
+    // Version 2.1.0 recorded no time zone.
+    for (final (name, saved) in [
+      ('without a position', <String, Object>{}),
+      ('with a country picked by hand', <String, Object>{_code: ''}),
+    ]) {
+      test('summer time is followed after updating $name', () async {
+        offsetAt = _cairoClock;
+        now = DateTime(2027, 7, 1, 12);
+        await startWith(_olderVersion(saved));
+        location.here = null;
+
+        await refresh();
+        expect(savedValue(_zone, ''), '120,180');
+        expect(savedValue(_hours, ''), '3');
+        expect(timesToldToReload(), 0);
+
+        now = DateTime(2027, 12, 1, 12);
+        await refresh();
+        expect(savedValue(_hours, ''), '2');
+        expect(timesToldToReload(), 1);
+      });
+    }
+
+    test('a recorded time zone is not swapped for another one', () async {
+      // Amman's zone. The phone is in Cairo in July: the same difference today.
+      offsetAt = _cairoClock;
+      now = DateTime(2027, 7, 1, 12);
+      await start();
+      location.here = null;
+
+      await refresh();
+      now = DateTime(2027, 12, 1, 12);
+      await refresh();
+
+      expect(savedValue(_zone, ''), '180,180');
+      expect(savedValue(_hours, ''), '3');
+    });
+
     test('an unknown time zone is learnt once the place is found', () async {
       offsetAt = _cairoClock;
       await startWith(_olderVersion());
@@ -282,6 +322,46 @@ void main() {
         expect(positionUnknown(), isFalse);
       });
     }
+
+    test('in the first start stays until location is allowed there', () async {
+      /// Saves the choice the way the location screen does.
+      Future<void> setUpWith(LocationProcessState status) async {
+        final bloc = LocationBloc()
+          ..add(LocationEvent.changeLocationStatus(status: status))
+          ..add(
+            LocationEvent.setCountryAndCityNames(
+              location: LocationModel(
+                countryCode: 'EG',
+                country: 'Egypt',
+                city: 'Cairo',
+                subCity: '',
+                street: '',
+                thoroughfare: '',
+                latitude: _cairoPosition.latitude,
+                longitude: _cairoPosition.longitude,
+              ),
+            ),
+          )
+          ..add(const LocationEvent.setupLocation());
+        await pumpEventQueue();
+        await bloc.close();
+      }
+
+      await start();
+      await setUpWith(const LocationProcessState.locationManually());
+      await refresh();
+
+      expect(location.reads, 0);
+      expect(savedValue(_city, ''), 'Cairo');
+
+      await setUpWith(const LocationProcessState.havePermission());
+      location
+        ..here = makkahPosition
+        ..details = place('SA', 'Saudi Arabia', 'Makkah');
+      await refresh();
+
+      expect(savedValue(_city, ''), 'Makkah');
+    });
 
     test('that is "Other", nowhere, gives way to the phone', () async {
       await start({

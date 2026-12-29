@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +24,7 @@ import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_sal
 import 'package:islam_app/presentation/pray_calculation_setting/bloc/pray_calculation_setting_bloc.dart';
 import 'package:islam_app/presentation/pray_calculation_setting/pray_calculation_setting_screen.dart';
 import 'package:islam_app/presentation/pray_calculation_setting/widgets/pray_calculation_header_view.dart';
+import 'package:islam_app/presentation/pray_timing_tab/bloc/pray_timing_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/salah_timing_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/widgets/salah_box.dart';
 import 'package:islam_app/shared_widgets/place_unknown_note.dart';
@@ -60,6 +63,49 @@ class _HomeHeader extends StatelessWidget {
             ),
     ),
   );
+}
+
+/// The Prayer tab's list, wired as its screen does it, without the ad.
+class _PrayerTab extends StatelessWidget {
+  const _PrayerTab();
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) =>
+        PrayTimingBloc()..add(PrayTimingEvent.initialize(context)),
+    child: BlocBuilder<PrayTimingBloc, PrayTimingState>(
+      builder: (context, state) =>
+          const SingleChildScrollView(child: SalahTimingView()),
+    ),
+  );
+}
+
+/// Home and the Prayer tab, both alive in the tab stack with a navigator each,
+/// as the app keeps them.
+Widget _bothTabs() => IndexedStack(
+  children: [
+    for (final tab in const <Widget>[_HomeHeader(), _PrayerTab()])
+      Navigator(
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => ReloadOnPraySettingsChange(child: tab),
+        ),
+      ),
+  ],
+);
+
+/// Today once Isha has passed: no prayer is left.
+class _AfterIsha extends Fake implements PrayUsecase {
+  @override
+  SalahTimeState getNextPrayType() => const SalahTimeState.none();
+
+  @override
+  DateTime? getNextPrayTime() => null;
+}
+
+/// Home leaves the context alone once it is gone: no reminders are planned.
+class _GoneContext extends Fake implements BuildContext {
+  @override
+  bool get mounted => false;
 }
 
 /// Today's Dhuhr as the list shows it. Amman and Makkah differ on every day of
@@ -113,6 +159,20 @@ void main() {
     ]) {
       expect(routes[route], isA<ReloadOnPraySettingsChange>(), reason: route);
     }
+  });
+
+  test('after Isha the card names Fajr, and no Fajr azkar open', () async {
+    final bloc = HomeTabBloc()..prayUsecase = _AfterIsha();
+    // In the order the Home screen sends them.
+    bloc
+      ..add(HomeTabEvent.initialize(_GoneContext()))
+      ..add(HomeTabEvent.prepareNextSalahTypeAndTime());
+    await pumpEventQueue();
+
+    expect(bloc.state.nextPrayType, const SalahTimeStateFajir());
+    expect(bloc.state.nextPrayDateTime, isNotNull);
+    expect(bloc.azkarSalahType, const SalahTimeStateNone());
+    await bloc.close();
   });
 
   test('the Home card is built again when the name or time changes', () {
@@ -221,6 +281,22 @@ void main() {
     );
   });
 
+  test('the statistics never get the method or the Asr school', () {
+    const method =
+        DatabaseFieldPrayCalculationConstant.selectedCalculationMethod;
+    const madhab = DatabaseFieldPrayCalculationConstant.selectedMadhab;
+    const minutes = DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin;
+    final saved = {
+      method: 'PrayCalculationMethodState.jafari()',
+      madhab: 'MadhabState.shafi()',
+      minutes: '2',
+    };
+
+    expect(PrayCalculationSettingBloc.statisticsOf(saved), {minutes: '2'});
+    // The phone itself still saves all of them.
+    expect(saved, hasLength(3));
+  });
+
   test('with no high latitude rule, «منتصف الليل» is the one shown', () {
     final localizations = lookupIslamMobLocalizations(const Locale('ar'));
     final rules = CalculationSettingUsecase.getHightLatitudeCaluclationList(
@@ -326,9 +402,11 @@ void main() {
     expect(notifications.cancels, 2);
     final reloaded = Map.of(notifications.scheduled);
     expect(reloaded, isNot(ammanReminders));
-    await locator<SetupLocalNotificationWhenAppOpenUseCase>().call(
+    final again = locator<SetupLocalNotificationWhenAppOpenUseCase>().call(
       context: tester.element(find.byType(NextSalahView)),
     );
+    await tester.pump(const Duration(milliseconds: 1));
+    await again;
     expect(notifications.scheduled, reloaded);
 
     final home = tester
@@ -339,6 +417,29 @@ void main() {
     if (makkah.getNextPrayTime() != null) {
       expect(home.nextPrayDateTime, makkah.getNextPrayTime());
     }
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('one plan when Home and the Prayer tab both ask', (tester) async {
+    // Wide: the test font is much wider than the app's.
+    tester.view.physicalSize = const Size(1800, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(_bothTabs()));
+    await tester.pumpAndSettle();
+    expect(notifications.cancels, 1);
+    final amman = Map.of(notifications.scheduled);
+    expect(amman, isNotEmpty);
+
+    location.here = makkahPosition;
+    await locator<PlaceRefreshService>().refresh();
+    await tester.pumpAndSettle();
+
+    expect(notifications.cancels, 2);
+    expect(notifications.scheduled, isNot(amman));
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -358,7 +459,9 @@ void main() {
     Future<void> plan() => locator<SetupLocalNotificationWhenAppOpenUseCase>()
         .call(context: context);
 
+    notifications.hold = Completer<void>();
     final first = plan();
+    await tester.pump(const Duration(milliseconds: 1));
     await locator<IslamPreferences>().saveMultiValue(
       data: {
         DatabaseFieldLocationConstant.selectedLat: makkahPosition.latitude,
@@ -367,12 +470,20 @@ void main() {
     );
     final skipped = plan();
     final latest = plan();
+    await tester.pump(const Duration(milliseconds: 1));
+    // Both wait for the first one, which is still busy.
+    expect(notifications.cancels, 1);
+
+    notifications.hold!.complete();
+    await tester.pump(const Duration(milliseconds: 1));
     await Future.wait([first, skipped, latest]);
 
     // The first one, then one for both later requests.
     expect(notifications.cancels, 2);
     final after = Map.of(notifications.scheduled);
-    await plan();
+    final again = plan();
+    await tester.pump(const Duration(milliseconds: 1));
+    await again;
     expect(after, notifications.scheduled);
   });
 }

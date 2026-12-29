@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:islam_app/domain/repository/local_notifications.dart';
 import 'package:islam_app/domain/sealed/local_notification.dart';
@@ -81,10 +83,14 @@ class FakeNotifications implements LocalNotificationRepository {
   final Map<int, DateTime> scheduled = {};
   int cancels = 0;
 
+  /// While set and not completed, a plan stays busy cancelling.
+  Completer<void>? hold;
+
   @override
   Future<void> cancelAllNotifications() async {
     cancels++;
     scheduled.clear();
+    await hold?.future;
   }
 
   @override
