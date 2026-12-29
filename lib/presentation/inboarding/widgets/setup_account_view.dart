@@ -98,7 +98,7 @@ class SetupAccountView extends StatelessWidget {
     IslamMobLocalizations localization,
   ) {
     return FutureBuilder(
-      future: context.read<SetupAccountBloc>().setupAccount(),
+      future: context.read<SetupAccountBloc>().accountSetUp,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
           return Expanded(

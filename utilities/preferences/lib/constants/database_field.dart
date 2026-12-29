@@ -15,10 +15,4 @@ class DatabaseFieldConstant {
   /// This field contains the language code (e.g., 'en', 'ar') that
   /// represents the user's selected language preference for the app.
   static const String userLanguageCode = "userLanguageCode";
-
-  /// Field name for storing synchronized user contacts data.
-  ///
-  /// This field contains information about user contacts that have been
-  /// synchronized with the application's contact management system.
-  static const String sinkedUserContacts = "sinkedUserContacts";
 }

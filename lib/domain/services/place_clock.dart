@@ -128,6 +128,13 @@ class PlaceClock {
     );
   }
 
+  /// The difference the app takes by itself around [moment]: the picked city's,
+  /// else the phone's.
+  Duration automaticOffset(DateTime moment) {
+    final city = pickedCityZone;
+    return city == null ? _offsetAt(moment) : zoneOffset(city, moment);
+  }
+
   /// The saved UTC difference, or null before the first setup.
   Duration? get savedOffset {
     final hours = _preferences.getValue(

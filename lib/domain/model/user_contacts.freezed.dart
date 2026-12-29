@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserContacts {
 
- String get fullName; String get mobileNumber; String get email; bool get selected;
+ String get fullName; String get mobileNumber; bool get selected;
 /// Create a copy of UserContacts
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $UserContactsCopyWith<UserContacts> get copyWith => _$UserContactsCopyWithImpl<U
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserContacts&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.selected, selected) || other.selected == selected));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserContacts&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.selected, selected) || other.selected == selected));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fullName,mobileNumber,email,selected);
+int get hashCode => Object.hash(runtimeType,fullName,mobileNumber,selected);
 
 @override
 String toString() {
-  return 'UserContacts(fullName: $fullName, mobileNumber: $mobileNumber, email: $email, selected: $selected)';
+  return 'UserContacts(fullName: $fullName, mobileNumber: $mobileNumber, selected: $selected)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $UserContactsCopyWith<$Res>  {
   factory $UserContactsCopyWith(UserContacts value, $Res Function(UserContacts) _then) = _$UserContactsCopyWithImpl;
 @useResult
 $Res call({
- String fullName, String mobileNumber, String email, bool selected
+ String fullName, String mobileNumber, bool selected
 });
 
 
@@ -62,11 +62,10 @@ class _$UserContactsCopyWithImpl<$Res>
 
 /// Create a copy of UserContacts
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fullName = null,Object? mobileNumber = null,Object? email = null,Object? selected = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fullName = null,Object? mobileNumber = null,Object? selected = null,}) {
   return _then(_self.copyWith(
 fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,mobileNumber: null == mobileNumber ? _self.mobileNumber : mobileNumber // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -153,10 +152,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fullName,  String mobileNumber,  String email,  bool selected)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fullName,  String mobileNumber,  bool selected)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserContacts() when $default != null:
-return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);case _:
+return $default(_that.fullName,_that.mobileNumber,_that.selected);case _:
   return orElse();
 
 }
@@ -174,10 +173,10 @@ return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fullName,  String mobileNumber,  String email,  bool selected)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fullName,  String mobileNumber,  bool selected)  $default,) {final _that = this;
 switch (_that) {
 case _UserContacts():
-return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);case _:
+return $default(_that.fullName,_that.mobileNumber,_that.selected);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +193,10 @@ return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fullName,  String mobileNumber,  String email,  bool selected)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fullName,  String mobileNumber,  bool selected)?  $default,) {final _that = this;
 switch (_that) {
 case _UserContacts() when $default != null:
-return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);case _:
+return $default(_that.fullName,_that.mobileNumber,_that.selected);case _:
   return null;
 
 }
@@ -209,12 +208,11 @@ return $default(_that.fullName,_that.mobileNumber,_that.email,_that.selected);ca
 
 
 class _UserContacts implements UserContacts {
-   _UserContacts({this.fullName = '', this.mobileNumber = '', this.email = '', this.selected = false});
+   _UserContacts({this.fullName = '', this.mobileNumber = '', this.selected = false});
   
 
 @override@JsonKey() final  String fullName;
 @override@JsonKey() final  String mobileNumber;
-@override@JsonKey() final  String email;
 @override@JsonKey() final  bool selected;
 
 /// Create a copy of UserContacts
@@ -227,16 +225,16 @@ _$UserContactsCopyWith<_UserContacts> get copyWith => __$UserContactsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserContacts&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.selected, selected) || other.selected == selected));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserContacts&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.selected, selected) || other.selected == selected));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fullName,mobileNumber,email,selected);
+int get hashCode => Object.hash(runtimeType,fullName,mobileNumber,selected);
 
 @override
 String toString() {
-  return 'UserContacts(fullName: $fullName, mobileNumber: $mobileNumber, email: $email, selected: $selected)';
+  return 'UserContacts(fullName: $fullName, mobileNumber: $mobileNumber, selected: $selected)';
 }
 
 
@@ -247,7 +245,7 @@ abstract mixin class _$UserContactsCopyWith<$Res> implements $UserContactsCopyWi
   factory _$UserContactsCopyWith(_UserContacts value, $Res Function(_UserContacts) _then) = __$UserContactsCopyWithImpl;
 @override @useResult
 $Res call({
- String fullName, String mobileNumber, String email, bool selected
+ String fullName, String mobileNumber, bool selected
 });
 
 
@@ -264,11 +262,10 @@ class __$UserContactsCopyWithImpl<$Res>
 
 /// Create a copy of UserContacts
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fullName = null,Object? mobileNumber = null,Object? email = null,Object? selected = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fullName = null,Object? mobileNumber = null,Object? selected = null,}) {
   return _then(_UserContacts(
 fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,mobileNumber: null == mobileNumber ? _self.mobileNumber : mobileNumber // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

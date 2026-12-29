@@ -3,6 +3,7 @@ import 'package:islam_app/domain/model/quran_copy.dart';
 import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/madhab.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_country_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:location_manager/location_manager.dart';
@@ -108,13 +109,12 @@ class SetupUserSettingUseCase {
     );
   }
 
-  /// Updates UTC Offset in storage
+  /// Saves the UTC difference at the first start: the phone's, or after a choice
+  /// from the country list the chosen city's.
   static Future<void> setupUTCOffset() async {
-    // Get the current DateTime
-    final now = DateTime.now();
-
-    // Get the UTC offset
-    final Duration offset = now.timeZoneOffset;
+    final clock = PlaceClock.current;
+    final now = clock.moment();
+    final Duration offset = clock.automaticOffset(now);
 
     // Convert to hours and minutes
     final int hours = offset.inHours;
@@ -132,7 +132,7 @@ class SetupUserSettingUseCase {
             offset.inMinutes,
         DatabaseFieldPrayCalculationConstant.placeZoneOffsets: zoneOffsets(
           now.year,
-          (time) => time.timeZoneOffset,
+          clock.automaticOffset,
         ),
       },
     );

@@ -16,12 +16,6 @@ class FirebaseCollectionConstants {
   /// data version, or other versioning information.
   static const version = 'version';
 
-  /// Collection name for storing user contact information.
-  ///
-  /// This collection contains user contact details and related
-  /// contact management data.
-  static const user_contacts = 'user_contacts';
-
   static const registered_users = 'registered_users';
   static const posts = 'posts';
   static const votes = 'votes';
