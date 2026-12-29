@@ -1,4 +1,3 @@
-import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/bloc/pray_timing_bloc.dart';
@@ -34,7 +33,6 @@ class PrayTimingScreen extends StatelessWidget {
                 children: [
                   _buildAppBarSpacer(),
                   const SalahTimingView(),
-                  const AddMobBanner(verticalPadding: 0),
                   const SizedBox(height: 75),
                 ],
               ),

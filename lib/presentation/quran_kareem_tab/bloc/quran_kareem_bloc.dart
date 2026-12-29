@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,7 +26,6 @@ part 'quran_kareem_state.dart';
 /// - Tracking current page number and navigation
 /// - Handling bookmarked pages persistence
 /// - Managing screen brightness and tutorial states
-/// - Coordinating with advertisement system
 /// - Providing Surah and Juz reference information
 class QuranKareemBloc extends Bloc<QuranKareemEvent, QuranKareemState> {
   /// Controller for managing the PDF document display and navigation.
@@ -68,13 +66,10 @@ class QuranKareemBloc extends Bloc<QuranKareemEvent, QuranKareemState> {
   /// interface including:
   /// - Loading the PDF document from storage
   /// - Restoring bookmarked pages from local database
-  /// - Setting up rewarded advertisements
   /// - Updating the initial state with loaded data
   Future<void> initialize() async {
     await _setupFirstInitialPDF();
     _loadBookmarkedPages();
-    await RewarderAds.createRewardedAd();
-    add(QuranKareemEvent.updateRewardedAd(RewarderAds.mainRewardedAd != null));
   }
 
   // Load the initial PDF
