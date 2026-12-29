@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -47,10 +49,13 @@ class _AddMobBannerState extends State<AddMobBanner> {
   late final BannerAd _bannerAd;
   bool _isBannerAdReady = false;
 
+  /// Ads exist only on phones: screen tests run on a computer.
+  final bool _isPhone = Platform.isAndroid || Platform.isIOS;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _initializeBannerAd();
+    if (_isPhone) _initializeBannerAd();
   }
 
   void _initializeBannerAd() {
@@ -94,7 +99,7 @@ class _AddMobBannerState extends State<AddMobBanner> {
 
   @override
   void dispose() {
-    _bannerAd.dispose();
+    if (_isPhone) _bannerAd.dispose();
     super.dispose();
   }
 

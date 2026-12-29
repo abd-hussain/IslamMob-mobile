@@ -1967,6 +1967,18 @@ abstract class IslamMobLocalizations {
   /// **'Factory Reset'**
   String get factoryReset;
 
+  /// No description provided for @addedMinutesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'The minutes you added to the prayer times were set back to zero.'**
+  String get addedMinutesReset;
+
+  /// No description provided for @midnightNightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From Maghrib to Fajr'**
+  String get midnightNightNote;
+
   /// No description provided for @deviceTime.
   ///
   /// In en, this message translates to:

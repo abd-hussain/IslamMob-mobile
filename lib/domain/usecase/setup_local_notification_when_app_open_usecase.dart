@@ -322,6 +322,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     required DateTime time,
     required NotificationTypeState type,
   }) async {
+    // The screen that asked was replaced: the new one plans everything again.
+    if (!context.mounted) return 0;
+
     if (time.isAfter(DateTime.now())) {
       await _localNotificationRepository.scheduleNotification(
         id: _notificationCount++,

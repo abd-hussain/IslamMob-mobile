@@ -26,6 +26,7 @@ import 'package:islam_app/presentation/report_suggestions/report_suggestion_scre
 import 'package:islam_app/presentation/settings_tab/settings_screen.dart';
 import 'package:islam_app/presentation/tasbeeh/tasbeeh_screen.dart';
 import 'package:islam_app/presentation/web_view/web_view_screen.dart';
+import 'package:islam_app/shared_widgets/reload_on_pray_settings_change.dart';
 
 /// Constants for all route names used in the Islam Mob application navigation.
 ///
@@ -147,7 +148,9 @@ final Map<String, Widget> routes = {
   RoutesConstants.quranPagesIndexScreen: const QuranPagesIndexScreen(),
   RoutesConstants.quranPrintListScreen: const QuranPrintsScreen(),
   RoutesConstants.settingsScreen: const SettingsScreen(),
-  RoutesConstants.homeScreen: const HomeScreen(),
+  RoutesConstants.homeScreen: const ReloadOnPraySettingsChange(
+    child: HomeScreen(),
+  ),
   RoutesConstants.webViewScreen: const WebViewScreen(),
   RoutesConstants.aboutUsScreen: const AboutUsScreen(),
   RoutesConstants.termsConditionScreen: const TermsConditionScreen(),
@@ -168,5 +171,7 @@ final Map<String, Widget> routes = {
   RoutesConstants.hajjOmrahDetailsScreen: const HajjOmrahDetailsScreen(),
   RoutesConstants.estekaraScreen: const EstekaraScreen(),
   RoutesConstants.chooseSoundScreen: const ChooseSoundScreen(),
-  RoutesConstants.prayTimesScreen: const PrayTimingScreen(),
+  RoutesConstants.prayTimesScreen: const ReloadOnPraySettingsChange(
+    child: PrayTimingScreen(),
+  ),
 };

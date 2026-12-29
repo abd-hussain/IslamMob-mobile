@@ -43,14 +43,18 @@ class LocationIdleView extends StatelessWidget {
             color: const Color(0xff292929),
             fontWeight: FontWeight.bold,
             textAlign: TextAlign.center,
-            maxLines: 4,
+            maxLines: null,
           ),
         ),
-        CustomText(
-          title: localization.mawaqeetalsalahdetails2,
-          fontSize: 14,
-          color: const Color(0xff292929),
-          textAlign: TextAlign.center,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CustomText(
+            title: localization.mawaqeetalsalahdetails2,
+            fontSize: 14,
+            color: const Color(0xff292929),
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
         ),
         const Expanded(child: SizedBox()),
         CustomButton(

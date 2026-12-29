@@ -183,7 +183,11 @@ class _SalahTimingViewState extends State<SalahTimingView> {
     IslamMobLocalizations localize,
   ) {
     return Expanded(
-      child: _buildInfoBox(title: localize.midnight, time: time),
+      child: _buildInfoBox(
+        title: localize.midnight,
+        time: time,
+        note: localize.midnightNightNote,
+      ),
     );
   }
 
@@ -197,7 +201,11 @@ class _SalahTimingViewState extends State<SalahTimingView> {
     );
   }
 
-  Widget _buildInfoBox({required String title, required DateTime time}) {
+  Widget _buildInfoBox({
+    required String title,
+    required DateTime time,
+    String? note,
+  }) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -239,6 +247,14 @@ class _SalahTimingViewState extends State<SalahTimingView> {
                 ),
               ],
             ),
+            if (note != null)
+              CustomText(
+                title: note,
+                fontSize: 10,
+                color: const Color(0xff444444),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+              ),
           ],
         ),
       ),

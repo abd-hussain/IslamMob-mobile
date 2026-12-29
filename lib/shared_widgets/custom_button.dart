@@ -50,18 +50,26 @@ class CustomButton extends StatelessWidget {
           padding: EdgeInsets.zero,
         ),
         onPressed: isEnabled ? onTap : null,
-        child: SizedBox(
-          height: 45,
-          width: width,
-          child: Center(
-            child: Text(
-              title == "Submit"
-                  ? IslamMobLocalizations.of(context).submit
-                  : title,
-              style: TextStyle(
-                color: titleColor,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+        // At least 45 high: a long or large title gets more lines.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 45),
+          child: SizedBox(
+            width: width,
+            child: Center(
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(
+                  title == "Submit"
+                      ? IslamMobLocalizations.of(context).submit
+                      : title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ),
