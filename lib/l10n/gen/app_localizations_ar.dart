@@ -1095,6 +1095,9 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get date => 'التاريخ';
 
   @override
+  String get ummAlQuraCalendar => 'تقويم أم القرى';
+
+  @override
   String get quicksettings => 'اعدادات سريعه';
 
   @override

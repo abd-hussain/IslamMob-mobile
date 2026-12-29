@@ -85,16 +85,19 @@ class AllPrayTimeUsecase {
       throw ArgumentError("fromDate must be before or equal to toDate");
     }
 
-    // Loop through each day in the range
+    // Loop through each calendar day in the range
+    final lastDay = HijriUsecase.calendarDay(toDate);
     for (
-      DateTime currentDate = fromDate;
-      !currentDate.isAfter(toDate);
-      currentDate = currentDate.add(const Duration(days: 1))
+      DateTime currentDate = HijriUsecase.calendarDay(fromDate);
+      !currentDate.isAfter(lastDay);
+      currentDate = HijriUsecase.calendarDay(currentDate, dayOffset: 1)
     ) {
       prayManager.specificDate = DateComponents.from(currentDate);
       final prayerTimes = prayManager.getPrayerTimes();
 
-      final hijriDate = HijriUsecase.getHijriDateForThisDate(prayerTimes.isha);
+      // The row's dates are those of its day, never of its Isha, which can
+      // fall after midnight.
+      final hijriDate = HijriUsecase.getHijriDateForThisDate(currentDate);
 
       // Add the day's prayer times to the list
       monthlyPrayerTimes.add(
@@ -117,14 +120,10 @@ class AllPrayTimeUsecase {
           fajirTime: DateFormat(
             'hh:mm',
           ).format(prayerTimes.fajr.add(_fajirAddedMinutes())),
-          dayName: DateFormat(
-            'EEEE',
-          ).format(prayerTimes.isha.add(_ishaAddedMinutes())),
-          dateHijri: DateFormat(
-            'MM/dd',
-          ).format(prayerTimes.isha.add(_ishaAddedMinutes())),
+          dayName: DateFormat('EEEE').format(currentDate),
+          dateHijri: DateFormat('MM/dd').format(currentDate),
           dateMilady: "${hijriDate.hMonth}/${hijriDate.hDay}",
-          isToday: _isToday(prayerTimes.isha.add(_ishaAddedMinutes())),
+          isToday: _isToday(currentDate),
         ),
       );
     }

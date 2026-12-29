@@ -2201,6 +2201,12 @@ abstract class IslamMobLocalizations {
   /// **'Date'**
   String get date;
 
+  /// No description provided for @ummAlQuraCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Umm al-Qura calendar'**
+  String get ummAlQuraCalendar;
+
   /// No description provided for @quicksettings.
   ///
   /// In en, this message translates to:

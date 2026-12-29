@@ -1102,6 +1102,9 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get date => 'Date';
 
   @override
+  String get ummAlQuraCalendar => 'Umm al-Qura calendar';
+
+  @override
   String get quicksettings => 'Quick Settings';
 
   @override

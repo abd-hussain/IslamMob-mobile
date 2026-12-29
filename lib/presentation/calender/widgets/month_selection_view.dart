@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 
 /// Widget for selecting and navigating between Islamic calendar months.
 ///
@@ -66,12 +67,22 @@ class MonthSelectionView extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 child: SizedBox(
                   width: 150,
-                  child: CustomText(
-                    title: state.monthName,
-                    fontSize: 14,
-                    color: const Color(0xff444444),
-                    fontWeight: FontWeight.bold,
-                    textAlign: TextAlign.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CustomText(
+                        title: state.monthName,
+                        fontSize: 14,
+                        color: const Color(0xff444444),
+                        fontWeight: FontWeight.bold,
+                        textAlign: TextAlign.center,
+                      ),
+                      const HijriCalendarLabel(
+                        fontSize: 10,
+                        color: Color(0xff444444),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
               ),
