@@ -3,8 +3,8 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/constants/app_constant.dart';
+import 'package:islam_app/domain/extensions/share_origin.dart';
 import 'package:islam_app/domain/usecase/open_mobile_setting_usecase.dart';
-import 'package:islam_app/domain/usecase/sink_user_contacts_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/contacts/bloc/contacts_bloc.dart';
 import 'package:islam_app/presentation/contacts/widgets/contact_item_view.dart';
@@ -20,7 +20,9 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 /// - **Contact list display** with device contacts and selection capabilities
 /// - **Permission handling** for accessing user's contact information
 /// - **Islamic content sharing** via SMS to selected contacts
-/// - **App invitation** functionality to spread Islamic app usage
+/// - **App invitation** through the share sheet when nobody is selected
+///
+/// The contacts never leave the phone.
 ///
 /// The screen supports the Islamic principle of sharing beneficial knowledge
 /// (sharing good) by enabling users to invite others to use Islamic tools
@@ -130,8 +132,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
           );
         } else {
-          SinkUserContactsUsecase.startBackgroundContactSync();
-
           return Padding(
             padding: const EdgeInsets.all(8),
             child: ListView.builder(
@@ -151,11 +151,17 @@ class _ContactsScreenState extends State<ContactsScreen> {
     final String message =
         "${IslamMobLocalizations.of(context).shareMessageTitle}\n${IslamMobLocalizations.of(context).shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}";
 
-    return IconButton(
-      onPressed: () => context.read<ContactsBloc>().add(
-        ContactsEvent.shareItem(message: message),
+    // A Builder, so the share sheet opens from the button itself.
+    return Builder(
+      builder: (buttonContext) => IconButton(
+        onPressed: () => buttonContext.read<ContactsBloc>().add(
+          ContactsEvent.shareItem(
+            message: message,
+            origin: buttonContext.shareOrigin,
+          ),
+        ),
+        icon: const Icon(Icons.ios_share_rounded),
       ),
-      icon: const Icon(Icons.ios_share_rounded),
     );
   }
 }
