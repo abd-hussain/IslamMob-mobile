@@ -70,7 +70,6 @@ class ReportUseCase {
       body: reportData.content,
       subject: 'IslamMob Report or Suggestion',
       recipients: ['abd.alhaj.hussain@gmail.com'],
-      cc: ['aboud.masoud.92@gmail.com'],
       attachmentPaths: attachmentPaths,
     );
 
