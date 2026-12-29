@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -106,7 +107,7 @@ class PrayTimingHeaderBloc
     Emitter<PrayTimingHeaderState> emit,
   ) {
     if (prayUsecase.getNextPrayType() == const SalahTimeState.none()) {
-      final tommorrow = DateTime.now().add(const Duration(days: 1));
+      final tommorrow = PlaceClock.current.now().add(const Duration(days: 1));
       prayUsecase = PrayUsecase(
         specificDate: DateComponents(
           tommorrow.year,

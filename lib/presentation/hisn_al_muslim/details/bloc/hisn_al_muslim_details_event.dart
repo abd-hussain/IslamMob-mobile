@@ -54,6 +54,9 @@ class HisnAlMuslimDetailsEvent with _$HisnAlMuslimDetailsEvent {
   ///
   /// Parameters:
   /// - [title]: The title of the supplication being shared
-  const factory HisnAlMuslimDetailsEvent.shareItem({required String title}) =
-      _ShareItem;
+  /// - [origin]: Where the share button is, needed by the iOS share sheet
+  const factory HisnAlMuslimDetailsEvent.shareItem({
+    required String title,
+    Rect? origin,
+  }) = _ShareItem;
 }

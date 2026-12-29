@@ -3,6 +3,7 @@ import 'package:islam_app/domain/model/calender.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/all_pray_time_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/next_pray_usecase.dart';
@@ -42,9 +43,17 @@ class PrayUsecase {
   late PrayManagerRepository _prayManager;
 
   void _initalize() {
+    final clock = PlaceClock.current;
+    final date = specificDate;
+    final day = date == null
+        ? clock.now()
+        : DateTime(date.year, date.month, date.day);
     _prayManager = PrayManagerRepository(
       coordinates: _retrieveCoordinates(),
-      utcOffset: _retrieveUtcOffset(),
+      utcOffset: clock.offsetOn(day),
+      // Each day with its own clock: summer time can start between two days.
+      offsetOn: clock.offsetOn,
+      now: clock.now,
       calculationMethod: _retrieveCalculationMethod(),
       madhab: _retrieveMadhab(),
       specificDate: specificDate,
@@ -59,8 +68,11 @@ class PrayUsecase {
   ///
   /// Returns a [SalahTimeState] indicating the next prayer type.
   SalahTimeState getNextPrayType() {
-    return NextPrayUsecase(_prayManager).nextPrayerType();
+    return _nextPray.nextPrayerType();
   }
+
+  NextPrayUsecase get _nextPray =>
+      NextPrayUsecase(_prayManager, clock: PlaceClock.current.moment);
 
   /// Gets the exact time of the next upcoming prayer.
   ///
@@ -70,7 +82,7 @@ class PrayUsecase {
   /// Returns a [DateTime] representing when the next prayer will start,
   /// or null if no next prayer can be determined.
   DateTime? getNextPrayTime() {
-    return NextPrayUsecase(_prayManager).nextPrayerTime();
+    return _nextPray.nextPrayerTime();
   }
 
   /// Retrieves all prayer times for today as DateTime objects.
@@ -158,26 +170,5 @@ class PrayUsecase {
     );
 
     return Coordinates(latitude, longitude);
-  }
-
-  /// Retrieves the UTC offset, either from Hive or the device's timezone.
-  Duration _retrieveUtcOffset() {
-    final String hourOffset = locator<IslamPreferences>().getValue(
-      key: DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour,
-      defaultValue: "",
-    );
-    final String minuteOffset = locator<IslamPreferences>().getValue(
-      key: DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin,
-      defaultValue: "",
-    );
-
-    if (hourOffset.isEmpty) {
-      return DateTime.now().timeZoneOffset;
-    } else {
-      return Duration(
-        hours: int.tryParse(hourOffset) ?? 0,
-        minutes: int.tryParse(minuteOffset) ?? 0,
-      );
-    }
   }
 }

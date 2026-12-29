@@ -213,6 +213,38 @@ class SetupUserSettingUseCase {
     return country.isNotEmpty && countryCode.isEmpty;
   }
 
+  /// Sends the user back to the first start, for "Change Location" and
+  /// "Factory Reset".
+  ///
+  /// The minutes added to the prayer times belong to the old place, so they go
+  /// back to zero. Returns true when there were any, to tell the user.
+  static Future<bool> restartSetup() async {
+    const minuteKeys = [
+      DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeSunriseMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeZhurMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeAsrMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeMaghribMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeIshaMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeMidnightMin,
+      DatabaseFieldPrayCalculationConstant.selectedTimeLast3thOfNightMin,
+    ];
+    final preferences = locator<IslamPreferences>();
+    final bool hadMinutes = minuteKeys.any((key) {
+      final String value = preferences.getValue(key: key, defaultValue: "0");
+      return (int.tryParse(value) ?? 0) != 0;
+    });
+
+    await preferences.saveMultiValue(
+      data: {
+        for (final key in minuteKeys) key: "0",
+        DatabaseFieldInBoardingStageConstant.finishInBoarding: false,
+        DatabaseFieldInBoardingStageConstant.inBoardingStage: 0,
+      },
+    );
+    return hadMinutes;
+  }
+
   /// Updates the selected language in storage and rebuilds the app
   static Future<void> setLanguage(String langCode) async {
     await locator<IslamPreferences>().setValue(

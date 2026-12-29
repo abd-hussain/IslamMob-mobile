@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
-import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
-import 'package:preferences/preferences.dart';
+import 'package:islam_app/shared_widgets/restart_setup.dart';
 
 /// A utility class for displaying a settings bottom sheet.
 ///
@@ -29,6 +28,7 @@ class SettingBottomSheet {
   Future<void> showBottomSheet({required BuildContext context}) {
     final localize = IslamMobLocalizations.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
 
     return showModalBottomSheet(
       isScrollControlled: true,
@@ -72,20 +72,11 @@ class SettingBottomSheet {
                 context: context,
                 title: localize.changeLocationSettings,
                 color: const Color(0xff008480),
-                onPressed: () async {
-                  final navigator = Navigator.of(context, rootNavigator: true);
-                  await locator<IslamPreferences>().saveMultiValue(
-                    data: {
-                      DatabaseFieldInBoardingStageConstant.finishInBoarding:
-                          null,
-                      DatabaseFieldInBoardingStageConstant.inBoardingStage: 0,
-                    },
-                  );
-                  await navigator.pushNamedAndRemoveUntil(
-                    RoutesConstants.inBoardingScreen,
-                    (Route<dynamic> route) => false,
-                  );
-                },
+                onPressed: () async => RestartSetup.run(
+                  navigator: navigator,
+                  messenger: messenger,
+                  localize: localize,
+                ),
               ),
               _buildSettingsButton(
                 context: context,

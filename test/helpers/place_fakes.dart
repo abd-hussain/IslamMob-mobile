@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:islam_app/domain/repository/local_notifications.dart';
 import 'package:islam_app/domain/sealed/local_notification.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/services/place_refresh_service.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/notify_adhan_notification_usecase.dart';
@@ -120,6 +121,12 @@ Future<void> registerPlaceServices({
   locator
     ..registerSingleton<IslamPreferences>(await IslamPreferencesImpl.create())
     ..registerSingleton<PraySettingsChanges>(PraySettingsChanges())
+    ..registerSingleton<PlaceClock>(
+      PlaceClock(
+        now: now,
+        offsetAt: offsetAt ?? (_) => const Duration(hours: 3),
+      ),
+    )
     ..registerSingleton<PlaceRefreshService>(
       PlaceRefreshService(
         location: location,

@@ -974,6 +974,13 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get factoryReset => 'إعادة الضبط الأصلي';
 
   @override
+  String get addedMinutesReset =>
+      'أُعيدت الدقائق التي أضفتها إلى مواقيت الصلاة إلى الصفر.';
+
+  @override
+  String get midnightNightNote => 'من المغرب إلى الفجر';
+
+  @override
   String get deviceTime => 'وقت الجهاز';
 
   @override

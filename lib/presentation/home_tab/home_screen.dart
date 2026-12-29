@@ -9,6 +9,7 @@ import 'package:islam_app/presentation/home_tab/widgets/location_permission_view
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_salah_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/notification_permission_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/toolbar_shortcut/toolbar_shortcut_view.dart';
+import 'package:islam_app/shared_widgets/added_minutes_note.dart';
 import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 
 /// Main home screen of the Islamic application.
@@ -74,6 +75,7 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 const PlaceUnknownNote(),
+                const AddedMinutesNote(),
                 NextSalahView(
                   salahType: state.nextPrayType,
                   targetTime: state.nextPrayDateTime!,

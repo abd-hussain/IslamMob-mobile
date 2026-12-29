@@ -59,6 +59,34 @@ class CountryPraySettingsUseCase {
       ? const PrayHightLatitudeCaluclationState.midnight().toString()
       : value;
 
+  static const _addedMinutes = [
+    DatabaseFieldPrayCalculationConstant.selectedTimeFajirMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeSunriseMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeZhurMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeAsrMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeMaghribMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeIshaMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeMidnightMin,
+    DatabaseFieldPrayCalculationConstant.selectedTimeLast3thOfNightMin,
+  ];
+
+  /// The minutes the user added were for the old place: puts them back to zero
+  /// and leaves a mark, so the user is told.
+  static Future<void> _clearAddedMinutes() async {
+    var cleared = false;
+    for (final key in _addedMinutes) {
+      if ((int.tryParse(_stored(key)) ?? 0) == 0) continue;
+      await _preferences.setValue<String>(key: key, value: '0');
+      cleared = true;
+    }
+    if (cleared) {
+      await _preferences.setValue<bool>(
+        key: DatabaseFieldPrayCalculationConstant.addedMinutesCleared,
+        value: true,
+      );
+    }
+  }
+
   /// Call after the first start (also after a reset) wrote the country's
   /// values: all three follow the country again.
   static Future<void> followCountry() async {
@@ -125,6 +153,9 @@ class CountryPraySettingsUseCase {
 
   /// The user moved from the country [from] to [countryCode].
   static Future<void> moveTo(String countryCode, {required String from}) async {
+    // Without a country before, this is no move: the name only arrived now.
+    if (from.isNotEmpty) await _clearAddedMinutes();
+
     // The country the stored values belong to. It is not [from] after a visit
     // to a country the app has no settings for.
     final applied = _preferences.getValue(

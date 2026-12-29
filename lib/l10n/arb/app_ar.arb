@@ -335,6 +335,8 @@
     "timezoneDetails": "التحكم في المنطقة الزمنية للحساب",
     "save": "حفظ",
     "factoryReset" : "إعادة الضبط الأصلي",
+    "addedMinutesReset" : "أُعيدت الدقائق التي أضفتها إلى مواقيت الصلاة إلى الصفر.",
+    "midnightNightNote" : "من المغرب إلى الفجر",
     "deviceTime" : "وقت الجهاز",
     "applicationTime" : "وقت التطبيق",
     "highLatitude" : "خط العرض العالي",

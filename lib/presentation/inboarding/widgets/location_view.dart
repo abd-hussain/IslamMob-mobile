@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:islam_app/domain/extensions/choose_location_country_code.dart';
+import 'package:islam_app/domain/model/choose_location.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/inboarding/bloc/location/location_bloc.dart';
 import 'package:islam_app/presentation/inboarding/widgets/sub_widgets/location_have_permission_view.dart';
@@ -16,6 +18,9 @@ import 'package:lottie/lottie.dart';
 /// either grant location access for automatic prayer time calculations
 /// or manually select their location. It manages different states including
 /// idle, loading, permission denied, and location selection.
+///
+/// The whole screen scrolls, so no text is cut on small phones or with large
+/// system text.
 class LocationInBoardingView extends StatelessWidget {
   /// Callback function called when the user completes location setup.
   ///
@@ -35,46 +40,43 @@ class LocationInBoardingView extends StatelessWidget {
       create: (context) => LocationBloc(),
       child: Padding(
         padding: const EdgeInsets.all(8),
-        child: Column(
-          children: [
-            _buildAnimation(),
-            const SizedBox(height: 20),
-            _buildHeader(context),
-            _buildStateView(context),
-          ],
+        child: BlocBuilder<LocationBloc, LocationState>(
+          buildWhen: (previous, current) => previous.status != current.status,
+          builder: (context, state) {
+            // The country list has its own scrolling.
+            if (state.status is LocationProcessStateLocationManually) {
+              return _buildManualSelection(context);
+            }
+            return CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: _buildTop(context)),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _buildStateContent(context, state),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  /// Builds the header animation
-  Widget _buildAnimation() {
-    return Center(
-      child: Lottie.asset(
-        'assets/lottie/Animation - 1731435312091.json',
-        width: 200,
-      ),
-    );
-  }
-
-  /// Builds the header text
-  Widget _buildHeader(BuildContext context) {
-    return CustomText(
-      title: IslamMobLocalizations.of(context).mawaqeetalsalah,
-      fontSize: 20,
-      color: const Color(0xff008480),
-      fontWeight: FontWeight.bold,
-      textAlign: TextAlign.center,
-    );
-  }
-
-  /// Builds the view based on the current location state
-  Widget _buildStateView(BuildContext context) {
-    return Expanded(
-      child: BlocBuilder<LocationBloc, LocationState>(
-        buildWhen: (previous, current) => previous.status != current.status,
-        builder: _buildStateContent,
-      ),
+  /// The animation and the title above every state
+  Widget _buildTop(BuildContext context) {
+    return Column(
+      children: [
+        Lottie.asset('assets/lottie/Animation - 1731435312091.json', width: 200),
+        const SizedBox(height: 20),
+        CustomText(
+          title: IslamMobLocalizations.of(context).mawaqeetalsalah,
+          fontSize: 20,
+          color: const Color(0xff008480),
+          fontWeight: FontWeight.bold,
+          textAlign: TextAlign.center,
+          maxLines: null,
+        ),
+      ],
     );
   }
 
@@ -96,28 +98,7 @@ class LocationInBoardingView extends StatelessWidget {
           ),
         );
       case LocationProcessStateLocationManually():
-        return LocationSelectManualView(
-          onSelectManualLocation: (countryName, lat, long) {
-            context.read<LocationBloc>().add(
-              LocationEvent.setCountryAndCityNames(
-                location: LocationModel(
-                  countryCode: "",
-                  country: countryName,
-                  city: countryName,
-                  subCity: countryName,
-                  street: "",
-                  latitude: lat,
-                  longitude: long,
-                  thoroughfare: "",
-                ),
-              ),
-            );
-            context.read<LocationBloc>().add(
-              const LocationEvent.setupLocation(),
-            );
-            doneSelection();
-          },
-        );
+        return _buildManualSelection(context);
       case LocationProcessStateHavePermission():
         return LocationHavePermissionView(
           locationModel: state.location!,
@@ -129,5 +110,30 @@ class LocationInBoardingView extends StatelessWidget {
           },
         );
     }
+  }
+
+  Widget _buildManualSelection(BuildContext context) {
+    return LocationSelectManualView(
+      header: _buildTop(context),
+      onSelectManualLocation: (ChooseLocation chosen) {
+        context.read<LocationBloc>().add(
+          LocationEvent.setCountryAndCityNames(
+            location: LocationModel(
+              // The code picks the country's calculation method.
+              countryCode: chosen.isoCountryCode,
+              country: chosen.countryName,
+              city: chosen.countryName,
+              subCity: chosen.countryName,
+              street: "",
+              latitude: chosen.latitude,
+              longitude: chosen.longitude,
+              thoroughfare: "",
+            ),
+          ),
+        );
+        context.read<LocationBloc>().add(const LocationEvent.setupLocation());
+        doneSelection();
+      },
+    );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 
 /// Widget for displaying a real-time countdown timer to the next Islamic prayer.
@@ -65,20 +66,15 @@ class _SalahTimerViewState extends State<SalahTimerView> {
   }
 
   void _updateRemainingTime() {
-    final now = DateTime.now();
-    final nowInUTCFormat = now.toUtc().add(now.timeZoneOffset);
     setState(() {
-      _remainingTime = widget.targetTime.difference(nowInUTCFormat);
+      _remainingTime = PlaceClock.current.until(widget.targetTime);
     });
   }
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final now = DateTime.now();
-      final nowInUTCFormat = now.toUtc().add(now.timeZoneOffset);
-
       setState(() {
-        _remainingTime = widget.targetTime.difference(nowInUTCFormat);
+        _remainingTime = PlaceClock.current.until(widget.targetTime);
 
         if (_remainingTime.isNegative) {
           _timer.cancel();

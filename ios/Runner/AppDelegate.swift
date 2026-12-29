@@ -14,8 +14,11 @@
     ) -> Bool {
 
       setupLocalNotifications()
-      
-      // Register Flutter plugins
+
+      // Plugins look for the window while they register (flutter_contacts crashes without it).
+      makeFlutterWindow()
+
+      // Must stay in this method: Firebase waits for the end of app launch.
       GeneratedPluginRegistrant.register(with: self)
 
       // Assign UNUserNotificationCenter delegate on iOS >= 10
@@ -51,6 +54,7 @@
       options: [UIApplication.OpenURLOptionsKey : Any] = [:]
     ) -> Bool {
       return GIDSignIn.sharedInstance.handle(url)
+        || super.application(app, open: url, options: options)
     }
 
     // // MARK: - Background Fetch (iOS < 13)
@@ -73,6 +77,15 @@
     //   task.setTaskCompleted(success: true)
     // }
 
+    // With scenes, iOS no longer makes the window before launch ends, so make it here.
+    // SceneDelegate shows it on screen.
+    private func makeFlutterWindow() {
+      let launchWindow = UIWindow(frame: UIScreen.main.bounds)
+      launchWindow.rootViewController =
+        UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+      window = launchWindow
+    }
+
     // MARK: - Flutter Local Notifications Setup
     private func setupLocalNotifications() {
       FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
@@ -80,6 +93,34 @@
       }
     }
   }
+
+  final class SceneDelegate: FlutterSceneDelegate {
+    override func scene(
+      _ scene: UIScene,
+      willConnectTo session: UISceneSession,
+      options connectionOptions: UIScene.ConnectionOptions
+    ) {
+      super.scene(scene, willConnectTo: session, options: connectionOptions)
+
+      // Show the window made at launch. The app delegate keeps it if iOS drops the scene,
+      // so the next scene gets the same Flutter screen, with its plugins already registered.
+      let appDelegate = UIApplication.shared.delegate as? FlutterAppDelegate
+      if let windowScene = scene as? UIWindowScene, let appWindow = appDelegate?.window {
+        if appWindow.windowScene !== windowScene {
+          appWindow.windowScene = windowScene
+        }
+        window = appWindow
+        appWindow.makeKeyAndVisible()
+      }
+
+      // Opened by a link while closed: iOS gives the link only to the scene. Hand it to
+      // the app delegate, which serves both Google Sign-In and the plugins.
+      for context in connectionOptions.urlContexts {
+        _ = appDelegate?.application(UIApplication.shared, open: context.url, options: [:])
+      }
+    }
+  }
+
     // MARK: - Register Plugins for FlutterDownloader
     private func registerPlugins(registry: FlutterPluginRegistry) {
       if !registry.hasPlugin("FlutterDownloaderPlugin") {

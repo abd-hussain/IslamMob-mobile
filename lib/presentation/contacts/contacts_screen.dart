@@ -149,7 +149,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   /// Builds the Share button in the AppBar
   Widget _buildShareButton(BuildContext context) {
     final String message =
-        "${IslamMobLocalizations.of(context).shareMessageTitle}\n${IslamMobLocalizations.of(context).shareMessageBody} \n Android : ${AppConstant.androidAppLink} \n iOS : ${AppConstant.iOSAppLink}";
+        "${IslamMobLocalizations.of(context).shareMessageTitle}\n${IslamMobLocalizations.of(context).shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}";
 
     return IconButton(
       onPressed: () => context.read<ContactsBloc>().add(

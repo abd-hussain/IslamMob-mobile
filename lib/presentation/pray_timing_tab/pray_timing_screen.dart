@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/bloc/pray_timing_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/pray_timing_header_view/pray_timing_header_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/salah_timing_view.dart';
+import 'package:islam_app/shared_widgets/added_minutes_note.dart';
 import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 
 class PrayTimingScreen extends StatelessWidget {
@@ -35,6 +36,7 @@ class PrayTimingScreen extends StatelessWidget {
                 children: [
                   _buildAppBarSpacer(),
                   const PlaceUnknownNote(),
+                  const AddedMinutesNote(),
                   const SalahTimingView(),
                   const AddMobBanner(verticalPadding: 0),
                   const SizedBox(height: 75),

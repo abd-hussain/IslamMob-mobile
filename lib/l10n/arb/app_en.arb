@@ -319,6 +319,8 @@
     "timezoneDetails": "Control The Time Zone Of The Calculation",
     "save": "Save",
     "factoryReset" : "Factory Reset",
+    "addedMinutesReset" : "The minutes you added to the prayer times were set back to zero.",
+    "midnightNightNote" : "From Maghrib to Fajr",
     "deviceTime" : "Device Time",
     "applicationTime" : "Application Time",
     "highLatitude" : "High Latitude",

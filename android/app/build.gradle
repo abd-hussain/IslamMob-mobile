@@ -54,9 +54,10 @@ android {
     defaultConfig {
         applicationId "com.islammob.app"
         minSdkVersion flutter.minSdkVersion
-        targetSdk 35
-        versionCode project.hasProperty('versionCode') ? convertToValidVersionCode(project.versionCode.toString()) : 1
-        versionName project.hasProperty('versionName') ? project.versionName : "1.0.0"
+        targetSdk 36 // Google Play asks for 36 since 31 August 2026
+        // Flutter writes the version of pubspec.yaml into local.properties at every build.
+        versionCode convertToValidVersionCode((project.findProperty('versionCode') ?: localProperties.getProperty('flutter.versionCode') ?: '1').toString())
+        versionName((project.findProperty('versionName') ?: localProperties.getProperty('flutter.versionName') ?: '1.0.0').toString())
         multiDexEnabled true
     }
 
@@ -70,6 +71,21 @@ android {
             }   
        }
    }
+
+    // Two apps that can live on one phone: "prod" is the one in the stores, "dev" is only for the team's own testers.
+    flavorDimensions "app"
+    productFlavors {
+        prod {
+            dimension "app"
+            manifestPlaceholders += [appName: "Islam Mob", adMobAppId: "ca-app-pub-0120000896649737~9685432335"]
+        }
+        dev {
+            dimension "app"
+            applicationIdSuffix ".dev"
+            // Google's own test ads: pressing real ads in our own app can get the AdMob account closed.
+            manifestPlaceholders += [appName: "Islam Mob Dev", adMobAppId: "ca-app-pub-3940256099942544~3347511713"]
+        }
+    }
 
     buildTypes {
         release {

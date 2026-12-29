@@ -3,7 +3,10 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
+import 'package:islam_app/domain/extensions/share_origin.dart';
 import 'package:islam_app/domain/model/hisn_al_muslim.dart';
+import 'package:islam_app/domain/usecase/hisn_al_muslim_share_text.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/hisn_al_muslim/details/bloc/hisn_al_muslim_details_bloc.dart';
 import 'package:islam_app/presentation/hisn_al_muslim/details/widgets/hisn_al_muslim_text_view.dart';
 import 'package:islam_app/presentation/hisn_al_muslim/details/widgets/hisn_al_muslim_with_counter_view.dart';
@@ -128,18 +131,11 @@ class _HisnAlMuslimDetailsScreenState extends State<HisnAlMuslimDetailsScreen> {
             itemCount: list.length,
             controller: controller,
             itemBuilder: (context, index) {
-              final HisnAlMuslimCounterDetailsModel details = list[index];
-              context.read<HisnAlMuslimDetailsBloc>().add(
-                HisnAlMuslimDetailsEvent.updateTextToShare(
-                  description:
-                      "${state.isRtlLanguage ? details.descriptionTitle.ar : details.descriptionTitle.en} ${state.isRtlLanguage ? details.description.ar : details.description.en}",
-                ),
-              );
               return HisnAlMuslimWithCounterView(
                 index: index + 1,
                 isRtlLanguage: state.isRtlLanguage,
                 totalLength: list.length,
-                hisnAlMuslimDetailsModel: details,
+                hisnAlMuslimDetailsModel: list[index],
                 reachMaxCount: () {
                   controller.animateToPage(
                     controller.page!.toInt() + 1,
@@ -169,20 +165,47 @@ class _HisnAlMuslimDetailsScreenState extends State<HisnAlMuslimDetailsScreen> {
     );
   }
 
+  /// Shares what is on screen now. It is read at the tap, because the page view
+  /// also builds the neighbouring pages.
+  void _share(
+    BuildContext context,
+    HisnAlMuslimDetailsState state,
+    Rect? origin,
+  ) {
+    final item = state.item;
+    if (item == null) return;
+
+    final localize = IslamMobLocalizations.of(context);
+    context.read<HisnAlMuslimDetailsBloc>()
+      ..add(
+        HisnAlMuslimDetailsEvent.updateTextToShare(
+          description: HisnAlMuslimShareText.build(
+            item,
+            isArabic: state.isRtlLanguage,
+            page: controller.hasClients ? controller.page!.round() : 0,
+            repetitionLabel: localize.repetition,
+          ),
+        ),
+      )
+      ..add(
+        HisnAlMuslimDetailsEvent.shareItem(
+          title: state.isRtlLanguage ? item.title.ar : item.title.en,
+          origin: origin,
+        ),
+      );
+  }
+
   /// Builds the Share button in the AppBar
   Widget _buildShareButton(
     BuildContext context,
     HisnAlMuslimDetailsState state,
   ) {
-    return IconButton(
-      onPressed: () => context.read<HisnAlMuslimDetailsBloc>().add(
-        HisnAlMuslimDetailsEvent.shareItem(
-          title: state.isRtlLanguage
-              ? state.item?.title.ar ?? ""
-              : state.item?.title.en ?? "",
-        ),
+    // Builder: the context of the button itself, for its place on screen.
+    return Builder(
+      builder: (buttonContext) => IconButton(
+        onPressed: () => _share(context, state, buttonContext.shareOrigin),
+        icon: const Icon(Icons.ios_share_rounded),
       ),
-      icon: const Icon(Icons.ios_share_rounded),
     );
   }
 }

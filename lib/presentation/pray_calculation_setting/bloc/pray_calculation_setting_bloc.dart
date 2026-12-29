@@ -69,7 +69,7 @@ class PrayCalculationSettingBloc
     );
 
     // Get Salah timings from PrayManager
-    final timings = praySettingUsecase.getAllPrayTimeAsDateTimeForToday();
+    final timings = praySettingUsecase.getPrayTimeWithoutAddedMinutes();
 
     // Map Salah timings and their adjustments
     final azanTimings = {

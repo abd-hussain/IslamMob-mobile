@@ -979,6 +979,13 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get factoryReset => 'Factory Reset';
 
   @override
+  String get addedMinutesReset =>
+      'The minutes you added to the prayer times were set back to zero.';
+
+  @override
+  String get midnightNightNote => 'From Maghrib to Fajr';
+
+  @override
   String get deviceTime => 'Device Time';
 
   @override

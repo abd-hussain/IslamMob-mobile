@@ -27,6 +27,7 @@ import 'package:islam_app/presentation/pray_calculation_setting/widgets/pray_cal
 import 'package:islam_app/presentation/pray_timing_tab/bloc/pray_timing_bloc.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/salah_timing_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/widgets/salah_box.dart';
+import 'package:islam_app/shared_widgets/added_minutes_note.dart';
 import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 import 'package:islam_app/shared_widgets/refresh_place_on_open.dart';
 import 'package:islam_app/shared_widgets/reload_on_pray_settings_change.dart';
@@ -233,6 +234,52 @@ void main() {
       await locator<PlaceRefreshService>().refresh();
       await tester.pumpAndSettle();
       expect(find.text(note), findsNothing);
+    });
+  }
+
+  for (final (language, note) in [
+    ('en', 'The minutes you added to the prayer times were set back to zero.'),
+    ('ar', 'أُعيدت الدقائق التي أضفتها إلى مواقيت الصلاة إلى الصفر.'),
+  ]) {
+    testWidgets('a new country says added minutes are cleared ($language)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const isha = DatabaseFieldPrayCalculationConstant.selectedTimeIshaMin;
+      await locator<IslamPreferences>().setValue(key: isha, value: '4');
+
+      await tester.pumpWidget(
+        _app(
+          const SingleChildScrollView(child: AddedMinutesNote()),
+          locale: Locale(language),
+        ),
+      );
+      expect(find.text(note), findsNothing);
+
+      location.here = makkahPosition;
+      await locator<PlaceRefreshService>().refresh();
+      await tester.pumpAndSettle();
+
+      expect(savedValue(isha, ''), '0');
+      expect(find.text(note), findsOneWidget);
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(note));
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsNothing);
+      expect(
+        savedValue(
+          DatabaseFieldPrayCalculationConstant.addedMinutesCleared,
+          true,
+        ),
+        isFalse,
+      );
     });
   }
 

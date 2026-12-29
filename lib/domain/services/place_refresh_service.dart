@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
@@ -37,6 +38,10 @@ class PlaceRefreshService {
   /// the times are for the last saved place.
   final ValueNotifier<bool> positionUnknown = ValueNotifier(false);
 
+  /// True after the minutes the user had added were put back to zero, until
+  /// [dismissMinutesCleared].
+  final ValueNotifier<bool> minutesCleared = ValueNotifier(false);
+
   Future<void>? _running;
   bool _again = false;
   bool _mayAsk = true;
@@ -72,6 +77,8 @@ class PlaceRefreshService {
   ///
   /// A call made while one is running makes it look once more afterwards.
   Future<void> refresh() {
+    // Setup may have cleared them: say so without waiting for the location.
+    _readMinutesCleared();
     if (_running != null) {
       _again = true;
       return _running!;
@@ -84,6 +91,7 @@ class PlaceRefreshService {
       _again = false;
       try {
         await _refreshOnce();
+        _readMinutesCleared();
       } catch (e) {
         LoggerManagerBase.logErrorMessage(
           error: e,
@@ -91,6 +99,20 @@ class PlaceRefreshService {
         );
       }
     } while (_again);
+  }
+
+  void _readMinutesCleared() => minutesCleared.value = _preferences.getValue(
+    key: DatabaseFieldPrayCalculationConstant.addedMinutesCleared,
+    defaultValue: false,
+  );
+
+  /// The user has read the note.
+  Future<void> dismissMinutesCleared() async {
+    minutesCleared.value = false;
+    await _preferences.setValue<bool>(
+      key: DatabaseFieldPrayCalculationConstant.addedMinutesCleared,
+      value: false,
+    );
   }
 
   Future<void> _refreshOnce() async {
@@ -120,7 +142,7 @@ class PlaceRefreshService {
 
     final offsetChanged = await _syncUtcOffset(placeKnown: placeKnown);
 
-    final today = _now();
+    final today = PlaceClock.current.now();
     final day = DateTime(today.year, today.month, today.day);
     // Left in memory overnight: the screens still show yesterday.
     final newDay = _day != null && _day != day;
@@ -180,7 +202,9 @@ class PlaceRefreshService {
       key: DatabaseFieldLocationConstant.selectedCountryCode,
       defaultValue: '',
     );
-    final countryCode = named ? text('isoCountryCode') : from;
+    // "Unknown" is no country: taking it for a new one would reset settings.
+    final found = text('isoCountryCode');
+    final countryCode = found.length == 2 ? found : from;
 
     await SetupUserSettingUseCase.setLocation(
       LocationModel(
@@ -205,16 +229,26 @@ class PlaceRefreshService {
     return true;
   }
 
-  /// Follows the phone's time zone and summer time. Returns whether the saved
-  /// difference changed.
+  /// Follows summer time and time zones. Returns whether the saved difference
+  /// changed.
   ///
-  /// Without the phone's position, only the time zone of the saved place is
-  /// followed: a new zone keeps the old difference. Version 2.1.0 recorded no
-  /// zone: the phone's is taken for it when the saved difference equals the
-  /// phone's own. A difference picked by hand stays as long as the phone's
-  /// own doesn't change.
+  /// A country picked from the list has the clock of its city, whatever the
+  /// phone's is. Otherwise the phone's clock is followed. Without the phone's
+  /// position, only the time zone of the saved place is followed: a new zone
+  /// keeps the old difference. Version 2.1.0 recorded no zone: the phone's is
+  /// taken for it when the saved difference equals the phone's own. A
+  /// difference picked by hand stays: in a picked city for good, otherwise as
+  /// long as the phone's own doesn't change.
   Future<bool> _syncUtcOffset({required bool placeKnown}) async {
+    final clock = PlaceClock.current;
     final now = _now();
+
+    final city = clock.pickedCityZone;
+    if (city != null) {
+      if (clock.offsetPickedByHand) return false;
+      return _saveOffset(clock.zoneOffset(city, now));
+    }
+
     final phone = _offsetAt(now);
     final zone = SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt);
     final savedZone = _preferences.getValue(
@@ -222,51 +256,40 @@ class PlaceRefreshService {
       defaultValue: '',
     );
     final sameZone = savedZone == zone;
-    final saved = _savedOffset() ?? phone;
+    final saved = clock.savedOffset ?? phone;
     final firstRecord = savedZone.isEmpty && saved == phone;
     if (!placeKnown && !sameZone && !firstRecord) return false;
 
-    final lastMinutes = _preferences.getValue<int?>(
-      key: DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes,
-      defaultValue: null,
-    );
     if (!sameZone) {
       await _preferences.setValue<String>(
         key: DatabaseFieldPrayCalculationConstant.placeZoneOffsets,
         value: zone,
       );
     }
-    if (lastMinutes == phone.inMinutes) return false;
+    if (clock.lastAutomaticMinutes == phone.inMinutes) return false;
+    return _saveOffset(phone);
+  }
 
+  /// Saves a difference the app took itself. Returns whether it is not the one
+  /// saved until now.
+  Future<bool> _saveOffset(Duration offset) async {
+    final clock = PlaceClock.current;
+    final saved = clock.savedOffset;
+    if (saved == offset && clock.lastAutomaticMinutes == offset.inMinutes) {
+      return false;
+    }
     await _preferences.saveMultiValue(
       data: {
-        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: phone
-            .inHours
-            .toString(),
-        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: phone
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour:
+            offset.inHours.toString(),
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: offset
             .inMinutes
             .remainder(60)
             .toString(),
         DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes:
-            phone.inMinutes,
+            offset.inMinutes,
       },
     );
-    return saved != phone;
-  }
-
-  Duration? _savedOffset() {
-    final hours = _preferences.getValue(
-      key: DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour,
-      defaultValue: '',
-    );
-    if (hours.isEmpty) return null;
-    final minutes = _preferences.getValue(
-      key: DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin,
-      defaultValue: '',
-    );
-    return Duration(
-      hours: int.tryParse(hours) ?? 0,
-      minutes: int.tryParse(minutes) ?? 0,
-    );
+    return saved != offset;
   }
 }

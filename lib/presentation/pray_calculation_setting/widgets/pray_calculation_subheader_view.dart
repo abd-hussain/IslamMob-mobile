@@ -29,6 +29,7 @@ class PrayCalculationSubHeaderView extends StatelessWidget {
           _buildRow(context, [
             _TimeCard(
               title: localization.midnight,
+              note: localization.midnightNightNote,
               timeSelector: (state) => state.midleNighTime,
             ),
             _TimeCard(
@@ -67,8 +68,13 @@ class PrayCalculationSubHeaderView extends StatelessWidget {
 class _TimeCard extends StatelessWidget {
   final String title;
   final DateTime? Function(PrayCalculationSettingState state) timeSelector;
+  final String? note;
 
-  const _TimeCard({required this.title, required this.timeSelector});
+  const _TimeCard({
+    required this.title,
+    required this.timeSelector,
+    this.note,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +111,14 @@ class _TimeCard extends StatelessWidget {
                 );
               },
             ),
+            if (note case final note?)
+              CustomText(
+                title: note,
+                fontSize: 10,
+                color: const Color(0xff444444),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+              ),
           ],
         ),
       ),

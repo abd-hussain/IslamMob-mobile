@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/calender.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -133,7 +134,7 @@ class AllPrayTimeUsecase {
   }
 
   bool _isToday(DateTime dateTime) {
-    final now = DateTime.now();
+    final now = PlaceClock.current.now();
     return dateTime.year == now.year &&
         dateTime.month == now.month &&
         dateTime.day == now.day;

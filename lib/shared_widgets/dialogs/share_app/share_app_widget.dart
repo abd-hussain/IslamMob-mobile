@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:islam_app/domain/constants/app_constant.dart';
+import 'package:islam_app/domain/extensions/share_origin.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
@@ -26,11 +29,8 @@ class ShareAppDialogWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final localize = IslamMobLocalizations.of(context);
 
-    return Container(
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
-      ),
-      width: double.infinity,
+    // Scrolls, so the whole hadith fits on small phones and with large text.
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Column(
@@ -43,17 +43,24 @@ class ShareAppDialogWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   CustomText(
-                    maxLines: 3,
+                    maxLines: null,
                     textAlign: TextAlign.center,
                     title: localize.sharepopuptitle,
                     color: const Color(0xff191C1F),
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
-                  Image.asset('assets/images/share_popoup.png', height: 250),
+                  // Smaller on short phones, to keep the buttons in reach.
+                  Image.asset(
+                    'assets/images/share_popoup.png',
+                    height: math.min(
+                      250,
+                      MediaQuery.sizeOf(context).height * 0.22,
+                    ),
+                  ),
                   const SizedBox(height: 15),
                   CustomText(
-                    maxLines: 3,
+                    maxLines: null,
                     textAlign: TextAlign.center,
                     title: localize.sharepopupmessage,
                     fontSize: 18,
@@ -84,25 +91,29 @@ class ShareAppDialogWidget extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Material(
-                    borderRadius: BorderRadius.circular(5),
-                    color: const Color(0xff008480),
-                    child: InkWell(
-                      onTap: () async {
-                        Navigator.of(context, rootNavigator: true).pop();
-                        await Share.share(
-                          "${localize.shareMessageBody} \n Android : ${AppConstant.androidAppLink} \n iOS : ${AppConstant.iOSAppLink}",
-                          subject: localize.shareMessageTitle,
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 14, bottom: 14),
-                        child: Container(
-                          alignment: Alignment.center,
-                          child: CustomText(
-                            title: localize.shareOnSocialMedia,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                  Builder(
+                    builder: (buttonContext) => Material(
+                      borderRadius: BorderRadius.circular(5),
+                      color: const Color(0xff008480),
+                      child: InkWell(
+                        onTap: () async {
+                          final origin = buttonContext.shareOrigin;
+                          Navigator.of(context, rootNavigator: true).pop();
+                          await Share.share(
+                            "${localize.shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}",
+                            subject: localize.shareMessageTitle,
+                            sharePositionOrigin: origin,
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 14, bottom: 14),
+                          child: Container(
+                            alignment: Alignment.center,
+                            child: CustomText(
+                              title: localize.shareOnSocialMedia,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
