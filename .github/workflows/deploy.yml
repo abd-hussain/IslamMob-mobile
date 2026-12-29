@@ -161,4 +161,9 @@ jobs:
           set -euo pipefail
           for NAME in APPSTORE_CONNECT MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION; do [ -n "${!NAME}" ] || { echo "::error::The secret for $NAME is missing."; exit 1; }; done
           echo "$APPSTORE_CONNECT" | base64 --decode > ios/app_store_connect.json
+          if [ "$FLAVOR" = dev ]; then
+            # The first time, and when Apple's yearly certificate has ended, a new one is saved in the certificates repository.
+            git clone -q --depth 1 -c http.extraheader="Authorization: Basic $MATCH_GIT_BASIC_AUTHORIZATION" https://github.com/abd-hussain/IslamMob-Certificates "$RUNNER_TEMP/certificates"
+            git -C "$RUNNER_TEMP/certificates" push -q --dry-run origin HEAD:main || { echo "::error::The secret GIT_BASIC_AUTHORIZATION can't write to IslamMob-Certificates, so a new certificate couldn't be saved."; exit 1; }
+          fi
           make deploy-ios
