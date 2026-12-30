@@ -171,7 +171,7 @@
         "id": 3,
         "title": {
             "ar": "دخول الحرم",
-            "en": "Entering the Grand Mosqu"
+            "en": "Entering the Grand Mosque"
         },
         "mainImagePath": "assets/images/hajj/haram.jpg",
         "details": {
@@ -939,7 +939,7 @@
         "id": 12,
         "title": {
             "ar": "تطبيق نسك",
-            "en": "Nusuk » Application"
+            "en": "Nusuk Application"
         },
         "mainImagePath": "assets/images/omrah/nusuk.jpeg",
         "details": {

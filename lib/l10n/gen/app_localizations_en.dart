@@ -1554,6 +1554,20 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get omrahTitle => 'Umrah';
 
   @override
+  String get hajjOmrahNextStep => 'Next';
+
+  @override
+  String get hajjOmrahPreviousStep => 'Previous';
+
+  @override
+  String get hajjOmrahBackTo => 'Back to';
+
+  @override
+  String omrahStepPosition(int step, int total) {
+    return 'Umrah, $step of $total';
+  }
+
+  @override
   String get hajjDescription =>
       'Muslims pray toward the direction of Makkah five times every day, seeking forgiveness and repentance, desiring the grace and benevolence of Allah, the Almighty, and hoping when visiting it to seek its goodness and the love of Allah and His Messenger (peace be upon him), who said: I swear by Allah that you are the best part of Allah’s earth and the part dearest to Him. Allah earned it a sanctity that preserves and protects it. He has exalted it above all other lands and mosques. The Prophet (peace be upon him) said: Allah made this town sacred on the day He created the heavens and the earth, so it is sacred by the sacredness conferred on it by Allah until the Day of Resurrection';
 

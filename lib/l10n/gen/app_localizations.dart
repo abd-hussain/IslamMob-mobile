@@ -3059,6 +3059,30 @@ abstract class IslamMobLocalizations {
   /// **'Umrah'**
   String get omrahTitle;
 
+  /// No description provided for @hajjOmrahNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get hajjOmrahNextStep;
+
+  /// No description provided for @hajjOmrahPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get hajjOmrahPreviousStep;
+
+  /// No description provided for @hajjOmrahBackTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to'**
+  String get hajjOmrahBackTo;
+
+  /// No description provided for @omrahStepPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Umrah, {step} of {total}'**
+  String omrahStepPosition(int step, int total);
+
   /// No description provided for @hajjDescription.
   ///
   /// In en, this message translates to:
