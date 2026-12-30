@@ -314,7 +314,7 @@ class PrayerTimes {
     if (dhuhr.millisecondsSinceEpoch <= when) return Prayer.dhuhr;
     if (sunrise.millisecondsSinceEpoch <= when) return Prayer.sunrise;
     if (fajr.millisecondsSinceEpoch <= when) {
-      return Prayer.sunrise;
+      return Prayer.fajr;
     }
     return Prayer.fajr;
   }

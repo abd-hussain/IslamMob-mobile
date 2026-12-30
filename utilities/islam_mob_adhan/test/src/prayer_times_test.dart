@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 import 'package:islam_mob_adhan/adhan.dart';
 import 'package:test/test.dart';
-import 'package:timezone/standalone.dart';
+import 'package:timezone/data/latest.dart';
+import 'package:timezone/timezone.dart';
 
 void main() {
   test('Test Prayer Time in Kushtia', () {
@@ -138,6 +139,13 @@ void main() {
     );
 
     expect(prayerTimes.currentPrayerByDateTime(prayerTimes.fajr), Prayer.fajr);
+    // Fajr stays the current prayer until the minute of sunrise.
+    expect(
+      prayerTimes.currentPrayerByDateTime(
+        prayerTimes.sunrise.subtract(const Duration(minutes: 1)),
+      ),
+      Prayer.fajr,
+    );
     expect(
       prayerTimes.currentPrayerByDateTime(prayerTimes.sunrise),
       Prayer.sunrise,
@@ -206,7 +214,8 @@ void main() {
       utcOffset: kushtiaUtcOffset,
     );
 
-    final now = DateTime.now().toUtc().add(kushtiaUtcOffset);
+    // `today` takes the date from the device's clock, not from [utcOffset].
+    final now = DateTime.now();
     expect(
       prayerTimes.dateComponents,
       DateComponents(now.year, now.month, now.day),
@@ -259,7 +268,7 @@ void main() {
   });
 
   test('Test Prayer Times in Wide Range Locations From JSON Data.', () async {
-    await initializeTimeZone();
+    initializeTimeZones();
 
     final jsonDir = Directory('./test/data/prayer-times');
     final files = jsonDir.listSync();
