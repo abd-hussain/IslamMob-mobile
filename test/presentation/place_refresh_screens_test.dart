@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
@@ -13,11 +14,13 @@ import 'package:islam_app/domain/services/place_refresh_service.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/calculation_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
+import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_local_notification_when_app_open_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
+import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/presentation/home_tab/bloc/home_tab_bloc.dart';
 import 'package:islam_app/presentation/home_tab/home_screen.dart';
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_salah_view.dart';
@@ -466,6 +469,108 @@ void main() {
     }
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  // The phone is on UTC+3. A city picked from the list can be on another date.
+  for (final (name, city, moment, date, hijriDay, locale) in [
+    (
+      'Jakarta, the phone at 23:00',
+      (latitude: -6.2088, longitude: 106.8456),
+      DateTime.utc(2027, 3, 10, 20),
+      '11/03/2027',
+      DateTime(2027, 3, 11),
+      const Locale('en'),
+    ),
+    (
+      'Jakarta, the phone at 23:00',
+      (latitude: -6.2088, longitude: 106.8456),
+      DateTime.utc(2027, 3, 10, 20),
+      '11/03/2027',
+      DateTime(2027, 3, 11),
+      const Locale('ar'),
+    ),
+    (
+      'Gambia, the phone just after midnight',
+      (latitude: 13.4549, longitude: -16.5790),
+      DateTime.utc(2027, 3, 10, 21, 30),
+      '10/03/2027',
+      DateTime(2027, 3, 10),
+      const Locale('en'),
+    ),
+  ]) {
+    testWidgets('a picked city shows its own date: $name ($locale)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1800, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await locator.reset();
+      await registerPlaceServices(
+        saved: {
+          ...savedAmman,
+          DatabaseFieldLocationConstant.selectedLocationByHand: true,
+          DatabaseFieldLocationConstant.selectedCountryCode: '',
+          DatabaseFieldLocationConstant.selectedLat: city.latitude,
+          DatabaseFieldLocationConstant.selectedLong: city.longitude,
+        }..remove(
+          DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes,
+        ),
+        location: location,
+        notifications: notifications,
+        now: () => moment,
+      );
+      final localize = await IslamMobLocalizations.delegate.load(locale);
+      final weekday = date.startsWith('11')
+          ? localize.thursday
+          : localize.wednesday;
+      final hijri = HijriCalendar.fromDate(hijriDay).toFormat('dd/MM/yyyy');
+
+      for (final tab in const <Widget>[
+        _HomeHeader(),
+        SingleChildScrollView(child: SalahTimingView()),
+      ]) {
+        await tester.pumpWidget(_app(tab, locale: locale));
+        await tester.pumpAndSettle();
+        expect(find.text(date), findsOneWidget, reason: '$tab');
+        expect(find.text(weekday), findsOneWidget, reason: '$tab');
+        expect(find.text(hijri), findsOneWidget, reason: '$tab');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
+
+  test("the calendar opens on the picked city's month", () async {
+    await locator.reset();
+    // 20:00 UTC on the last day of Ramadan is already Shawwal in Jakarta.
+    final shawwal = HijriCalendar().hijriToGregorian(1448, 10, 1);
+    await registerPlaceServices(
+      saved: {
+        ...savedAmman,
+        DatabaseFieldLocationConstant.selectedLocationByHand: true,
+        DatabaseFieldLocationConstant.selectedCountryCode: '',
+        DatabaseFieldLocationConstant.selectedLat: -6.2088,
+        DatabaseFieldLocationConstant.selectedLong: 106.8456,
+      }..remove(
+        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes,
+      ),
+      location: location,
+      notifications: notifications,
+      now: () => DateTime.utc(shawwal.year, shawwal.month, shawwal.day - 1, 20),
+    );
+
+    expect(HijriUsecase.getThisMonthHijriDateName(), 'Shawwal');
+    expect(HijriUsecase.getHijriDateFromMonthName('Muharram').hYear, 1448);
+
+    final bloc = CalenderBloc()
+      ..add(const CalenderEvent.fillMonthNameFirstTime())
+      ..add(const CalenderEvent.prepareSalahTiming());
+    await pumpEventQueue();
+
+    expect(bloc.state.monthName, 'Shawwal');
+    expect(bloc.state.list.where((day) => day.isToday), hasLength(1));
+    // The first of the month is today.
+    expect(bloc.state.list.first.isToday, isTrue);
+    await bloc.close();
   });
 
   testWidgets('one plan when Home and the Prayer tab both ask', (tester) async {

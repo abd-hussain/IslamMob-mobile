@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 
 /// Use case for managing time-related operations and formatting in the Islam Mob app.
@@ -54,29 +55,14 @@ class TimingUseCase {
   /// Formats a [HijriCalendar] object to `dd/MM/yyyy`.
   String formatHijriDate(HijriCalendar date) => date.toFormat("dd/MM/yyyy");
 
-  /// Gets a [DateTime] object by adding a specified number of days.
+  /// The date [dayOffset] days from today at the saved place. A city picked
+  /// from the list can be on another date than the phone.
   DateTime getDateWithDayOffset({required int dayOffset}) =>
-      DateTime.now().add(Duration(days: dayOffset));
+      PlaceClock.current.now().add(Duration(days: dayOffset));
 
-  /// Gets a [HijriCalendar] object by adding a specified number of days.
-  HijriCalendar getHijriDateWithDayOffset({required int dayOffset}) {
-    final hijriDate = HijriCalendar.now();
-
-    // Convert the Hijri date to a DateTime for manipulation
-    final gregorianDate = HijriCalendar().hijriToGregorian(
-      hijriDate.hYear,
-      hijriDate.hMonth,
-      hijriDate.hDay,
-    );
-
-    // Add the day offset to the Gregorian date
-    final updatedGregorianDate = gregorianDate.add(Duration(days: dayOffset));
-
-    // Convert back to Hijri calendar
-    final updatedHijriDate = HijriCalendar.fromDate(updatedGregorianDate);
-
-    return updatedHijriDate;
-  }
+  /// The Hijri date of [getDateWithDayOffset].
+  HijriCalendar getHijriDateWithDayOffset({required int dayOffset}) =>
+      HijriCalendar.fromDate(getDateWithDayOffset(dayOffset: dayOffset));
 
   /// Gets the localized name of the day for a given [date].
   String getDayName({required BuildContext context, required DateTime date}) {

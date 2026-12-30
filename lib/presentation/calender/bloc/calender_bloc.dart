@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/model/calender.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 
@@ -45,7 +46,9 @@ class CalenderBloc extends Bloc<CalenderEvent, CalenderState> {
     _PrepareSalahTiming event,
     Emitter<CalenderState> emit,
   ) {
-    final hijriDate = HijriUsecase.getHijriDateForThisDate(DateTime.now());
+    final hijriDate = HijriUsecase.getHijriDateForThisDate(
+      PlaceClock.current.now(),
+    );
     final List<CalenderModel> calenderData = prayUsecase
         .getAllPrayTimeAsDateTimeForPassedMonth(hijriDate);
 
