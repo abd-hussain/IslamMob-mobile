@@ -46,18 +46,26 @@ class CalenderCellView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CustomText(
-              title: title,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xff444444),
-            ),
-            if (title2 != null)
-              CustomText(
-                title: title2!,
+            // A long word, such as "Wednesday", shrinks to the column rather
+            // than being cut off.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CustomText(
+                title: title,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xff444444),
+              ),
+            ),
+            if (title2 != null)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CustomText(
+                  title: title2!,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xff444444),
+                ),
               )
             else
               const SizedBox.shrink(),

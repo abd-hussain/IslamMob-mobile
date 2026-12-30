@@ -22,6 +22,10 @@ class CalenderHeaderView extends StatelessWidget {
   /// grid with localized prayer time labels and date information.
   const CalenderHeaderView({super.key});
 
+  /// The date column, wider than the others: it writes the months' names.
+  static const dateColumn = 1;
+  static const dateColumnFlex = 2;
+
   /// Builds the calendar header with column labels for Islamic calendar display.
   ///
   /// This method constructs a header row featuring:
@@ -59,6 +63,7 @@ class CalenderHeaderView extends StatelessWidget {
               ),
             ),
             Expanded(
+              flex: dateColumnFlex,
               child: CustomText(
                 title: localize.date,
                 fontSize: 12,
