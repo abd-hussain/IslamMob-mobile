@@ -55,7 +55,7 @@ class LocationSelectManualView extends StatelessWidget {
           fontSize: 14,
           color: const Color(0xff292929),
           textAlign: TextAlign.center,
-          maxLines: 4,
+          maxLines: 12,
         ),
         const SizedBox(height: 8),
         Expanded(

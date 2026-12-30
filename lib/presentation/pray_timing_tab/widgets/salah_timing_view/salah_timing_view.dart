@@ -29,7 +29,13 @@ class SalahTimingView extends StatefulWidget {
   ///
   /// This widget displays the weekly Islamic prayer timing interface with
   /// swipeable navigation and comprehensive prayer time information.
-  const SalahTimingView({super.key});
+  const SalahTimingView({super.key, this.onDayChanged});
+
+  /// The page of today: the days before it come first.
+  static const todayIndex = 3;
+
+  /// Called with the page's index when another day comes on screen.
+  final ValueChanged<int>? onDayChanged;
 
   /// Creates the state for the prayer timing view.
   ///
@@ -49,7 +55,8 @@ class _SalahTimingViewState extends State<SalahTimingView> {
         height: 460,
         child: Swiper(
           itemCount: 7,
-          index: 3,
+          index: SalahTimingView.todayIndex,
+          onIndexChanged: widget.onDayChanged,
           loop: false,
           pagination: const SwiperPagination(
             alignment: Alignment.bottomCenter,

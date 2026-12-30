@@ -58,11 +58,14 @@ class CalenderCellView extends StatelessWidget {
               ),
             ),
             if (title2 != null)
-              CustomText(
-                title: title2!,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xff444444),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CustomText(
+                  title: title2!,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xff444444),
+                ),
               )
             else
               const SizedBox.shrink(),

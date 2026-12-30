@@ -51,6 +51,23 @@ void main() {
   });
 
   for (final language in ['ar', 'en']) {
+    test('no location text calls the prayer times accurate ($language)', () {
+      final localizations = lookupIslamMobLocalizations(Locale(language));
+
+      for (final text in [
+        localizations.mawaqeetalsalahdetails,
+        localizations.whyyoushouldallowlocationdetails,
+        localizations.allowLocationDetails,
+        localizations.locationDataDisclosure,
+        localizations.location_desc_one,
+      ]) {
+        expect(text.toLowerCase(), isNot(contains('accurate')));
+        // «بيانات موقعك الدقيقة», the precise location, stays.
+        expect(text, isNot(contains('الإسلامية الدقيقة')));
+        expect(text, isNot(contains('الصلاة الدقيقة')));
+      }
+    });
+
     test('no location text promises a calendar or the correct qibla '
         '($language)', () {
       final localizations = lookupIslamMobLocalizations(Locale(language));

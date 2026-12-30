@@ -30,8 +30,9 @@ Future<void> show(
   Widget child, {
   required String language,
   bool wholeScreen = false,
+  Size size = const Size(800, 1200),
 }) async {
-  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -67,9 +68,23 @@ void main() {
   tearDown(() => locator.reset());
 
   // The reviewer has not given the English notes yet, so English shows none.
-  for (final (language, label, today, nightNote, monthNote) in [
-    ('ar', 'تقويم أم القرى', '20 رجب 1448', _nightNote, _monthNote),
-    ('en', 'Umm al-Qura calendar', '20 Rajab 1448', null, null),
+  for (final (language, label, calendarLabel, today, nightNote, monthNote) in [
+    (
+      'ar',
+      'تقويم أم القرى',
+      'التاريخ الهجري حسب تقويم أم القرى',
+      '20 رجب 1448',
+      _nightNote,
+      _monthNote,
+    ),
+    (
+      'en',
+      'Umm al-Qura calendar',
+      'Hijri dates follow the Umm al-Qura calendar',
+      '20 Rajab 1448',
+      null,
+      null,
+    ),
   ]) {
     testWidgets('Home writes the date and names its calendar ($language)', (
       tester,
@@ -144,7 +159,7 @@ void main() {
 
         final name = HijriUsecase.localizedMonthName(localizations, month);
         expectWhole(tester, name);
-        expectWhole(tester, label);
+        expectWhole(tester, calendarLabel);
         expect(
           find.text(_monthNote),
           monthNote != null && const [9, 10, 12].contains(month)
@@ -153,6 +168,83 @@ void main() {
           reason: name,
         );
       }
+    });
+  }
+
+  testWidgets('Home notes a calculated month from the 29th before it', (
+    tester,
+  ) async {
+    // The day before 1 Ramadan 1448.
+    locator.unregister<TimingUseCase>();
+    locator.registerSingleton<TimingUseCase>(
+      TimingUseCase(now: () => DateTime(2027, 2, 7, 10)),
+    );
+
+    await show(
+      tester,
+      BlocProvider(
+        create: (_) =>
+            HomeTabBloc()..add(HomeTabEvent.prepareNextSalahTypeAndTime()),
+        child: BlocBuilder<HomeTabBloc, HomeTabState>(
+          builder: (context, state) => state.nextPrayDateTime == null
+              ? const SizedBox()
+              : NextSalahView(
+                  salahType: const SalahTimeStateZhur(),
+                  targetTime: DateTime(2027, 2, 7, 12),
+                  onTimerFinished: () {},
+                ),
+        ),
+      ),
+      language: 'ar',
+    );
+
+    expectWhole(tester, _monthNote);
+
+    // Stops the countdown.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (language, dates) in [
+    ('ar', ['1 رمضان', '8 فبراير']),
+    ('en', ['1 Ramadan', '8 February']),
+  ]) {
+    testWidgets('the calendar writes each date as a day and a month name, on a '
+        'small phone ($language)', (tester) async {
+      await show(
+        tester,
+        const CalenderScreen(),
+        language: language,
+        wholeScreen: true,
+        size: const Size(375, 667),
+      );
+
+      // Both dates of every row on screen: a number, then a name.
+      final today = HijriUsecase.getHijriDateForThisDate(DateTime.now());
+      final month = HijriUsecase.localizedMonthName(
+        lookupIslamMobLocalizations(Locale(language)),
+        today.hMonth,
+      );
+      expect(find.text('1 $month'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^\d+/\d+$')), findsNothing);
+
+      // Ramadan 1448 begins on 8 February 2027.
+      final localizations = lookupIslamMobLocalizations(Locale(language));
+      final bloc = tester
+          .element(find.byType(MonthSelectionView))
+          .read<CalenderBloc>();
+      if (today.hYear == 1448) {
+        bloc.add(CalenderEvent.nextMonth(HijriUsecase.getMonthNames()[7]));
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.text(HijriUsecase.localizedMonthName(localizations, 9)),
+          findsOneWidget,
+        );
+        for (final date in dates) {
+          expect(find.text(date), findsOneWidget);
+        }
+      }
+      expect(tester.takeException(), isNull);
     });
   }
 

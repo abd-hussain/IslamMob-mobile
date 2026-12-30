@@ -93,9 +93,10 @@ class MonthSelectionView extends StatelessWidget {
                         fontSize: 10,
                         color: Color(0xff444444),
                         textAlign: TextAlign.center,
+                        datesOnly: true,
                       ),
-                      HijriMonthStartNote(
-                        month: month,
+                      HijriMonthStartNote.forMonth(
+                        month,
                         color: const Color(0xff444444),
                       ),
                     ],

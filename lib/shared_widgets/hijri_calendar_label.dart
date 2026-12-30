@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 
@@ -9,22 +10,30 @@ class HijriCalendarLabel extends StatelessWidget {
   final Color color;
   final TextAlign textAlign;
 
+  /// Says that only the Hijri dates follow the calendar, for a screen that also
+  /// shows prayer times of another method.
+  final bool datesOnly;
+
   const HijriCalendarLabel({
     super.key,
     required this.fontSize,
     this.color = Colors.white,
     this.textAlign = TextAlign.start,
+    this.datesOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final localizations = IslamMobLocalizations.of(context);
     return CustomText(
-      title: IslamMobLocalizations.of(context).ummAlQuraCalendar,
+      title: datesOnly
+          ? localizations.hijriDatesFollowUmmAlQura
+          : localizations.ummAlQuraCalendar,
       fontSize: fontSize,
       color: color,
       textAlign: textAlign,
       // Wraps in a narrow column rather than being cut off.
-      maxLines: 3,
+      maxLines: 6,
     );
   }
 }
@@ -45,26 +54,38 @@ class HijriNightNote extends StatelessWidget {
   );
 }
 
-/// Says that a month's first day is calculated, in the months whose first day
-/// decides fasting, Eid or Hajj: Ramadan, Shawwal and Dhu al-Hijjah.
+/// Says that a month's first day is calculated, where the screen shows a month
+/// whose first day decides fasting, Eid or Hajj: Ramadan, Shawwal and Dhu
+/// al-Hijjah.
 ///
 /// Shows nothing in a language that has no reviewed wording for it.
 class HijriMonthStartNote extends StatelessWidget {
   static const _months = {9, 10, 12};
 
-  /// The Hijri month on screen, 1 to 12.
-  final int month;
-
+  final bool _show;
   final Color color;
 
-  const HijriMonthStartNote({
+  /// For a screen that shows the whole Hijri month [month], 1 to 12.
+  HijriMonthStartNote.forMonth(
+    int month, {
     super.key,
-    required this.month,
     this.color = Colors.white,
-  });
+  }) : _show = _months.contains(month);
+
+  /// For a screen that shows single days: from the 29th of the month before
+  /// one of the three months until that month ends.
+  HijriMonthStartNote.forDays(
+    List<HijriCalendar> days, {
+    super.key,
+    this.color = Colors.white,
+  }) : _show = days.any(
+         (day) =>
+             _months.contains(day.hMonth) ||
+             (day.hDay >= 29 && _months.contains(day.hMonth % 12 + 1)),
+       );
 
   @override
-  Widget build(BuildContext context) => _months.contains(month)
+  Widget build(BuildContext context) => _show
       ? _HijriNote(
           text: IslamMobLocalizations.of(context).hijriMonthStartNote,
           color: color,

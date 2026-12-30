@@ -1400,7 +1400,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @locationDataDisclosure.
   ///
   /// In en, this message translates to:
-  /// **'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.'**
+  /// **'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.'**
   String get locationDataDisclosure;
 
   /// No description provided for @termstitle5.
@@ -1586,7 +1586,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @mawaqeetalsalahdetails.
   ///
   /// In en, this message translates to:
-  /// **'This app needs access to your location to provide accurate Islamic prayer times and Qibla direction. We collect your GPS coordinates and address information, which is stored locally on your device for prayer calculations.'**
+  /// **'This app needs access to your location to provide Islamic prayer times and Qibla direction. We collect your GPS coordinates and address information, which is stored locally on your device for prayer calculations.'**
   String get mawaqeetalsalahdetails;
 
   /// No description provided for @mawaqeetalsalahdetails2.
@@ -1610,7 +1610,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @whyyoushouldallowlocationdetails.
   ///
   /// In en, this message translates to:
-  /// **'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.'**
+  /// **'Location access is required to: 1) Calculate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.'**
   String get whyyoushouldallowlocationdetails;
 
   /// No description provided for @nolocationPermissionButton.
@@ -2207,6 +2207,12 @@ abstract class IslamMobLocalizations {
   /// **'Umm al-Qura calendar'**
   String get ummAlQuraCalendar;
 
+  /// No description provided for @hijriDatesFollowUmmAlQura.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates follow the Umm al-Qura calendar'**
+  String get hijriDatesFollowUmmAlQura;
+
   /// No description provided for @hijriNightNote.
   ///
   /// In en, this message translates to:
@@ -2594,7 +2600,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @allowLocationDetails.
   ///
   /// In en, this message translates to:
-  /// **'This app collects and uses your precise location data (GPS coordinates and address information) to provide accurate Islamic prayer times and Qibla direction. Your location data is stored locally on your device and is essential for calculating prayer times based on your geographical position. This data is not shared with third parties and is used solely for Islamic worship purposes.'**
+  /// **'This app collects and uses your precise location data (GPS coordinates and address information) to provide Islamic prayer times and Qibla direction. Your location data is stored locally on your device and is essential for calculating prayer times based on your geographical position. This data is not shared with third parties and is used solely for Islamic worship purposes.'**
   String get allowLocationDetails;
 
   /// No description provided for @changeLocationSettings.
@@ -2630,7 +2636,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @selectLocationManuallyDetails.
   ///
   /// In en, this message translates to:
-  /// **'since you don’t want to allow location, we will use the location that you will select in here, please note Adhan and dates be wrong and that\'s happen because you select that manually'**
+  /// **'We will calculate prayer times for the place you choose here. They may differ from your city\'s times, so compare them with the official religious authority you follow'**
   String get selectLocationManuallyDetails;
 
   /// No description provided for @choose.
@@ -3686,7 +3692,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @location_desc_one.
   ///
   /// In en, this message translates to:
-  /// **'Accurate Prayer Times: Islamic prayer times vary by location'**
+  /// **'Prayer Times: Islamic prayer times vary by location'**
   String get location_desc_one;
 
   /// No description provided for @location_desc_two.

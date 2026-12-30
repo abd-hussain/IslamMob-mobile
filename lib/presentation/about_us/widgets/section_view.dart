@@ -61,7 +61,9 @@ class SectionView extends StatelessWidget {
               title: desc,
               fontSize: 16,
               color: const Color(0xff444444),
-              maxLines: 5,
+              // These are the app's terms and privacy texts: a sentence that
+              // is cut off doesn't say what is collected.
+              maxLines: 100,
             ),
           ),
         ),

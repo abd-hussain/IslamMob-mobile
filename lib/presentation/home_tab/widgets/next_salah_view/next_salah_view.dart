@@ -94,6 +94,9 @@ class _NextSalahViewState extends State<NextSalahView> {
               // Across the whole card: in the narrow column above it would be
               // one long line.
               const HijriNightNote(),
+              HijriMonthStartNote.forDays([
+                timingUsecase.getHijriDateWithDayOffset(dayOffset: 0),
+              ]),
               const Divider(color: Colors.white),
               InkWell(
                 onTap: () {

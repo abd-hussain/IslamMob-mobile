@@ -35,24 +35,34 @@ class LocationIdleView extends StatelessWidget {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: CustomText(
-            title: localization.mawaqeetalsalahdetails,
-            fontSize: 18,
-            color: const Color(0xff292929),
-            fontWeight: FontWeight.bold,
-            textAlign: TextAlign.center,
-            maxLines: 4,
+        // Scrolls on a small phone or with large text, so what is collected is
+        // never cut off.
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: CustomText(
+                    title: localization.mawaqeetalsalahdetails,
+                    fontSize: 18,
+                    color: const Color(0xff292929),
+                    fontWeight: FontWeight.bold,
+                    textAlign: TextAlign.center,
+                    maxLines: 30,
+                  ),
+                ),
+                CustomText(
+                  title: localization.mawaqeetalsalahdetails2,
+                  fontSize: 14,
+                  color: const Color(0xff292929),
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                ),
+              ],
+            ),
           ),
         ),
-        CustomText(
-          title: localization.mawaqeetalsalahdetails2,
-          fontSize: 14,
-          color: const Color(0xff292929),
-          textAlign: TextAlign.center,
-        ),
-        const Expanded(child: SizedBox()),
         CustomButton(
           isEnabled: true,
           title: localization.allowgetlocation,

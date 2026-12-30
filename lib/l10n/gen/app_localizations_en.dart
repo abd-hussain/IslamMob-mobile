@@ -674,7 +674,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get locationDataDisclosure =>
-      'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.';
+      'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating Islamic prayer times based on your geographical position, 2) Determining the Qibla direction for prayers. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.';
 
   @override
   String get termstitle5 => '5. Intellectual Property';
@@ -774,7 +774,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get mawaqeetalsalahdetails =>
-      'This app needs access to your location to provide accurate Islamic prayer times and Qibla direction. We collect your GPS coordinates and address information, which is stored locally on your device for prayer calculations.';
+      'This app needs access to your location to provide Islamic prayer times and Qibla direction. We collect your GPS coordinates and address information, which is stored locally on your device for prayer calculations.';
 
   @override
   String get mawaqeetalsalahdetails2 =>
@@ -789,7 +789,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get whyyoushouldallowlocationdetails =>
-      'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.';
+      'Location access is required to: 1) Calculate prayer times based on your geographical position, 2) Determine the Qibla direction for prayers. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.';
 
   @override
   String get nolocationPermissionButton => 'Activate from settings';
@@ -1105,6 +1105,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get ummAlQuraCalendar => 'Umm al-Qura calendar';
 
   @override
+  String get hijriDatesFollowUmmAlQura =>
+      'Hijri dates follow the Umm al-Qura calendar';
+
+  @override
   String get hijriNightNote => '';
 
   @override
@@ -1312,7 +1316,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get allowLocationDetails =>
-      'This app collects and uses your precise location data (GPS coordinates and address information) to provide accurate Islamic prayer times and Qibla direction. Your location data is stored locally on your device and is essential for calculating prayer times based on your geographical position. This data is not shared with third parties and is used solely for Islamic worship purposes.';
+      'This app collects and uses your precise location data (GPS coordinates and address information) to provide Islamic prayer times and Qibla direction. Your location data is stored locally on your device and is essential for calculating prayer times based on your geographical position. This data is not shared with third parties and is used solely for Islamic worship purposes.';
 
   @override
   String get changeLocationSettings => 'Change Location';
@@ -1334,7 +1338,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get selectLocationManuallyDetails =>
-      'since you don’t want to allow location, we will use the location that you will select in here, please note Adhan and dates be wrong and that\'s happen because you select that manually';
+      'We will calculate prayer times for the place you choose here. They may differ from your city\'s times, so compare them with the official religious authority you follow';
 
   @override
   String get choose => 'choose';
@@ -1879,7 +1883,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get location_desc_one =>
-      'Accurate Prayer Times: Islamic prayer times vary by location';
+      'Prayer Times: Islamic prayer times vary by location';
 
   @override
   String get location_desc_two =>
