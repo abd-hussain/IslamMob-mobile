@@ -108,11 +108,16 @@ class PrayUsecase {
   /// - [hijriDate]: A [HijriCalendar] object representing any date within
   ///   the desired month. The method will calculate times for the entire month.
   ///
+  /// [offsetOn] and [today] are the place's clock: see
+  /// [AllPrayTimeUsecase.getAllPrayTimeAsDateTimeForMonth].
+  ///
   /// Returns a [List<CalenderModel>] containing prayer times for each day
   /// in the specified Hijri month.
   List<CalenderModel> getAllPrayTimeAsDateTimeForPassedMonth(
-    HijriCalendar hijriDate,
-  ) {
+    HijriCalendar hijriDate, {
+    Duration Function(DateTime day)? offsetOn,
+    DateTime? today,
+  }) {
     final last = HijriUsecase.getLastDayNumberForThisMonth(hijriDate);
 
     final fromDate = hijriDate.hijriToGregorian(
@@ -126,9 +131,12 @@ class PrayUsecase {
       last,
     );
 
-    return AllPrayTimeUsecase(
-      _prayManager,
-    ).getAllPrayTimeAsDateTimeForMonth(fromDate: fromDate, toDate: toDate);
+    return AllPrayTimeUsecase(_prayManager).getAllPrayTimeAsDateTimeForMonth(
+      fromDate: fromDate,
+      toDate: toDate,
+      offsetOn: offsetOn,
+      today: today,
+    );
   }
 
   /// Retrieves the selected Madhab from the Hive box.

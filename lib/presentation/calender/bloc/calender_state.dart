@@ -20,9 +20,8 @@ abstract class CalenderState with _$CalenderState {
   /// - [list]: List of calendar models containing prayer time data for each day.
   ///   Defaults to an empty list. Each CalenderModel includes date information
   ///   and corresponding prayer times for that specific day.
-  /// - [monthName]: Name of the current Islamic month being displayed.
-  ///   Defaults to an empty string. Shows the Hijri month name in Arabic
-  ///   or localized format for user orientation.
+  /// - [year], [month]: The Hijri month being displayed, the month from 1 to
+  ///   12. Both are 0 before the first month is loaded.
   /// - [status]: Current processing state of the calendar data loading.
   ///   Defaults to loading state. Indicates whether data is being loaded,
   ///   successfully loaded, or encountered an error.
@@ -31,9 +30,20 @@ abstract class CalenderState with _$CalenderState {
   /// calendar with integrated prayer time information for each day.
   const factory CalenderState({
     @Default([]) List<CalenderModel> list,
-    @Default("") String monthName,
+    @Default(0) int year,
+    @Default(0) int month,
     @Default(CalenderProcessState.loading()) CalenderProcessState status,
   }) = _CalenderState;
+
+  const CalenderState._();
+
+  /// Whether there is a month before or after the one on screen, inside the
+  /// years the Hijri table holds.
+  bool get hasPreviousMonth =>
+      year > HijriUsecase.firstYear ||
+      (year == HijriUsecase.firstYear && month > 1);
+  bool get hasNextMonth =>
+      year > 0 && (year < HijriUsecase.lastYear || month < 12);
 }
 
 /// Sealed class representing the processing state of calendar data operations.

@@ -1109,6 +1109,42 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get date => 'Date';
 
   @override
+  String get hijriMonth1 => 'Muharram';
+
+  @override
+  String get hijriMonth2 => 'Safar';
+
+  @override
+  String get hijriMonth3 => 'Rabi\' Al-Awwal';
+
+  @override
+  String get hijriMonth4 => 'Rabi\' Al-Thani';
+
+  @override
+  String get hijriMonth5 => 'Jumada Al-Awwal';
+
+  @override
+  String get hijriMonth6 => 'Jumada Al-Thani';
+
+  @override
+  String get hijriMonth7 => 'Rajab';
+
+  @override
+  String get hijriMonth8 => 'Sha\'aban';
+
+  @override
+  String get hijriMonth9 => 'Ramadan';
+
+  @override
+  String get hijriMonth10 => 'Shawwal';
+
+  @override
+  String get hijriMonth11 => 'Dhu Al-Qi\'dah';
+
+  @override
+  String get hijriMonth12 => 'Dhu Al-Hijjah';
+
+  @override
   String get quicksettings => 'Quick Settings';
 
   @override

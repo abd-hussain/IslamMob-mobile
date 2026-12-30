@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/calender.dart';
+import 'package:islam_app/domain/usecase/hijri_usecase.dart';
+import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/presentation/calender/widgets/calender_cell_view.dart';
 import 'package:islam_app/presentation/calender/widgets/calender_header_view.dart';
@@ -56,9 +60,8 @@ class CalenderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CalenderBloc()
-        ..add(const CalenderEvent.prepareSalahTiming())
-        ..add(const CalenderEvent.fillMonthNameFirstTime()),
+      create: (_) =>
+          CalenderBloc()..add(const CalenderEvent.prepareSalahTiming()),
       child: Scaffold(
         backgroundColor: backgroundColor,
         appBar: CustomAppBar(
@@ -95,23 +98,14 @@ class CalenderScreen extends StatelessWidget {
                         return Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: GridView.builder(
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 7, // Number of columns
-                                    mainAxisSpacing: 2,
-                                    childAspectRatio:
-                                        1.8, // Adjust based on design
-                                  ),
+                            child: ListView.separated(
+                              padding: EdgeInsets.zero,
                               physics: const ClampingScrollPhysics(),
-                              itemBuilder: (context, index) {
-                                final rowIndex = index ~/ 7; // Row index
-                                final colIndex = index % 7; // Column index
-                                final calender = state.list[rowIndex];
-                                return _buildCell(calender, colIndex);
-                              },
-                              itemCount:
-                                  state.list.length * 7, // Each row has 8 cells
+                              itemCount: state.list.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 2),
+                              itemBuilder: (context, index) =>
+                                  _buildRow(context, state.list[index]),
                             ),
                           ),
                         );
@@ -127,18 +121,62 @@ class CalenderScreen extends StatelessWidget {
     );
   }
 
+  /// One day, its columns as wide as the header's.
+  Widget _buildRow(BuildContext context, CalenderModel calender) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var column = 0; column < 7; column++)
+            Expanded(
+              flex: column == CalenderHeaderView.dateColumn
+                  ? CalenderHeaderView.dateColumnFlex
+                  : 1,
+              child: _buildCell(context, calender, column),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// [monthAndDay] is `month/day`, as the model holds both its dates. The day
+  /// is written with the month's name, so that neither is read as the other.
+  static String _dayAndMonth(
+    String monthAndDay,
+    String Function(int month) monthName,
+  ) {
+    final [month, day] = monthAndDay.split('/').map(int.parse).toList();
+    return '$day ${monthName(month)}';
+  }
+
   /// Builds a single cell based on the column index.
-  Widget _buildCell(CalenderModel calender, int colIndex) {
+  Widget _buildCell(
+    BuildContext context,
+    CalenderModel calender,
+    int colIndex,
+  ) {
     switch (colIndex) {
       case 0:
         return CalenderCellView(
-          title: calender.dayName,
+          title: locator<TimingUseCase>().localizeDayName(
+            context: context,
+            dayName: calender.dayName,
+          ),
           color: calender.isToday ? Colors.redAccent : Colors.white,
         );
       case 1:
+        // `dateMilady` holds the Hijri date and `dateHijri` the Gregorian one.
+        final localizations = IslamMobLocalizations.of(context);
+        final gregorianMonth = DateFormat.MMMM(localizations.localeName);
         return CalenderCellView(
-          title: calender.dateMilady,
-          title2: calender.dateHijri,
+          title: _dayAndMonth(
+            calender.dateMilady,
+            (month) => HijriUsecase.localizedMonthName(localizations, month),
+          ),
+          title2: _dayAndMonth(
+            calender.dateHijri,
+            (month) => gregorianMonth.format(DateTime(2000, month)),
+          ),
           color: calender.isToday ? Colors.redAccent : Colors.grey[400]!,
         );
       case 2:

@@ -55,12 +55,11 @@ extension CalenderEventPatterns on CalenderEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _PrepareSalahTiming value)?  prepareSalahTiming,TResult Function( _FillMonthNameFirstTime value)?  fillMonthNameFirstTime,TResult Function( _NextMonth value)?  nextMonth,TResult Function( _PreviousMonth value)?  previousMonth,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _PrepareSalahTiming value)?  prepareSalahTiming,TResult Function( _NextMonth value)?  nextMonth,TResult Function( _PreviousMonth value)?  previousMonth,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _PrepareSalahTiming() when prepareSalahTiming != null:
-return prepareSalahTiming(_that);case _FillMonthNameFirstTime() when fillMonthNameFirstTime != null:
-return fillMonthNameFirstTime(_that);case _NextMonth() when nextMonth != null:
+return prepareSalahTiming(_that);case _NextMonth() when nextMonth != null:
 return nextMonth(_that);case _PreviousMonth() when previousMonth != null:
 return previousMonth(_that);case _:
   return orElse();
@@ -80,12 +79,11 @@ return previousMonth(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _PrepareSalahTiming value)  prepareSalahTiming,required TResult Function( _FillMonthNameFirstTime value)  fillMonthNameFirstTime,required TResult Function( _NextMonth value)  nextMonth,required TResult Function( _PreviousMonth value)  previousMonth,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _PrepareSalahTiming value)  prepareSalahTiming,required TResult Function( _NextMonth value)  nextMonth,required TResult Function( _PreviousMonth value)  previousMonth,}){
 final _that = this;
 switch (_that) {
 case _PrepareSalahTiming():
-return prepareSalahTiming(_that);case _FillMonthNameFirstTime():
-return fillMonthNameFirstTime(_that);case _NextMonth():
+return prepareSalahTiming(_that);case _NextMonth():
 return nextMonth(_that);case _PreviousMonth():
 return previousMonth(_that);case _:
   throw StateError('Unexpected subclass');
@@ -104,12 +102,11 @@ return previousMonth(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _PrepareSalahTiming value)?  prepareSalahTiming,TResult? Function( _FillMonthNameFirstTime value)?  fillMonthNameFirstTime,TResult? Function( _NextMonth value)?  nextMonth,TResult? Function( _PreviousMonth value)?  previousMonth,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _PrepareSalahTiming value)?  prepareSalahTiming,TResult? Function( _NextMonth value)?  nextMonth,TResult? Function( _PreviousMonth value)?  previousMonth,}){
 final _that = this;
 switch (_that) {
 case _PrepareSalahTiming() when prepareSalahTiming != null:
-return prepareSalahTiming(_that);case _FillMonthNameFirstTime() when fillMonthNameFirstTime != null:
-return fillMonthNameFirstTime(_that);case _NextMonth() when nextMonth != null:
+return prepareSalahTiming(_that);case _NextMonth() when nextMonth != null:
 return nextMonth(_that);case _PreviousMonth() when previousMonth != null:
 return previousMonth(_that);case _:
   return null;
@@ -128,13 +125,12 @@ return previousMonth(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  prepareSalahTiming,TResult Function()?  fillMonthNameFirstTime,TResult Function( String currentMonthName)?  nextMonth,TResult Function( String currentMonthName)?  previousMonth,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  prepareSalahTiming,TResult Function()?  nextMonth,TResult Function()?  previousMonth,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PrepareSalahTiming() when prepareSalahTiming != null:
-return prepareSalahTiming();case _FillMonthNameFirstTime() when fillMonthNameFirstTime != null:
-return fillMonthNameFirstTime();case _NextMonth() when nextMonth != null:
-return nextMonth(_that.currentMonthName);case _PreviousMonth() when previousMonth != null:
-return previousMonth(_that.currentMonthName);case _:
+return prepareSalahTiming();case _NextMonth() when nextMonth != null:
+return nextMonth();case _PreviousMonth() when previousMonth != null:
+return previousMonth();case _:
   return orElse();
 
 }
@@ -152,13 +148,12 @@ return previousMonth(_that.currentMonthName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  prepareSalahTiming,required TResult Function()  fillMonthNameFirstTime,required TResult Function( String currentMonthName)  nextMonth,required TResult Function( String currentMonthName)  previousMonth,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  prepareSalahTiming,required TResult Function()  nextMonth,required TResult Function()  previousMonth,}) {final _that = this;
 switch (_that) {
 case _PrepareSalahTiming():
-return prepareSalahTiming();case _FillMonthNameFirstTime():
-return fillMonthNameFirstTime();case _NextMonth():
-return nextMonth(_that.currentMonthName);case _PreviousMonth():
-return previousMonth(_that.currentMonthName);case _:
+return prepareSalahTiming();case _NextMonth():
+return nextMonth();case _PreviousMonth():
+return previousMonth();case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -175,13 +170,12 @@ return previousMonth(_that.currentMonthName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  prepareSalahTiming,TResult? Function()?  fillMonthNameFirstTime,TResult? Function( String currentMonthName)?  nextMonth,TResult? Function( String currentMonthName)?  previousMonth,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  prepareSalahTiming,TResult? Function()?  nextMonth,TResult? Function()?  previousMonth,}) {final _that = this;
 switch (_that) {
 case _PrepareSalahTiming() when prepareSalahTiming != null:
-return prepareSalahTiming();case _FillMonthNameFirstTime() when fillMonthNameFirstTime != null:
-return fillMonthNameFirstTime();case _NextMonth() when nextMonth != null:
-return nextMonth(_that.currentMonthName);case _PreviousMonth() when previousMonth != null:
-return previousMonth(_that.currentMonthName);case _:
+return prepareSalahTiming();case _NextMonth() when nextMonth != null:
+return nextMonth();case _PreviousMonth() when previousMonth != null:
+return previousMonth();case _:
   return null;
 
 }
@@ -224,8 +218,8 @@ String toString() {
 /// @nodoc
 
 
-class _FillMonthNameFirstTime implements CalenderEvent {
-  const _FillMonthNameFirstTime();
+class _NextMonth implements CalenderEvent {
+  const _NextMonth();
   
 
 
@@ -235,7 +229,7 @@ class _FillMonthNameFirstTime implements CalenderEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FillMonthNameFirstTime);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NextMonth);
 }
 
 
@@ -244,7 +238,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CalenderEvent.fillMonthNameFirstTime()';
+  return 'CalenderEvent.nextMonth()';
 }
 
 
@@ -252,143 +246,43 @@ String toString() {
 
 
 
-
-/// @nodoc
-
-
-class _NextMonth implements CalenderEvent {
-  const _NextMonth(this.currentMonthName);
-  
-
- final  String currentMonthName;
-
-/// Create a copy of CalenderEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$NextMonthCopyWith<_NextMonth> get copyWith => __$NextMonthCopyWithImpl<_NextMonth>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NextMonth&&(identical(other.currentMonthName, currentMonthName) || other.currentMonthName == currentMonthName));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,currentMonthName);
-
-@override
-String toString() {
-  return 'CalenderEvent.nextMonth(currentMonthName: $currentMonthName)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$NextMonthCopyWith<$Res> implements $CalenderEventCopyWith<$Res> {
-  factory _$NextMonthCopyWith(_NextMonth value, $Res Function(_NextMonth) _then) = __$NextMonthCopyWithImpl;
-@useResult
-$Res call({
- String currentMonthName
-});
-
-
-
-
-}
-/// @nodoc
-class __$NextMonthCopyWithImpl<$Res>
-    implements _$NextMonthCopyWith<$Res> {
-  __$NextMonthCopyWithImpl(this._self, this._then);
-
-  final _NextMonth _self;
-  final $Res Function(_NextMonth) _then;
-
-/// Create a copy of CalenderEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? currentMonthName = null,}) {
-  return _then(_NextMonth(
-null == currentMonthName ? _self.currentMonthName : currentMonthName // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
 
 class _PreviousMonth implements CalenderEvent {
-  const _PreviousMonth(this.currentMonthName);
+  const _PreviousMonth();
   
 
- final  String currentMonthName;
 
-/// Create a copy of CalenderEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PreviousMonthCopyWith<_PreviousMonth> get copyWith => __$PreviousMonthCopyWithImpl<_PreviousMonth>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PreviousMonth&&(identical(other.currentMonthName, currentMonthName) || other.currentMonthName == currentMonthName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PreviousMonth);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentMonthName);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'CalenderEvent.previousMonth(currentMonthName: $currentMonthName)';
+  return 'CalenderEvent.previousMonth()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class _$PreviousMonthCopyWith<$Res> implements $CalenderEventCopyWith<$Res> {
-  factory _$PreviousMonthCopyWith(_PreviousMonth value, $Res Function(_PreviousMonth) _then) = __$PreviousMonthCopyWithImpl;
-@useResult
-$Res call({
- String currentMonthName
-});
 
 
-
-
-}
-/// @nodoc
-class __$PreviousMonthCopyWithImpl<$Res>
-    implements _$PreviousMonthCopyWith<$Res> {
-  __$PreviousMonthCopyWithImpl(this._self, this._then);
-
-  final _PreviousMonth _self;
-  final $Res Function(_PreviousMonth) _then;
-
-/// Create a copy of CalenderEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? currentMonthName = null,}) {
-  return _then(_PreviousMonth(
-null == currentMonthName ? _self.currentMonthName : currentMonthName // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
 
 /// @nodoc
 mixin _$CalenderState {
 
- List<CalenderModel> get list; String get monthName; CalenderProcessState get status;
+ List<CalenderModel> get list; int get year; int get month; CalenderProcessState get status;
 /// Create a copy of CalenderState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -399,16 +293,16 @@ $CalenderStateCopyWith<CalenderState> get copyWith => _$CalenderStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalenderState&&const DeepCollectionEquality().equals(other.list, list)&&(identical(other.monthName, monthName) || other.monthName == monthName)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalenderState&&const DeepCollectionEquality().equals(other.list, list)&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.status, status) || other.status == status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(list),monthName,status);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(list),year,month,status);
 
 @override
 String toString() {
-  return 'CalenderState(list: $list, monthName: $monthName, status: $status)';
+  return 'CalenderState(list: $list, year: $year, month: $month, status: $status)';
 }
 
 
@@ -419,7 +313,7 @@ abstract mixin class $CalenderStateCopyWith<$Res>  {
   factory $CalenderStateCopyWith(CalenderState value, $Res Function(CalenderState) _then) = _$CalenderStateCopyWithImpl;
 @useResult
 $Res call({
- List<CalenderModel> list, String monthName, CalenderProcessState status
+ List<CalenderModel> list, int year, int month, CalenderProcessState status
 });
 
 
@@ -436,11 +330,12 @@ class _$CalenderStateCopyWithImpl<$Res>
 
 /// Create a copy of CalenderState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? list = null,Object? monthName = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? list = null,Object? year = null,Object? month = null,Object? status = null,}) {
   return _then(_self.copyWith(
 list: null == list ? _self.list : list // ignore: cast_nullable_to_non_nullable
-as List<CalenderModel>,monthName: null == monthName ? _self.monthName : monthName // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as List<CalenderModel>,year: null == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
+as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CalenderProcessState,
   ));
 }
@@ -535,10 +430,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CalenderModel> list,  String monthName,  CalenderProcessState status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CalenderModel> list,  int year,  int month,  CalenderProcessState status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CalenderState() when $default != null:
-return $default(_that.list,_that.monthName,_that.status);case _:
+return $default(_that.list,_that.year,_that.month,_that.status);case _:
   return orElse();
 
 }
@@ -556,10 +451,10 @@ return $default(_that.list,_that.monthName,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CalenderModel> list,  String monthName,  CalenderProcessState status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CalenderModel> list,  int year,  int month,  CalenderProcessState status)  $default,) {final _that = this;
 switch (_that) {
 case _CalenderState():
-return $default(_that.list,_that.monthName,_that.status);case _:
+return $default(_that.list,_that.year,_that.month,_that.status);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -576,10 +471,10 @@ return $default(_that.list,_that.monthName,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CalenderModel> list,  String monthName,  CalenderProcessState status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CalenderModel> list,  int year,  int month,  CalenderProcessState status)?  $default,) {final _that = this;
 switch (_that) {
 case _CalenderState() when $default != null:
-return $default(_that.list,_that.monthName,_that.status);case _:
+return $default(_that.list,_that.year,_that.month,_that.status);case _:
   return null;
 
 }
@@ -590,8 +485,8 @@ return $default(_that.list,_that.monthName,_that.status);case _:
 /// @nodoc
 
 
-class _CalenderState implements CalenderState {
-  const _CalenderState({final  List<CalenderModel> list = const [], this.monthName = "", this.status = const CalenderProcessState.loading()}): _list = list;
+class _CalenderState extends CalenderState {
+  const _CalenderState({final  List<CalenderModel> list = const [], this.year = 0, this.month = 0, this.status = const CalenderProcessState.loading()}): _list = list,super._();
   
 
  final  List<CalenderModel> _list;
@@ -601,7 +496,8 @@ class _CalenderState implements CalenderState {
   return EqualUnmodifiableListView(_list);
 }
 
-@override@JsonKey() final  String monthName;
+@override@JsonKey() final  int year;
+@override@JsonKey() final  int month;
 @override@JsonKey() final  CalenderProcessState status;
 
 /// Create a copy of CalenderState
@@ -614,16 +510,16 @@ _$CalenderStateCopyWith<_CalenderState> get copyWith => __$CalenderStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalenderState&&const DeepCollectionEquality().equals(other._list, _list)&&(identical(other.monthName, monthName) || other.monthName == monthName)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalenderState&&const DeepCollectionEquality().equals(other._list, _list)&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.status, status) || other.status == status));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_list),monthName,status);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_list),year,month,status);
 
 @override
 String toString() {
-  return 'CalenderState(list: $list, monthName: $monthName, status: $status)';
+  return 'CalenderState(list: $list, year: $year, month: $month, status: $status)';
 }
 
 
@@ -634,7 +530,7 @@ abstract mixin class _$CalenderStateCopyWith<$Res> implements $CalenderStateCopy
   factory _$CalenderStateCopyWith(_CalenderState value, $Res Function(_CalenderState) _then) = __$CalenderStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<CalenderModel> list, String monthName, CalenderProcessState status
+ List<CalenderModel> list, int year, int month, CalenderProcessState status
 });
 
 
@@ -651,11 +547,12 @@ class __$CalenderStateCopyWithImpl<$Res>
 
 /// Create a copy of CalenderState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? list = null,Object? monthName = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? list = null,Object? year = null,Object? month = null,Object? status = null,}) {
   return _then(_CalenderState(
 list: null == list ? _self._list : list // ignore: cast_nullable_to_non_nullable
-as List<CalenderModel>,monthName: null == monthName ? _self.monthName : monthName // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as List<CalenderModel>,year: null == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
+as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CalenderProcessState,
   ));
 }
