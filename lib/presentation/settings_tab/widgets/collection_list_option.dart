@@ -62,31 +62,35 @@ class CollectionListOptionView extends StatelessWidget {
                         : Colors.grey,
                   ),
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CustomText(
-                        title: listOfOptions[index].name,
-                        fontSize: 16,
-                        color: listOfOptions[index].avaliable
-                            ? const Color(0xff292929)
-                            : Colors.grey,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      if (listOfOptions[index].subtitle != "")
+                  // Takes the rest of the row, so a long name or large text
+                  // wraps instead of running off the screen.
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         CustomText(
-                          title: listOfOptions[index].subtitle,
-                          fontSize: 12,
+                          title: listOfOptions[index].name,
+                          fontSize: 16,
+                          maxLines: null,
                           color: listOfOptions[index].avaliable
                               ? const Color(0xff292929)
                               : Colors.grey,
-                          fontWeight: FontWeight.w500,
-                        )
-                      else
-                        const SizedBox(),
-                    ],
+                          fontWeight: FontWeight.bold,
+                        ),
+                        if (listOfOptions[index].subtitle != "")
+                          CustomText(
+                            title: listOfOptions[index].subtitle,
+                            fontSize: 12,
+                            color: listOfOptions[index].avaliable
+                                ? const Color(0xff292929)
+                                : Colors.grey,
+                            fontWeight: FontWeight.w500,
+                          )
+                        else
+                          const SizedBox(),
+                      ],
+                    ),
                   ),
-                  const Expanded(child: SizedBox()),
                   const Icon(
                     Icons.arrow_forward_ios_outlined,
                     size: 12,

@@ -1697,6 +1697,12 @@ abstract class IslamMobLocalizations {
   /// **'Share App'**
   String get shareapp;
 
+  /// No description provided for @inviteAFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a friend'**
+  String get inviteAFriend;
+
   /// No description provided for @prayCalculationSettings.
   ///
   /// In en, this message translates to:

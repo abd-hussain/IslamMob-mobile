@@ -2,12 +2,11 @@ import 'dart:math' as math;
 
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
-import 'package:islam_app/domain/constants/app_constant.dart';
 import 'package:islam_app/domain/extensions/share_origin.dart';
+import 'package:islam_app/domain/usecase/invite_friend_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// A dialog widget that provides options for sharing the application.
 ///
@@ -99,10 +98,9 @@ class ShareAppDialogWidget extends StatelessWidget {
                         onTap: () async {
                           final origin = buttonContext.shareOrigin;
                           Navigator.of(context, rootNavigator: true).pop();
-                          await Share.share(
-                            "${localize.shareMessageBody} \n Android : ${AppConstant.androidInviteLink} \n iOS : ${AppConstant.iOSInviteLink}",
+                          await InviteFriendUsecase.share(
                             subject: localize.shareMessageTitle,
-                            sharePositionOrigin: origin,
+                            origin: origin,
                           );
                         },
                         child: Padding(
