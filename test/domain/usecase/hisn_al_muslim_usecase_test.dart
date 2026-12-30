@@ -122,6 +122,53 @@ void main() {
       }
     });
 
+    /// The file does not always store two marks on one letter in the same
+    /// order, and the stretching line changes no word: compare without both.
+    String plain(String text) => text
+        .replaceAll('\u0640', '')
+        .replaceAllMapped(
+          RegExp('[\u064B-\u0652]{2,}'),
+          (marks) => (marks[0]!.split('')..sort()).join(),
+        );
+
+    String page(int chapter, int number) =>
+        plain(pages(chapter)[number - 1].description.ar);
+
+    test('words corrected in the morning, evening and sleep chapters', () {
+      expect(page(3, 1), endsWith(plain('النُّشُورُ')));
+      expect(page(29, 5), endsWith(plain('النُّشُورُ')));
+      expect(page(29, 7), contains(plain('وَأَنَّ مُحَمَّدًا عَبْدُكَ')));
+      expect(page(30, 8), contains(plain('وَأَنَّ مُحَمَّدًا عَبْدُكَ')));
+      for (final entry in [(29, 9), (30, 7)]) {
+        expect(
+          page(entry.$1, entry.$2),
+          contains(plain('لَا إِلَهَ إِلَّا أَنْتَ')),
+          reason: 'chapter ${entry.$1}',
+        );
+        expect(page(entry.$1, entry.$2), isNot(contains(plain('إلاّ اللّه'))));
+      }
+      for (final chapter in [29, 30]) {
+        expect(page(chapter, 15), contains(plain('بِرَحْمَتِكَ')));
+        expect(page(chapter, 15), isNot(contains(plain('بِرَحْمَتِكِ'))));
+      }
+      expect(
+        page(31, 14),
+        contains(plain('السَّبْعِ وَرَبَّ الأَرْضِ وَرَبَّ العَرْشِ')),
+      );
+    });
+
+    test('the last page in English says what the texts are', () {
+      final sources =
+          (chapters[136]!.details as HisnAlMuslimModelStateText).referance;
+
+      expect(
+        sources.first.en,
+        'The texts are from the book Hisn al-Muslim by Sa`id bin `Ali bin '
+        'Wahf al-Qahtani. Anything IslamMob has added is marked '
+        "'Note from IslamMob'.",
+      );
+    });
+
     test('English sources', () {
       for (final id in [29, 30]) {
         expect(english(id), contains('Muslim 2692'), reason: 'chapter $id');
