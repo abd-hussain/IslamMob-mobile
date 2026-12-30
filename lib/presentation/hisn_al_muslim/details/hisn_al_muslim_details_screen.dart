@@ -1,4 +1,3 @@
-import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -96,10 +95,6 @@ class _HisnAlMuslimDetailsScreenState extends State<HisnAlMuslimDetailsScreen> {
               child: state.item != null
                   ? _buildPageView(state)
                   : const SizedBox(),
-            ),
-            const AddMobBanner(
-              size: AdsBannerSize.fullBanner,
-              verticalPadding: 0,
             ),
           ],
         ),

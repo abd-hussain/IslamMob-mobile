@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 import 'package:islam_app/shared_widgets/dialogs/share_app/share_dialog.dart';
-import 'package:islam_app/shared_widgets/dialogs/support_us/support_dialog.dart';
 
 class AboutIslamView extends StatelessWidget {
   /// Creates a [AboutIslamView] widget.
@@ -28,20 +27,6 @@ class AboutIslamView extends StatelessWidget {
               );
               if (context.mounted) {
                 await ShareDialog().dialog(context: context);
-              }
-            },
-          ),
-          const SizedBox(height: 16),
-          _buildContainer(
-            "assets/images/dontate.png",
-            localize.donateapp,
-            localize.donateappDetails,
-            () async {
-              await FirebaseAnalyticsRepository.logEvent(
-                name: "SupportUsFromHomeToolBar",
-              );
-              if (context.mounted) {
-                await SupportUsDialog().dialog(context: context);
               }
             },
           ),

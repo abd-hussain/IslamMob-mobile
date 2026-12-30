@@ -1,4 +1,3 @@
-import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
@@ -109,10 +108,6 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                     );
                   },
                 ),
-              ),
-              const SizedBox(
-                height: 60,
-                child: AddMobBanner(verticalPadding: 0),
               ),
             ],
           ),

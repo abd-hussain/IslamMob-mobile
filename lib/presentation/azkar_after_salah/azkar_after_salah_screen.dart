@@ -1,4 +1,3 @@
-import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:azkar/model/azkar.dart';
 import 'package:azkar/model/azkar_salah_time.dart';
 import 'package:firebase_manager/firebase_manager.dart';
@@ -19,7 +18,6 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 /// - Track completion progress with counters for each Azkar
 /// - Navigate through different Azkar items with tap interactions
 /// - See a completion view when all Azkar are finished
-/// - View advertisements at the bottom of the screen
 ///
 /// The screen receives the current prayer time as an argument and displays
 /// the appropriate Azkar collection. Each Azkar has a counter that users
@@ -31,17 +29,10 @@ class AzkarAfterSalahScreen extends StatelessWidget {
   /// This screen expects to receive an [AzkarSalahTimeState] argument
   /// through the route settings to determine which prayer-specific
   /// Azkar collection to display.
-  const AzkarAfterSalahScreen({
-    super.key,
-    this.now = DateTime.now,
-    this.banner = const AddMobBanner(verticalPadding: 0),
-  });
+  const AzkarAfterSalahScreen({super.key, this.now = DateTime.now});
 
   /// The clock that decides whether it is Friday; tests pass their own.
   final DateTime Function() now;
-
-  /// The ad under the list. Tests replace it: ads cannot run there.
-  final Widget banner;
 
   @override
   Widget build(BuildContext context) {
@@ -76,8 +67,6 @@ class AzkarAfterSalahScreen extends StatelessWidget {
               Expanded(
                 child: Stack(children: [_buildAzkarList(), _buildFinishView()]),
               ),
-              const SizedBox(height: 10),
-              banner,
             ],
           ),
         ),
