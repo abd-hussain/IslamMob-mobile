@@ -141,6 +141,23 @@ void main() {
       );
     });
 
+    test('no broken characters are left', () {
+      for (final id in [29, 30]) {
+        expect(arabic(id), contains('أُشْـهِدُك'), reason: 'chapter $id');
+        // A fatha and a damma can't sit on the same letter.
+        expect(arabic(id), isNot(contains('\u064E\u064F')));
+        expect(english(id), isNot(contains('«fe')), reason: 'chapter $id');
+      }
+      for (final id in [31, 132]) {
+        final references = pages(id)
+            .expand((page) => page.references)
+            .map((reference) => reference.ar)
+            .join('\n');
+
+        expect(references, isNot(contains('ï¿½')), reason: 'chapter $id');
+      }
+    });
+
     test('chapter 133 shows the English meaning under the text', () {
       for (final number in [6, 9, 10, 11, 12]) {
         final page = pages(133)[number - 1];
