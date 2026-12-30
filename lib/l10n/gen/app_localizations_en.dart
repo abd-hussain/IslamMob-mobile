@@ -837,6 +837,9 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get shareapp => 'Share App';
 
   @override
+  String get inviteAFriend => 'Invite a friend';
+
+  @override
   String get prayCalculationSettings => 'Prayer Calculation Settings';
 
   @override

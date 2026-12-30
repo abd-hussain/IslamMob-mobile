@@ -34,7 +34,7 @@ void main() {
       expect(files, {
         'lib/domain/constants/app_constant.dart',
         'lib/presentation/contacts/contacts_screen.dart',
-        'lib/shared_widgets/dialogs/share_app/share_app_widget.dart',
+        'lib/domain/usecase/invite_friend_usecase.dart',
       });
     });
   });
