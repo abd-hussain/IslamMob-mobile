@@ -15,7 +15,7 @@ import 'package:location_manager/location_manager.dart';
 /// for prayer time calculations. It provides:
 /// - Explanatory text about why location access is needed for prayer times
 /// - A button to trigger the location permission request
-/// - Internet connectivity checking before attempting location access
+/// - The list of countries instead, when there is no internet
 /// - Integration with LocationBloc for state management
 /// - Proper error handling for permission denial scenarios
 ///
@@ -67,15 +67,21 @@ class LocationIdleView extends StatelessWidget {
               onAccept: () async {
                 Navigator.of(context).pop(); // Close the dialog
 
+                final locationBloc = context.read<LocationBloc>();
+
+                // Without internet the phone can't name the country, which
+                // picks the calculation method. The list works offline.
                 if (await NetworkUseCase.checkInternetConnection() == false) {
                   if (context.mounted) {
                     ShowToast.showInternetRequired(context);
                   }
+                  locationBloc.add(
+                    const LocationEvent.changeLocationStatus(
+                      status: LocationProcessStateLocationManually(),
+                    ),
+                  );
                   return;
                 }
-
-                // ignore: use_build_context_synchronously
-                final locationBloc = context.read<LocationBloc>();
 
                 // Set state to loading
                 locationBloc.add(
