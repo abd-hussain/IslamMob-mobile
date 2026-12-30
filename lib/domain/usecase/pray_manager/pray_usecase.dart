@@ -6,6 +6,7 @@ import 'package:islam_app/domain/sealed/salah_time_state.dart';
 import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/all_pray_time_usecase.dart';
+import 'package:islam_app/domain/usecase/pray_manager/last_pray_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/next_pray_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_calculation_db_parser.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -83,6 +84,18 @@ class PrayUsecase {
   /// or null if no next prayer can be determined.
   DateTime? getNextPrayTime() {
     return _nextPray.nextPrayerTime();
+  }
+
+  /// Gets the last prayer whose time has come, at [now] or at this moment.
+  SalahTimeState getLastPrayType({DateTime? now}) {
+    return LastPrayUsecase(_prayManager).lastPrayerType(now: now);
+  }
+
+  /// Whether it is Friday, at [now] or at this moment, on the same clock as the
+  /// prayer times.
+  bool isFriday({DateTime? now}) {
+    final localNow = (now ?? DateTime.now()).toUtc().add(_prayManager.utcOffset);
+    return localNow.weekday == DateTime.friday;
   }
 
   /// Retrieves all prayer times for today as DateTime objects.

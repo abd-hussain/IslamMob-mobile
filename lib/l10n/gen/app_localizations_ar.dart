@@ -1492,6 +1492,13 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get azkarAfterSalah => 'الأذكار بعد صلاة';
 
   @override
+  String get azkarSunnahTimeNote => 'السنّة أن تُقال بعد السلام مباشرة';
+
+  @override
+  String get azkarBeforeOrAfterSalamNote =>
+      'يُقال قبل السلام أو بعده، على خلاف بين العلماء';
+
+  @override
   String get alhajjTitle => 'الحج';
 
   @override

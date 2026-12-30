@@ -1,7 +1,6 @@
 import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:islam_app/domain/usecase/salah_time_state_parser.dart';
 import 'package:islam_app/presentation/home_tab/bloc/home_tab_bloc.dart';
 import 'package:islam_app/presentation/home_tab/widgets/about_app_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/internet_connection_view.dart';
@@ -85,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                 ),
-                _buildToolBarView(),
+                const ToolbarShortcutView(),
                 const AddMobBanner(),
                 _buildInternetConnectionView(),
                 _buildNotificationPermissionView(),
@@ -97,21 +96,6 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-
-  /// Builds the ToolBar view based on the next prayer type.
-  Widget _buildToolBarView() {
-    return BlocBuilder<HomeTabBloc, HomeTabState>(
-      buildWhen: (previous, current) =>
-          previous.nextPrayType != current.nextPrayType,
-      builder: (context, state) {
-        return ToolbarShortcutView(
-          salahTime: SalahTimeStateParser.getSalahTimeState(
-            context.read<HomeTabBloc>().azkarSalahType,
-          ),
-        );
-      },
     );
   }
 

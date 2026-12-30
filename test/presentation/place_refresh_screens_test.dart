@@ -165,7 +165,7 @@ void main() {
     }
   });
 
-  test('after Isha the card names Fajr, and no Fajr azkar open', () async {
+  test('after Isha the card names Fajr', () async {
     final bloc = HomeTabBloc()..prayUsecase = _AfterIsha();
     // In the order the Home screen sends them.
     bloc
@@ -175,7 +175,6 @@ void main() {
 
     expect(bloc.state.nextPrayType, const SalahTimeStateFajir());
     expect(bloc.state.nextPrayDateTime, isNotNull);
-    expect(bloc.azkarSalahType, const SalahTimeStateNone());
     await bloc.close();
   });
 

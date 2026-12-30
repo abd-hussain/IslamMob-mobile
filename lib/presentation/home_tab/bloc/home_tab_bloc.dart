@@ -207,16 +207,6 @@ class HomeTabBloc extends Bloc<HomeTabEvent, HomeTabState> {
     );
   }
 
-  /// The prayer the azkar shortcut opens with.
-  ///
-  /// After Isha the card names tomorrow's Fajr, but Fajr's azkar must not come
-  /// up then: today has no next prayer.
-  SalahTimeState get azkarSalahType =>
-      prayUsecase.specificDate != null &&
-          state.nextPrayType == const SalahTimeState.fajir()
-      ? const SalahTimeState.none()
-      : state.nextPrayType;
-
   /// Formats the next Salah time in 12-hour format.
   String getNextSalahTime() {
     final hour = timingUsecase.convertTo12HourFormat(
