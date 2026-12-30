@@ -116,17 +116,18 @@ class HajjOmrahDetailsScreen extends StatelessWidget {
           title: text,
           fontSize: 18,
           fontWeight: getFontWeightIfItsTitleOrNot(index, detailsTitle),
-          maxLines: 50,
+          maxLines: null,
           color: const Color(0xff292929),
         ),
       );
     }
 
+    // No line limit: a ruling must never be cut off at large text sizes.
     return CustomText(
       title: text,
       fontSize: 18,
       fontWeight: getFontWeightIfItsTitleOrNot(index, detailsTitle),
-      maxLines: 50,
+      maxLines: null,
       color: const Color(0xff292929),
     );
   }
