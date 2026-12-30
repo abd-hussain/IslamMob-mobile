@@ -157,6 +157,24 @@ void main() {
       );
     });
 
+    test('no vowel mark is doubled or left on an alif', () {
+      const fathaTwice = '\u064E\u0640\u064E';
+      const kasraOnAlif = '\u0627\u0650';
+
+      for (final id in [29, 30]) {
+        expect(arabic(id), isNot(contains(fathaTwice)), reason: 'chapter $id');
+        expect(arabic(id), isNot(contains(kasraOnAlif)), reason: 'chapter $id');
+      }
+    });
+
+    test('bowing shows the pronunciation of its own dua', () {
+      final bowing = pages(19)[1];
+      final prostrating = pages(21)[1];
+
+      expect(plain(bowing.description.ar), contains(plain('سُبْـحانَكَ')));
+      expect(bowing.references.first.en, prostrating.references.first.en);
+    });
+
     test('the last page in English says what the texts are', () {
       final sources =
           (chapters[136]!.details as HisnAlMuslimModelStateText).referance;
