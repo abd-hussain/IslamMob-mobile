@@ -65,9 +65,17 @@ class TimingUseCase {
       HijriCalendar.fromDate(getDateWithDayOffset(dayOffset: dayOffset));
 
   /// Gets the localized name of the day for a given [date].
-  String getDayName({required BuildContext context, required DateTime date}) {
-    final dayName = DateFormat('EEEE').format(date);
+  String getDayName({required BuildContext context, required DateTime date}) =>
+      localizeDayName(
+        context: context,
+        dayName: DateFormat('EEEE').format(date),
+      );
 
+  /// The app's word for an English day name, such as `Wednesday`.
+  String localizeDayName({
+    required BuildContext context,
+    required String dayName,
+  }) {
     final localizations = IslamMobLocalizations.of(context);
     switch (dayName) {
       case "Sunday":

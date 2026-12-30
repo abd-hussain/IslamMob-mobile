@@ -165,6 +165,41 @@ class PlaceClock {
     return saved != null && last != null && saved.inMinutes != last;
   }
 
+  /// The Arab places that still change their clocks, by country code.
+  static const Map<String, String> _summerTimeZones = {
+    'EG': 'Africa/Cairo',
+    'LB': 'Asia/Beirut',
+    'PS': 'Asia/Hebron',
+    'IL': 'Asia/Jerusalem',
+  };
+
+  /// For settings with no time zone recorded (version 2.1.0): whether the phone
+  /// is still on the clock [saved] was taken from.
+  ///
+  /// It is when the phone has that difference now. It is also when the phone had
+  /// it in the other season and changes its clock as the saved country does:
+  /// the setup was before the change. A phone that changes differently may have
+  /// travelled, so the saved difference stays.
+  bool phoneStillMatches(Duration saved) {
+    final now = _now();
+    if (saved == _offsetAt(now)) return true;
+
+    final zone =
+        _summerTimeZones[_preferences.getValue(
+          key: DatabaseFieldLocationConstant.selectedCountryCode,
+          defaultValue: '',
+        )];
+    if (zone == null) return false;
+    final phone = SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt);
+    final country = SetupUserSettingUseCase.zoneOffsets(
+      now.year,
+      (day) => zoneOffset(zone, day),
+    );
+    return phone == country &&
+        (saved == _offsetAt(DateTime(now.year, 1, 15)) ||
+            saved == _offsetAt(DateTime(now.year, 7, 15)));
+  }
+
   /// The UTC difference of the place around [moment], when the app knows the
   /// rules it follows. Null when only the saved number is left.
   Duration? _knownOffset(DateTime moment) {
@@ -180,7 +215,7 @@ class PlaceClock {
       defaultValue: '',
     );
     final followsPhone = savedZone.isEmpty
-        ? saved == _offsetAt(_now())
+        ? phoneStillMatches(saved)
         : savedZone ==
               SetupUserSettingUseCase.zoneOffsets(_now().year, _offsetAt);
     return followsPhone ? _offsetAt(moment) : null;

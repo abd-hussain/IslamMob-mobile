@@ -50,8 +50,10 @@ class QuranCopyBloc extends Bloc<QuranCopyEvent, QuranCopyState> {
   }
 
   /// Checks the internet connection status and emits an event.
-  Future<bool> _checkInternetConnection() async {
+  Future<bool> _checkInternetConnection(Emitter<QuranCopyState> emit) async {
     final isConnected = await NetworkUseCase.checkInternetConnection();
+    // Skip can close the step while the check is still running.
+    if (emit.isDone) return false;
     add(QuranCopyEvent.updateInternetConnectionStatus(isConnected));
     return isConnected;
   }
@@ -117,7 +119,7 @@ class QuranCopyBloc extends Bloc<QuranCopyEvent, QuranCopyState> {
     _GetListOfPrints event,
     Emitter<QuranCopyState> emit,
   ) async {
-    final hasInternet = await _checkInternetConnection();
+    final hasInternet = await _checkInternetConnection(emit);
     if (!hasInternet) return;
 
     if (!await FirebaseManagerBase.isFirebaseInitialized()) {

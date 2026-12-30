@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:advertisments_manager/advertisments_manager.dart';
-import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ionicons/ionicons.dart';
@@ -23,7 +21,6 @@ import 'package:pdfx/pdfx.dart';
 /// - Index navigation (Surah and Juz navigation)
 /// - Bookmark management (add, remove, view all bookmarks)
 /// - Settings access (brightness, Mushaf selection, general settings)
-/// - Support features (rewarded ads)
 /// - Responsive design that adapts to different screen sizes
 ///
 /// The bar is displayed as a grid of interactive tiles, each providing specific
@@ -48,32 +45,37 @@ class QuranBottomHelpBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final localize = IslamMobLocalizations.of(context);
     final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
 
     // Adjust height dynamically based on screen size
     final double barHeight = screenHeight * 0.10; // 10% of screen height
-    final double aspectRatio =
-        screenWidth / (barHeight * 1.5); // Adjust aspect ratio
 
     return Container(
       color: Colors.black.withValues(alpha: 0.6),
       height: barHeight,
-      child: GridView(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 2,
-          mainAxisSpacing: 2,
-          childAspectRatio: aspectRatio,
-        ),
+      // Each row fills the width, so five tiles leave no empty cell.
+      child: Column(
+        spacing: 2,
         children: [
-          _buildIndexTile(context, localize),
-          _buildBookmarkTile(context, localize),
-          _buildAllBookmarksTile(context, localize),
-          _buildBrigtnessTile(context, localize),
-          _buildQuranPrints(context, localize),
-          _buildSupportUsTile(context, localize),
+          _buildRow([
+            _buildIndexTile(context, localize),
+            _buildBookmarkTile(context, localize),
+            _buildAllBookmarksTile(context, localize),
+          ]),
+          _buildRow([
+            _buildBrigtnessTile(context, localize),
+            _buildQuranPrints(context, localize),
+          ]),
         ],
+      ),
+    );
+  }
+
+  Widget _buildRow(List<Widget> tiles) {
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
+        children: [for (final tile in tiles) Expanded(child: tile)],
       ),
     );
   }
@@ -273,33 +275,5 @@ class QuranBottomHelpBar extends StatelessWidget {
     } else {
       debugPrint("File does NOT exist at: ${file.path}");
     }
-  }
-
-  Widget _buildSupportUsTile(
-    BuildContext context,
-    IslamMobLocalizations localize,
-  ) {
-    FirebaseAnalyticsRepository.logEvent(name: "QuranSupportUsShown");
-
-    final bloc = context.read<QuranKareemBloc>();
-    return BlocBuilder<QuranKareemBloc, QuranKareemState>(
-      buildWhen: (previous, current) =>
-          previous.rewardedAdExists != current.rewardedAdExists,
-      builder: (context, state) {
-        return BottomTile(
-          title: localize.quranSettingSupportUs,
-          icon: Icons.ads_click,
-          isIconBlinking: state.rewardedAdExists,
-          onTap: () async {
-            await RewarderAds.showRewardedAd();
-            bloc.add(
-              QuranKareemEvent.updateRewardedAd(
-                RewarderAds.mainRewardedAd != null,
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 }

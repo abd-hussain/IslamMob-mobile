@@ -52,12 +52,14 @@ class InboardingBloc extends Bloc<InboardingEvent, InboardingState> {
       value: event.stage,
     );
 
+    emit(state.copyWith(inBoardingStage: event.stage));
+
+    // Logged after the step changes: on a network without internet, the
+    // check before logging can take a long time.
     await FirebaseAnalyticsRepository.logEvent(
       name: "InBoardingStageUpdate",
       parameters: {"inBoardingStage": event.stage},
     );
-
-    emit(state.copyWith(inBoardingStage: event.stage));
   }
 
   FutureOr<void> _initialInBoardingStage(

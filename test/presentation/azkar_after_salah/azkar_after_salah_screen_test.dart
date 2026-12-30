@@ -33,8 +33,7 @@ Widget _app({required Widget home, String language = 'ar', RouteFactory? on}) {
 Route<void> _azkarRoute(RouteSettings settings, DateTime now) {
   return MaterialPageRoute<void>(
     settings: settings,
-    builder: (_) =>
-        AzkarAfterSalahScreen(now: () => now, banner: const SizedBox()),
+    builder: (_) => AzkarAfterSalahScreen(now: () => now),
   );
 }
 

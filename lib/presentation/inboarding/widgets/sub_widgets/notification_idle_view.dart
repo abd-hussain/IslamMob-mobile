@@ -1,21 +1,21 @@
+import 'dart:async';
+
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:internet_connection_checkup/internet_connection_checkup.dart';
 import 'package:islam_app/domain/repository/local_notifications.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/inboarding/bloc/notification/notifications_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_button.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
-import 'package:islam_app/shared_widgets/show_toast.dart';
 
 /// A widget that displays the initial notification permission request view.
 ///
 /// This widget shows information about notification permissions and provides
 /// a button to request notification permissions from the user. It handles
-/// the permission request process including internet connectivity checks,
-/// Firebase messaging setup, and local notification initialization.
+/// the permission request process, Firebase messaging setup, and local
+/// notification initialization. None of it needs the internet.
 class NotificationIdleView extends StatelessWidget {
   /// Creates a [NotificationIdleView] widget.
   const NotificationIdleView({super.key});
@@ -48,14 +48,7 @@ class NotificationIdleView extends StatelessWidget {
           isEnabled: true,
           title: localization.allowNotifications,
           onTap: () async {
-            if (await NetworkUseCase.checkInternetConnection() == false) {
-              if (context.mounted) {
-                ShowToast.showInternetRequired(context);
-              }
-              return;
-            }
-
-            // ignore: use_build_context_synchronously
+            // Reminders are planned on the phone, so no internet is needed.
             final notificationsBloc = context.read<NotificationsBloc>();
 
             // Update status to loading
@@ -75,24 +68,27 @@ class NotificationIdleView extends StatelessWidget {
                 ? const NotificationsProcessStateHavePermission()
                 : const NotificationsProcessStateNoPermission();
 
-            if (hasPermission) {
-              final String? notificationsDetails =
-                  await FirebaseMessagesRepository().getNotificationToken();
-
-              notificationsBloc.add(
-                NotificationsEvent.setupToken(
-                  token: notificationsDetails ?? "",
-                ),
-              );
-            }
-
             notificationsBloc.add(
               NotificationsEvent.changeNotificationStatus(status: newStatus),
             );
+
+            // The token comes from the internet, so the step doesn't wait.
+            if (hasPermission) {
+              unawaited(_saveNotificationToken(notificationsBloc));
+            }
           },
         ),
       ],
     );
+  }
+
+  /// Saves the push token, when the phone can get one.
+  Future<void> _saveNotificationToken(NotificationsBloc bloc) async {
+    final String? token = await FirebaseMessagesRepository()
+        .getNotificationToken();
+    if (bloc.isClosed) return;
+
+    bloc.add(NotificationsEvent.setupToken(token: token ?? ""));
   }
 
   /// Initializes local notifications

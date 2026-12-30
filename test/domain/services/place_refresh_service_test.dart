@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/services/place_refresh_service.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
@@ -288,6 +289,26 @@ void main() {
       expect(savedValue(_hours, ''), '2');
     });
   });
+
+  // Set up on 2.1.0 in summer, updated in winter, no position: only a phone
+  // that changes its clock as the saved country does is followed.
+  for (final (country, followed) in [('EG', true), ('JO', false)]) {
+    test('2.1.0 summer setup saved as $country, no position', () async {
+      offsetAt = _cairoClock;
+      now = DateTime(2027, 12, 1, 12);
+      await startWith(_olderVersion({_code: country}));
+      location.here = null;
+
+      await refresh();
+
+      final hours = followed ? '2' : '3';
+      expect(savedValue(_hours, ''), hours);
+      expect(
+        locator<PlaceClock>().offsetOn(DateTime(2027, 12, 2)),
+        Duration(hours: int.parse(hours)),
+      );
+    });
+  }
 
   test('a time difference picked by hand stays', () async {
     await start({_hours: '4'});

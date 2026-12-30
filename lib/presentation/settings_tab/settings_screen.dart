@@ -9,6 +9,7 @@ import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/presentation/settings_tab/widgets/collection_list_option.dart';
 import 'package:islam_app/presentation/settings_tab/widgets/footer.dart';
+import 'package:islam_app/presentation/settings_tab/widgets/invite_friend_option.dart';
 import 'package:islam_app/presentation/settings_tab/widgets/title_view.dart';
 import 'package:islam_app/shared_widgets/appbar/welcoming_header.dart';
 import 'package:islam_app/shared_widgets/dialogs/share_app/share_dialog.dart';
@@ -85,6 +86,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
               TitleView(title: localize.support),
+              const InviteFriendOption(),
+              const SizedBox(height: 8),
               CollectionListOptionView(
                 listOfOptions: [
                   ProfileOptions(

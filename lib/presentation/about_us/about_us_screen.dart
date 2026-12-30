@@ -10,6 +10,7 @@ import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/about_us/bloc/about_us_bloc.dart';
 import 'package:islam_app/presentation/settings_tab/widgets/collection_list_option.dart';
+import 'package:islam_app/presentation/settings_tab/widgets/invite_friend_option.dart';
 import 'package:islam_app/shared_widgets/appbar/custom_appbar.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 
@@ -204,7 +205,13 @@ class AboutUsScreen extends StatelessWidget {
             ),
           ];
 
-          return CollectionListOptionView(listOfOptions: listOfOptions);
+          return Column(
+            children: [
+              const InviteFriendOption(),
+              const SizedBox(height: 8),
+              CollectionListOptionView(listOfOptions: listOfOptions),
+            ],
+          );
         },
       ),
     );

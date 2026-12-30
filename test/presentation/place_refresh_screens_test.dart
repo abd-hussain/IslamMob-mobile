@@ -34,6 +34,7 @@ import 'package:islam_app/shared_widgets/added_minutes_note.dart';
 import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 import 'package:islam_app/shared_widgets/refresh_place_on_open.dart';
 import 'package:islam_app/shared_widgets/reload_on_pray_settings_change.dart';
+import 'package:islam_mob_adhan/adhan.dart';
 import 'package:preferences/preferences.dart';
 
 import '../helpers/place_fakes.dart';
@@ -561,16 +562,89 @@ void main() {
     expect(HijriUsecase.getHijriDateFromMonthName('Muharram').hYear, 1448);
 
     final bloc = CalenderBloc()
-      ..add(const CalenderEvent.fillMonthNameFirstTime())
       ..add(const CalenderEvent.prepareSalahTiming());
     await pumpEventQueue();
 
-    expect(bloc.state.monthName, 'Shawwal');
+    expect((bloc.state.year, bloc.state.month), (1448, 10));
     expect(bloc.state.list.where((day) => day.isToday), hasLength(1));
     // The first of the month is today.
     expect(bloc.state.list.first.isToday, isTrue);
     await bloc.close();
   });
+
+  // December, when Egypt is on +2, with +3 set by hand: one clock everywhere.
+  for (final (name, byHandPick) in [
+    ('a city picked from the list', true),
+    ('a located phone', false),
+  ]) {
+    testWidgets('a difference set by hand shows the same minutes: $name', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1800, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      const cairo = (latitude: 30.0444, longitude: 31.2357);
+      // 08:00 in Cairo by the hand-set difference: Dhuhr is next.
+      final moment = DateTime.utc(2026, 12, 30, 5);
+      await locator.reset();
+      await registerPlaceServices(
+        saved: {
+          ...savedAmman,
+          DatabaseFieldLocationConstant.selectedLocationByHand: byHandPick,
+          DatabaseFieldLocationConstant.selectedCountryCode: 'EG',
+          DatabaseFieldLocationConstant.selectedLat: cairo.latitude,
+          DatabaseFieldLocationConstant.selectedLong: cairo.longitude,
+          DatabaseFieldPrayCalculationConstant.selectedCalculationMethod:
+              'PrayCalculationMethodState.egypt()',
+          DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour:
+              '3',
+          DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes: 120,
+          DatabaseFieldPrayCalculationConstant.placeZoneOffsets: '120,180',
+          DatabaseFieldPrayCalculationConstant.praySettingsCountryCode: 'EG',
+        },
+        location: location,
+        notifications: notifications,
+        now: () => moment,
+        offsetAt: (_) => const Duration(hours: 2),
+      );
+      final dhuhr = PrayerTimes(
+        Coordinates(cairo.latitude, cairo.longitude),
+        DateComponents(2026, 12, 30),
+        CalculationMethod.egyptian.getParameters(),
+        utcOffset: const Duration(hours: 3),
+      ).dhuhr;
+      final shown = DateFormat('hh:mm').format(dhuhr);
+      // At +3 Dhuhr is just before one.
+      expect(dhuhr.hour, 12);
+
+      // Home.
+      await tester.pumpWidget(_app(const _HomeHeader()));
+      await tester.pumpAndSettle();
+      final home = tester
+          .element(find.byType(NextSalahView))
+          .read<HomeTabBloc>()
+          .state;
+      expect(home.nextPrayType, const SalahTimeStateZhur());
+      expect(home.nextPrayDateTime, dhuhr);
+      await tester.pumpWidget(const SizedBox());
+
+      // The Prayer tab.
+      await tester.pumpWidget(
+        _app(const SingleChildScrollView(child: SalahTimingView())),
+      );
+      await tester.pumpAndSettle();
+      expect(_shownDhuhr(shown), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+
+      // The calendar.
+      final bloc = CalenderBloc()
+        ..add(const CalenderEvent.prepareSalahTiming());
+      await tester.pump();
+      expect(bloc.state.list.singleWhere((day) => day.isToday).zhurTime, shown);
+      // Not awaited: the test's clock is not running.
+      unawaited(bloc.close());
+    });
+  }
 
   testWidgets('one plan when Home and the Prayer tab both ask', (tester) async {
     // Wide: the test font is much wider than the app's.

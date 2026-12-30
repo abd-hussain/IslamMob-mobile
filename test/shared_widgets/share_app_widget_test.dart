@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:islam_app/domain/constants/app_constant.dart';
+import 'package:islam_app/domain/usecase/invite_friend_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/shared_widgets/dialogs/share_app/share_app_widget.dart';
 
@@ -52,10 +52,11 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
 
-      final String text = (calls.single.arguments as Map)['text'] as String;
-      expect(text, startsWith(strings.shareMessageBody));
-      expect(text, contains('Android : ${AppConstant.androidInviteLink} '));
-      expect(text, endsWith('iOS : ${AppConstant.iOSInviteLink}'));
+      // The same invitation as "Invite a friend", in both languages.
+      final Map<Object?, Object?> arguments =
+          calls.single.arguments as Map<Object?, Object?>;
+      expect(arguments['text'], InviteFriendUsecase.message());
+      expect(arguments['subject'], strings.shareMessageTitle);
     });
   }
 }

@@ -71,6 +71,10 @@ class AllPrayTimeUsecase {
   /// Parameters:
   /// - [fromDate]: The start date of the range (inclusive)
   /// - [toDate]: The end date of the range (inclusive)
+  /// - [offsetOn]: The UTC difference of each day, where days can differ
+  ///   (summer time). Without it the repository's.
+  /// - [today]: The date at the place, for the today mark. Without it, the
+  ///   saved place's.
   ///
   /// Returns a [List<CalenderModel>] containing prayer times for each day in the range.
   ///
@@ -78,6 +82,8 @@ class AllPrayTimeUsecase {
   List<CalenderModel> getAllPrayTimeAsDateTimeForMonth({
     required DateTime fromDate,
     required DateTime toDate,
+    Duration Function(DateTime day)? offsetOn,
+    DateTime? today,
   }) {
     final List<CalenderModel> monthlyPrayerTimes = [];
 
@@ -86,16 +92,26 @@ class AllPrayTimeUsecase {
       throw ArgumentError("fromDate must be before or equal to toDate");
     }
 
-    // Loop through each day in the range
+    // Loop through each calendar day in the range
+    final lastDay = HijriUsecase.calendarDay(toDate);
     for (
-      DateTime currentDate = fromDate;
-      !currentDate.isAfter(toDate);
-      currentDate = currentDate.add(const Duration(days: 1))
+      DateTime currentDate = HijriUsecase.calendarDay(fromDate);
+      !currentDate.isAfter(lastDay);
+      currentDate = HijriUsecase.calendarDay(currentDate, dayOffset: 1)
     ) {
-      prayManager.specificDate = DateComponents.from(currentDate);
-      final prayerTimes = prayManager.getPrayerTimes();
+      final prayerTimes = PrayManagerRepository(
+        coordinates: prayManager.coordinates,
+        utcOffset: prayManager.utcOffset,
+        offsetOn: offsetOn ?? prayManager.offsetOn,
+        calculationMethod: prayManager.calculationMethod,
+        madhab: prayManager.madhab,
+        highLatitudeRule: prayManager.highLatitudeRule,
+        specificDate: DateComponents.from(currentDate),
+      ).getPrayerTimes();
 
-      final hijriDate = HijriUsecase.getHijriDateForThisDate(prayerTimes.isha);
+      // The row's dates are those of its day, never of its Isha, which can
+      // fall after midnight.
+      final hijriDate = HijriUsecase.getHijriDateForThisDate(currentDate);
 
       // Add the day's prayer times to the list
       monthlyPrayerTimes.add(
@@ -118,14 +134,10 @@ class AllPrayTimeUsecase {
           fajirTime: DateFormat(
             'hh:mm',
           ).format(prayerTimes.fajr.add(_fajirAddedMinutes())),
-          dayName: DateFormat(
-            'EEEE',
-          ).format(prayerTimes.isha.add(_ishaAddedMinutes())),
-          dateHijri: DateFormat(
-            'MM/dd',
-          ).format(prayerTimes.isha.add(_ishaAddedMinutes())),
+          dayName: DateFormat('EEEE').format(currentDate),
+          dateHijri: DateFormat('MM/dd').format(currentDate),
           dateMilady: "${hijriDate.hMonth}/${hijriDate.hDay}",
-          isToday: _isToday(prayerTimes.isha.add(_ishaAddedMinutes())),
+          isToday: _isSameDay(currentDate, today ?? PlaceClock.current.now()),
         ),
       );
     }
@@ -133,12 +145,10 @@ class AllPrayTimeUsecase {
     return monthlyPrayerTimes;
   }
 
-  bool _isToday(DateTime dateTime) {
-    final now = PlaceClock.current.now();
-    return dateTime.year == now.year &&
-        dateTime.month == now.month &&
-        dateTime.day == now.day;
-  }
+  bool _isSameDay(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
 
   Duration _fajirAddedMinutes() {
     final String selectedTimeFajirMin = locator<IslamPreferences>().getValue(

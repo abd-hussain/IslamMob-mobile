@@ -109,10 +109,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 ContactsProgressStateSuccess() => _buildListView(),
               },
             ),
-            const AddMobBanner(
-              size: AdsBannerSize.fullBanner,
-              verticalPadding: 0,
-            ),
+            // The standard size: a full banner (468) is wider than a phone.
+            const AddMobBanner(verticalPadding: 0),
           ],
         ),
       ),

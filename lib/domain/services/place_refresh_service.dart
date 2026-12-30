@@ -236,9 +236,9 @@ class PlaceRefreshService {
   /// phone's is. Otherwise the phone's clock is followed. Without the phone's
   /// position, only the time zone of the saved place is followed: a new zone
   /// keeps the old difference. Version 2.1.0 recorded no zone: the phone's is
-  /// taken for it when the saved difference equals the phone's own. A
-  /// difference picked by hand stays: in a picked city for good, otherwise as
-  /// long as the phone's own doesn't change.
+  /// taken for it when [PlaceClock.phoneStillMatches]. A difference picked by
+  /// hand stays: in a picked city for good, otherwise as long as the phone's
+  /// own doesn't change.
   Future<bool> _syncUtcOffset({required bool placeKnown}) async {
     final clock = PlaceClock.current;
     final now = _now();
@@ -257,7 +257,7 @@ class PlaceRefreshService {
     );
     final sameZone = savedZone == zone;
     final saved = clock.savedOffset ?? phone;
-    final firstRecord = savedZone.isEmpty && saved == phone;
+    final firstRecord = savedZone.isEmpty && clock.phoneStillMatches(saved);
     if (!placeKnown && !sameZone && !firstRecord) return false;
 
     if (!sameZone) {

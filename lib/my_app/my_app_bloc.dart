@@ -40,12 +40,12 @@ class MyAppBloc {
     _initializeTimeZones();
 
     // Then initialize dependent services
-    if (await _hasInternetConnectivity()) {
-      await Future.wait([
-        FirebaseManagerBase.initialize(),
-        AdvertismentsBase.initializeMobileAds(),
-      ]);
-    }
+    final bool hasInternet = await _hasInternetConnectivity();
+    await Future.wait([
+      if (hasInternet) FirebaseManagerBase.initialize(),
+      // Also without internet, so the ad content rating is always set.
+      AdvertismentsBase.initializeMobileAds(hasInternet: hasInternet),
+    ]);
 
     await _setPreferredOrientations();
   }

@@ -45,29 +45,44 @@ class QuranCopyView extends StatelessWidget {
               previous.internetConnectionStauts !=
                   current.internetConnectionStauts,
           builder: (context, state) {
-            if (state.internetConnectionStauts == false) {
-              return NoInternetView(
-                retryCallback: () => context.read<QuranCopyBloc>().add(
-                  QuranCopyEvent.getlistOfPrints(),
-                ),
-              );
-            }
-
-            if (state.listOfPrints == null) {
-              return const QuranListPrintsShimmer();
-            }
-
+            // The header holds Skip, so it stays without internet and while
+            // the list loads. The download can be done later.
             return Column(
               children: [
                 _buildHeader(context),
                 Container(height: 1, color: const Color(0xffD9D9D9)),
-                Expanded(child: _buildPrintList(context, state)),
+                Expanded(child: _buildContent(context, state)),
               ],
             );
           },
         ),
       ),
     );
+  }
+
+  /// The list of copies, or why it isn't there yet
+  Widget _buildContent(BuildContext context, QuranCopyState state) {
+    if (state.internetConnectionStauts == false) {
+      // Scrolls when a small phone has no room for all of it.
+      return LayoutBuilder(
+        builder: (_, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: NoInternetView(
+              retryCallback: () => context.read<QuranCopyBloc>().add(
+                QuranCopyEvent.getlistOfPrints(),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (state.listOfPrints == null) {
+      return const QuranListPrintsShimmer();
+    }
+
+    return _buildPrintList(context, state);
   }
 
   /// Builds the header text widget
