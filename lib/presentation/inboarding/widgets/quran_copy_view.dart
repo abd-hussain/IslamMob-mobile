@@ -31,10 +31,7 @@ class QuranCopyView extends StatelessWidget {
           _buildSkip(context),
           Container(height: 1, color: const Color(0xffD9D9D9)),
           Expanded(
-            child: QuranShelfView(
-              onChosen: doneSelection,
-              intro: IslamMobLocalizations.of(context).qurancopytitle,
-            ),
+            child: QuranShelfView(onChosen: doneSelection, showIntro: true),
           ),
         ],
       ),

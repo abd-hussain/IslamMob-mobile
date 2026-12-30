@@ -71,7 +71,7 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
   void _startDownload() {
     final DownloadFileUsecase downloadFileUsecase =
         locator<DownloadFileUsecase>();
-    cancelToken = CancelToken();
+    final CancelToken token = cancelToken = CancelToken();
 
     downloadFileUsecase.startDownloading(
       fileUrl: widget.fileUrl,
@@ -84,7 +84,9 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
         }
       },
       finishCallback: (path) {
-        if (mounted) {
+        // Cancel has already closed the window: closing again would close the
+        // screen under it.
+        if (mounted && !token.isCancelled) {
           widget.filePathCallback(path);
           Navigator.pop(context);
         }
@@ -92,8 +94,7 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
       errorCallback: () {
         if (mounted) setState(() => failed = true);
       },
-      cancelToken:
-          cancelToken, // Pass the cancel token to manage download cancellation
+      cancelToken: token, // Pass the cancel token to manage cancellation
     );
   }
 
@@ -159,7 +160,10 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
           if (failed)
             OutlinedButton(
               onPressed: _retry,
-              child: Text(localize.titleofretry, textAlign: TextAlign.center),
+              child: Text(
+                localize.quranPrintsTryAgain,
+                textAlign: TextAlign.center,
+              ),
             ),
           TextButton(
             onPressed: _cancel,

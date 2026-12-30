@@ -932,7 +932,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranPrintsReadingNow.
   ///
   /// In en, this message translates to:
-  /// **'Reading now'**
+  /// **'You are reading this one'**
   String get quranPrintsReadingNow;
 
   /// No description provided for @quranPrintsOnPhone.
@@ -962,7 +962,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranPrintsPlace.
   ///
   /// In en, this message translates to:
-  /// **'Surah {surah}, page {page}'**
+  /// **'Surah {surah} · Page {page}'**
   String quranPrintsPlace(String surah, int page);
 
   /// No description provided for @quranPrintsPageOnly.
@@ -980,7 +980,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranPrintsSample.
   ///
   /// In en, this message translates to:
-  /// **'Show a sample page of {name}'**
+  /// **'Enlarge the sample page: {name}'**
   String quranPrintsSample(String name);
 
   /// No description provided for @quranPrintsLoading.
@@ -992,50 +992,32 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranPrintsNoneYet.
   ///
   /// In en, this message translates to:
-  /// **'No Mushaf on your phone yet'**
+  /// **'Download a Mushaf to start reading'**
   String get quranPrintsNoneYet;
 
   /// No description provided for @quranPrintsOffline.
   ///
   /// In en, this message translates to:
-  /// **'The Mushafs on your phone still work.'**
+  /// **'Connect to the internet to download more Mushafs'**
   String get quranPrintsOffline;
-
-  /// No description provided for @quranPrintsOfflineEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect to download a Mushaf.'**
-  String get quranPrintsOfflineEmpty;
 
   /// No description provided for @quranPrintsServerError.
   ///
   /// In en, this message translates to:
-  /// **'The server isn\'t responding, so the list of Mushafs can\'t be shown.'**
+  /// **'We can\'t show the Mushafs now. Try again soon.'**
   String get quranPrintsServerError;
 
   /// No description provided for @quranPrintsDownloadFailed.
   ///
   /// In en, this message translates to:
-  /// **'The download failed. Check your internet connection and try again.'**
+  /// **'Download failed. Check your internet connection.'**
   String get quranPrintsDownloadFailed;
 
-  /// No description provided for @quranPrintsSwitchTitle.
+  /// No description provided for @quranPrintsTryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Change Mushaf?'**
-  String get quranPrintsSwitchTitle;
-
-  /// No description provided for @quranPrintsSwitchBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You will read from “{name}”.'**
-  String quranPrintsSwitchBody(String name);
-
-  /// No description provided for @quranPrintsSwitchPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your saved page (page {page}) and bookmarks stay. Page numbers can differ between Mushafs.'**
-  String quranPrintsSwitchPage(int page);
+  /// **'Try again'**
+  String get quranPrintsTryAgain;
 
   /// No description provided for @close.
   ///
@@ -2408,13 +2390,13 @@ abstract class IslamMobLocalizations {
   /// No description provided for @qurancopytitle.
   ///
   /// In en, this message translates to:
-  /// **'From this screen, you can download one or more copy of the Holy Quran to use it offline inside the application'**
+  /// **'From this screen, you can download one or more copies of the Holy Quran to use it offline inside the application'**
   String get qurancopytitle;
 
   /// No description provided for @skip.
   ///
   /// In en, this message translates to:
-  /// **'skip'**
+  /// **'Skip'**
   String get skip;
 
   /// No description provided for @openApp.

@@ -443,7 +443,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String quranPrintsPlace(String surah, int page) {
-    return 'سورة $surah، صفحة $page';
+    return 'سورة $surah · صفحة $page';
   }
 
   @override
@@ -458,41 +458,27 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String quranPrintsSample(String name) {
-    return 'عرض صفحة نموذجية من $name';
+    return 'تكبير صورة الصفحة: $name';
   }
 
   @override
   String get quranPrintsLoading => 'جاري تحميل قائمة المصاحف';
 
   @override
-  String get quranPrintsNoneYet => 'لا يوجد مصحف على هاتفك بعد';
+  String get quranPrintsNoneYet => 'لتتمكن من القراءة حمّل مصحفًا';
 
   @override
-  String get quranPrintsOffline => 'المصاحف التي على هاتفك تبقى متاحة.';
+  String get quranPrintsOffline => 'لتحميل مصاحف أخرى اتصل بالإنترنت';
 
   @override
-  String get quranPrintsOfflineEmpty => 'اتصل بالإنترنت لتحميل مصحف.';
-
-  @override
-  String get quranPrintsServerError =>
-      'الخادم لا يستجيب، وتعذّر عرض قائمة المصاحف.';
+  String get quranPrintsServerError => 'تعذّر عرض المصاحف الآن. حاول بعد قليل.';
 
   @override
   String get quranPrintsDownloadFailed =>
-      'تعذّر التحميل. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.';
+      'تعذّر التحميل. تحقق من الاتصال بالإنترنت.';
 
   @override
-  String get quranPrintsSwitchTitle => 'تغيير المصحف؟';
-
-  @override
-  String quranPrintsSwitchBody(String name) {
-    return 'ستقرأ من «$name».';
-  }
-
-  @override
-  String quranPrintsSwitchPage(int page) {
-    return 'تبقى صفحتك المحفوظة (صفحة $page) وعلاماتك. قد تختلف أرقام الصفحات بين المصاحف.';
-  }
+  String get quranPrintsTryAgain => 'إعادة المحاولة';
 
   @override
   String get close => 'إغلاق';

@@ -21,11 +21,12 @@ class QuranShelfView extends StatelessWidget {
     super.key,
     required this.onChosen,
     this.onContinue,
-    this.intro,
+    this.showIntro = false,
   });
 
-  /// What the list is for, above it. It scrolls with the list.
-  final String? intro;
+  /// Whether to say what the list is for, as the first setup does. A phone with
+  /// no Mushaf is always told.
+  final bool showIntro;
 
   /// Called after another copy became the one to read.
   final VoidCallback onChosen;
@@ -40,12 +41,12 @@ class QuranShelfView extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => QuranPrintsCubit()..load(),
-      // Today's teal for the buttons, until the screen moves into the shared
-      // new-look page.
+      // The new look's teal, until the screen moves into the shared new-look
+      // page.
       child: Theme(
         data: theme.copyWith(
           colorScheme: theme.colorScheme.copyWith(
-            primary: const Color(0xff008480),
+            primary: const Color(0xff0B5C60),
           ),
         ),
         child: BlocBuilder<QuranPrintsCubit, QuranPrintsState>(
@@ -70,48 +71,52 @@ class QuranShelfView extends StatelessWidget {
       );
     }
 
-    final String? problem = switch (state.status) {
-      QuranListStatus.offline =>
-        nothingOnPhone
-            ? localize.quranPrintsOfflineEmpty
-            : localize.quranPrintsOffline,
-      QuranListStatus.serverError => localize.quranPrintsServerError,
-      QuranListStatus.loading || QuranListStatus.ready => null,
-    };
+    // With a server that fails there is nothing to download, so the screen
+    // doesn't ask for it.
+    final bool noCopyYet =
+        nothingOnPhone &&
+        (state.status == QuranListStatus.ready ||
+            state.status == QuranListStatus.offline);
 
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        if (intro != null)
+        if (noCopyYet)
           Padding(
             padding: const EdgeInsets.all(8),
             child: Text(
-              intro!,
+              localize.quranPrintsNoneYet,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        if (noCopyYet || showIntro)
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              localize.qurancopytitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),
-        if (problem != null)
+        if (state.status == QuranListStatus.serverError)
           _Problem(
-            title: state.status == QuranListStatus.offline
-                ? localize.internetconnection
-                : null,
-            message: problem,
+            message: localize.quranPrintsServerError,
             onRetry: cubit.load,
           ),
-        if (current != null) ...[
-          _Heading(localize.quranPrintsReadingNow),
+        if (current != null)
           _card(
             context,
             state,
             current,
+            readingLabel: localize.quranPrintsReadingNow,
             place: _place(localize, state.page),
             actionLabel: onContinue == null
                 ? localize.use
                 : localize.quranPrintsContinue,
+            filled: onContinue != null,
             onAction: () => _keep(context, current),
           ),
-        ],
         if (shelf.onPhone.isNotEmpty) ...[
           _Heading(localize.quranPrintsOnPhone),
           for (final print in shelf.onPhone)
@@ -120,18 +125,18 @@ class QuranShelfView extends StatelessWidget {
               state,
               print,
               actionLabel: localize.use,
-              onAction: () => _use(context, state, print),
+              onAction: () => _use(context, print),
             ),
         ],
-        if (state.status == QuranListStatus.ready && nothingOnPhone)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              localize.quranPrintsNoneYet,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+        // Without internet, the reason stands where the downloads would be.
+        if (state.status == QuranListStatus.offline) ...[
+          _Heading(localize.quranPrintsToDownload),
+          _Problem(
+            title: localize.internetconnection,
+            message: localize.quranPrintsOffline,
+            onRetry: cubit.load,
           ),
+        ],
         // Without the server there is nothing to download.
         if (state.status == QuranListStatus.ready &&
             shelf.toDownload.isNotEmpty) ...[
@@ -162,9 +167,11 @@ class QuranShelfView extends StatelessWidget {
     BuildContext context,
     QuranPrintsState state,
     QuranPrints print, {
+    String? readingLabel,
     String place = '',
     required String actionLabel,
     required VoidCallback onAction,
+    bool filled = false,
   }) {
     final localize = IslamMobLocalizations.of(context);
     final int? size = state.sizes[print.fieldName];
@@ -172,6 +179,7 @@ class QuranShelfView extends StatelessWidget {
     return QuranCopyCard(
       key: ValueKey(print.fieldName),
       name: _name(localize, print),
+      readingLabel: readingLabel,
       place: place,
       description: print.description ?? '',
       details: [
@@ -183,6 +191,7 @@ class QuranShelfView extends StatelessWidget {
       sampleUrl: print.previewImage ?? '',
       actionLabel: actionLabel,
       onAction: onAction,
+      filled: filled,
     );
   }
 
@@ -207,48 +216,14 @@ class QuranShelfView extends StatelessWidget {
   Future<void> _keep(BuildContext context, QuranPrints current) async {
     // Takes the list's page numbers again, in case they were corrected.
     if (current.sorahToPageNumbers?.isNotEmpty ?? false) {
-      await context.read<QuranPrintsCubit>().use(current);
+      if (!await context.read<QuranPrintsCubit>().use(current)) return;
     }
     if (context.mounted) (onContinue ?? onChosen)();
   }
 
-  Future<void> _use(
-    BuildContext context,
-    QuranPrintsState state,
-    QuranPrints print,
-  ) async {
-    final localize = IslamMobLocalizations.of(context);
-    final cubit = context.read<QuranPrintsCubit>();
-
-    // Ask only when there is a copy to switch away from.
-    if (state.shelf.current != null) {
-      final bool? change = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          scrollable: true,
-          title: Text(localize.quranPrintsSwitchTitle),
-          content: Text(
-            [
-              localize.quranPrintsSwitchBody(_name(localize, print)),
-              if (state.page > 1) localize.quranPrintsSwitchPage(state.page),
-            ].join('\n\n'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(false),
-              child: Text(localize.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(true),
-              child: Text(localize.use),
-            ),
-          ],
-        ),
-      );
-      if (change != true) return;
-    }
-
-    await cubit.use(print);
+  /// Reads from another copy. The saved page and bookmarks stay.
+  Future<void> _use(BuildContext context, QuranPrints print) async {
+    if (!await context.read<QuranPrintsCubit>().use(print)) return;
     // Not awaited: the log can wait a long time on a bad network.
     unawaited(
       FirebaseAnalyticsRepository.logEvent(
@@ -340,7 +315,9 @@ class _Problem extends StatelessWidget {
             OutlinedButton(
               style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: onRetry,
-              child: Text(IslamMobLocalizations.of(context).titleofretry),
+              child: Text(
+                IslamMobLocalizations.of(context).quranPrintsTryAgain,
+              ),
             ),
           ],
         ),

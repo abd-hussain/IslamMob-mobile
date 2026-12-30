@@ -89,7 +89,20 @@ class QuranPrintsCubit extends Cubit<QuranPrintsState> {
   /// Looks at the files again, after a download.
   Future<void> refresh() => _show(state.status, state.prints);
 
-  Future<void> use(QuranPrints print) => _usecase.use(print);
+  bool _choosing = false;
+
+  /// Makes [print] the copy to read. False while a choice is still being saved,
+  /// so that two quick taps don't close two screens.
+  Future<bool> use(QuranPrints print) async {
+    if (_choosing) return false;
+    _choosing = true;
+    try {
+      await _usecase.use(print);
+      return true;
+    } finally {
+      _choosing = false;
+    }
+  }
 
   String languageName(QuranPrints print) =>
       _usecase.getLanguageNameByCode(print.language ?? '');

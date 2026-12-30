@@ -427,7 +427,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranprints => 'Mushafs';
 
   @override
-  String get quranPrintsReadingNow => 'Reading now';
+  String get quranPrintsReadingNow => 'You are reading this one';
 
   @override
   String get quranPrintsOnPhone => 'On your phone';
@@ -443,7 +443,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String quranPrintsPlace(String surah, int page) {
-    return 'Surah $surah, page $page';
+    return 'Surah $surah · Page $page';
   }
 
   @override
@@ -458,41 +458,29 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String quranPrintsSample(String name) {
-    return 'Show a sample page of $name';
+    return 'Enlarge the sample page: $name';
   }
 
   @override
   String get quranPrintsLoading => 'Loading the list of Mushafs';
 
   @override
-  String get quranPrintsNoneYet => 'No Mushaf on your phone yet';
+  String get quranPrintsNoneYet => 'Download a Mushaf to start reading';
 
   @override
-  String get quranPrintsOffline => 'The Mushafs on your phone still work.';
-
-  @override
-  String get quranPrintsOfflineEmpty => 'Connect to download a Mushaf.';
+  String get quranPrintsOffline =>
+      'Connect to the internet to download more Mushafs';
 
   @override
   String get quranPrintsServerError =>
-      'The server isn\'t responding, so the list of Mushafs can\'t be shown.';
+      'We can\'t show the Mushafs now. Try again soon.';
 
   @override
   String get quranPrintsDownloadFailed =>
-      'The download failed. Check your internet connection and try again.';
+      'Download failed. Check your internet connection.';
 
   @override
-  String get quranPrintsSwitchTitle => 'Change Mushaf?';
-
-  @override
-  String quranPrintsSwitchBody(String name) {
-    return 'You will read from “$name”.';
-  }
-
-  @override
-  String quranPrintsSwitchPage(int page) {
-    return 'Your saved page (page $page) and bookmarks stay. Page numbers can differ between Mushafs.';
-  }
+  String get quranPrintsTryAgain => 'Try again';
 
   @override
   String get close => 'Close';
@@ -1220,10 +1208,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get qurancopytitle =>
-      'From this screen, you can download one or more copy of the Holy Quran to use it offline inside the application';
+      'From this screen, you can download one or more copies of the Holy Quran to use it offline inside the application';
 
   @override
-  String get skip => 'skip';
+  String get skip => 'Skip';
 
   @override
   String get openApp => 'Open App';

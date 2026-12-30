@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,6 +36,15 @@ QuranPrints _copy(String file, {String? sample}) => QuranPrints(
 class _Server extends QuranPrintsUsecase {
   static List<QuranPrints>? list = [];
   static bool online = true;
+
+  /// Set to hold a choice while it is being saved.
+  static Completer<void>? saving;
+
+  @override
+  Future<void> use(QuranPrints print) async {
+    await saving?.future;
+    await super.use(print);
+  }
 
   @override
   Future<bool> isOnline() async => online;
@@ -259,7 +269,7 @@ void main() {
     expect(find.textContaining('page'), findsNothing);
   });
 
-  testWidgets('switching asks, and keeps the page and bookmarks', (
+  testWidgets('switching asks nothing, and keeps the page and bookmarks', (
     tester,
   ) async {
     await locator<IslamPreferences>().setValue(
@@ -269,23 +279,8 @@ void main() {
     final localize = await open(tester);
 
     await _tap(tester, _button('Copy b', localize.use));
-    expect(find.text(localize.quranPrintsSwitchTitle), findsOneWidget);
-    expect(
-      find.textContaining(localize.quranPrintsSwitchPage(5)),
-      findsOneWidget,
-    );
-    await _tap(tester, find.text(localize.cancel));
-    expect(_chosen, 'a');
 
-    await _tap(tester, _button('Copy b', localize.use));
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text(localize.use),
-      ),
-    );
-
+    expect(find.byType(AlertDialog), findsNothing);
     expect(result, isTrue);
     expect(_chosen, 'b');
     expect(_page, '5');
@@ -312,11 +307,20 @@ void main() {
     expect(find.text('Copy a'), findsOneWidget);
     expect(find.text('About b'), findsOneWidget);
     expect(find.text('Copy c'), findsNothing);
-    expect(find.text(localize.quranPrintsToDownload), findsNothing);
+    // The reason stands where the downloads would be, under their heading.
+    final tops = [
+      for (final text in [
+        'Copy b',
+        localize.quranPrintsToDownload,
+        localize.quranPrintsOffline,
+      ])
+        tester.getTopLeft(find.text(text)).dy,
+    ];
+    expect(tops, [...tops]..sort());
 
     // The internet returns.
     _Server.online = true;
-    await _tap(tester, find.text(localize.titleofretry));
+    await _tap(tester, find.text(localize.quranPrintsTryAgain));
     expect(find.text(localize.quranPrintsOffline), findsNothing);
     expect(find.text('Copy c'), findsOneWidget);
 
@@ -324,13 +328,6 @@ void main() {
     await _tap(tester, find.byType(BackButton));
     await _tap(tester, find.text('open'));
     await _tap(tester, _button('Copy b', localize.use));
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text(localize.use),
-      ),
-    );
     expect(_chosen, 'b');
     expect(
       locator<IslamPreferences>().getValue(
@@ -360,8 +357,17 @@ void main() {
     _Files.sizes.clear();
     final localize = await open(tester);
 
-    expect(find.text(localize.quranPrintsOfflineEmpty), findsOneWidget);
-    expect(find.text(localize.titleofretry), findsOneWidget);
+    final tops = [
+      for (final text in [
+        localize.quranPrintsNoneYet,
+        localize.qurancopytitle,
+        localize.quranPrintsToDownload,
+        localize.quranPrintsOffline,
+      ])
+        tester.getTopLeft(find.text(text)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(find.text(localize.quranPrintsTryAgain), findsOneWidget);
   });
 
   testWidgets('a server that fails is named, with a retry', (tester) async {
@@ -372,7 +378,7 @@ void main() {
     expect(find.text(localize.quranPrintsContinue), findsOneWidget);
 
     _Server.list = [_copy('a'), _copy('c')];
-    await _tap(tester, find.text(localize.titleofretry));
+    await _tap(tester, find.text(localize.quranPrintsTryAgain));
 
     expect(find.text(localize.quranPrintsServerError), findsNothing);
     expect(find.text('Copy c'), findsOneWidget);
@@ -397,9 +403,42 @@ void main() {
     final localize = await open(tester);
 
     expect(find.text(localize.quranPrintsNoneYet), findsOneWidget);
+    expect(find.text(localize.qurancopytitle), findsOneWidget);
     expect(find.text(localize.quranPrintsReadingNow), findsNothing);
     expect(find.text(localize.quranPrintsOnPhone), findsNothing);
     expect(find.text(localize.download), findsNWidgets(3));
+  });
+
+  testWidgets('the texts are the ones in the confirmed design', (tester) async {
+    final ar = await IslamMobLocalizations.delegate.load(const Locale('ar'));
+    final en = await IslamMobLocalizations.delegate.load(const Locale('en'));
+
+    expect(en.quranPrintsReadingNow, 'You are reading this one');
+    expect(ar.quranPrintsPlace('الكهف', 295), 'سورة الكهف · صفحة 295');
+    expect(en.quranPrintsPlace('Al-Kahf', 295), 'Surah Al-Kahf · Page 295');
+    expect(
+      ar.quranPrintsServerError,
+      'تعذّر عرض المصاحف الآن. حاول بعد قليل.',
+    );
+    expect(
+      en.quranPrintsServerError,
+      "We can't show the Mushafs now. Try again soon.",
+    );
+    expect(
+      ar.quranPrintsDownloadFailed,
+      'تعذّر التحميل. تحقق من الاتصال بالإنترنت.',
+    );
+    expect(
+      en.quranPrintsDownloadFailed,
+      'Download failed. Check your internet connection.',
+    );
+    expect(ar.quranPrintsOffline, 'لتحميل مصاحف أخرى اتصل بالإنترنت');
+    expect(
+      en.quranPrintsOffline,
+      'Connect to the internet to download more Mushafs',
+    );
+    expect(ar.quranPrintsNoneYet, 'لتتمكن من القراءة حمّل مصحفًا');
+    expect(en.quranPrintsNoneYet, 'Download a Mushaf to start reading');
   });
 
   testWidgets('a download shows its progress, fails, and is tried again', (
@@ -417,7 +456,7 @@ void main() {
     expect(find.text(localize.quranPrintsDownloadFailed), findsOneWidget);
     expect(find.text('45%'), findsNothing);
 
-    await _tap(tester, find.text(localize.titleofretry));
+    await _tap(tester, find.text(localize.quranPrintsTryAgain));
     expect(_Files.started, 2);
     expect(find.text('0%'), findsOneWidget);
 
@@ -442,9 +481,48 @@ void main() {
     expect(_button('Copy c', localize.download), findsOneWidget);
   });
 
-  testWidgets('the sample page opens large and closes', (tester) async {
-    _Server.list = [_copy('c', sample: 'https://example.invalid/page.png')];
+  testWidgets('a download that ends as Cancel is tapped keeps the screen', (
+    tester,
+  ) async {
     final localize = await open(tester);
+
+    await _tap(tester, _button('Copy c', localize.download));
+    await tester.tap(find.text(localize.cancel));
+    // The window is still closing when the file arrives.
+    await tester.pump();
+    _Files.finish!();
+    await _wait(tester);
+
+    expect(find.text(localize.quranprints), findsOneWidget);
+  });
+
+  /// Puts the small sample picture at [url] in Flutter's image memory, so the
+  /// test says when it arrives or fails, without a network.
+  Future<Completer<ImageInfo>> sample(WidgetTester tester, String url) async {
+    final picture = Completer<ImageInfo>();
+    final key = await ResizeImage(
+      CachedNetworkImageProvider(url),
+      width: 240,
+    ).obtainKey(ImageConfiguration.empty);
+    imageCache.putIfAbsent(
+      key,
+      () => OneFrameImageStreamCompleter(picture.future),
+    );
+    addTearDown(imageCache.clear);
+    return picture;
+  }
+
+  testWidgets('the sample page opens large and closes', (tester) async {
+    const url = 'https://example.invalid/page.png';
+    final picture = await sample(tester, url);
+    _Server.list = [_copy('c', sample: url)];
+    final localize = await open(tester);
+
+    final image = await tester.runAsync(
+      () => createTestImage(width: 9, height: 13),
+    );
+    picture.complete(ImageInfo(image: image!));
+    await _wait(tester);
 
     await _tap(
       tester,
@@ -453,6 +531,96 @@ void main() {
     await _tap(tester, find.text(localize.close));
 
     expect(find.text(localize.close), findsNothing);
+  });
+
+  testWidgets('a sample picture that failed opens nothing', (tester) async {
+    const url = 'https://example.invalid/missing.png';
+    final picture = await sample(tester, url);
+    _Server.list = [_copy('c', sample: url)];
+    final localize = await open(tester);
+
+    picture.completeError(Exception('no picture'));
+    await _wait(tester);
+
+    expect(
+      find.bySemanticsLabel(localize.quranPrintsSample('Copy c')),
+      findsNothing,
+    );
+    await _tap(tester, find.byIcon(Icons.menu_book_outlined));
+    expect(find.text(localize.close), findsNothing);
+  });
+
+  testWidgets('only «متابعة القراءة» is filled, and the copy being read stands '
+      'out', (tester) async {
+    final localize = await open(tester, const Locale('ar'));
+
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text(localize.quranPrintsContinue),
+        matching: find.byType(FilledButton),
+      ),
+      findsOneWidget,
+    );
+    for (final button in [
+      _button('Copy b', localize.use),
+      _button('Copy c', localize.download),
+    ]) {
+      final outlined = tester.widget<OutlinedButton>(
+        find.ancestor(of: button, matching: find.byType(OutlinedButton)),
+      );
+      expect(
+        outlined.style!.shape!.resolve({}),
+        const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      );
+      expect(outlined.style!.side!.resolve({})!.color, const Color(0xff0B5C60));
+    }
+
+    // The label and the icon are inside the tinted panel of the copy.
+    final panel = find.ancestor(
+      of: find.text('Copy a'),
+      matching: find.byType(QuranCopyCard),
+    );
+    for (final inside in [
+      find.text(localize.quranPrintsReadingNow),
+      find.byIcon(Icons.menu_book),
+    ]) {
+      expect(find.descendant(of: panel, matching: inside), findsOneWidget);
+    }
+    Card card(String name) => tester.widget<Card>(
+      find.ancestor(of: find.text(name), matching: find.byType(Card)),
+    );
+    expect(card('Copy a').color, isNotNull);
+    expect(card('Copy b').color, isNull);
+    expect(tester.widget<Text>(find.text('Copy a')).style!.fontSize, 24);
+    expect(tester.widget<Text>(find.text('Copy b')).style!.fontSize, isNot(24));
+  });
+
+  testWidgets('two quick taps on «استخدام» choose only once', (tester) async {
+    _Server.saving = Completer<void>();
+    addTearDown(() => _Server.saving = null);
+    var done = 0;
+    final localize = await IslamMobLocalizations.delegate.load(
+      const Locale('en'),
+    );
+    await tester.pumpWidget(
+      app(
+        const Locale('en'),
+        Scaffold(body: QuranCopyView(doneSelection: () => done++)),
+      ),
+    );
+    await _wait(tester);
+
+    await tester.ensureVisible(_button('Copy b', localize.use));
+    await _wait(tester);
+    await tester.tap(_button('Copy b', localize.use));
+    await tester.tap(_button('Copy b', localize.use));
+    _Server.saving!.complete();
+    await _wait(tester);
+
+    expect(done, 1);
   });
 
   testWidgets('a screen reader hears which copy a button is for', (
@@ -530,6 +698,8 @@ void main() {
 
     expect(find.text(localize.skip), findsOneWidget);
     expect(find.text(localize.quranPrintsContinue), findsNothing);
+    // Nothing is filled here: «متابعة القراءة» is not on this list.
+    expect(find.byType(FilledButton), findsNothing);
     await _tap(tester, _button('Copy a', localize.use));
 
     expect(done, 1);
