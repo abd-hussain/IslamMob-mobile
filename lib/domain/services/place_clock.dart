@@ -158,11 +158,32 @@ class PlaceClock {
     defaultValue: null,
   );
 
+  /// Whether [offsetAt] gives [saved] now, in January or in July.
+  bool _hasInSomeSeason(
+    Duration saved,
+    Duration Function(DateTime) offsetAt,
+  ) {
+    final now = _now();
+    return [
+      now,
+      DateTime(now.year, 1, 15),
+      DateTime(now.year, 7, 15),
+    ].any((moment) => offsetAt(moment) == saved);
+  }
+
   /// Whether the saved difference was picked by the user in the settings.
   bool get offsetPickedByHand {
     final saved = savedOffset;
+    if (saved == null) return false;
     final last = lastAutomaticMinutes;
-    return saved != null && last != null && saved.inMinutes != last;
+    if (last != null) return saved.inMinutes != last;
+
+    // Version 2.1.0 recorded nothing. In a picked city, a difference that
+    // neither the phone nor the city has in any season was picked by hand.
+    final city = pickedCityZone;
+    return city != null &&
+        !_hasInSomeSeason(saved, _offsetAt) &&
+        !_hasInSomeSeason(saved, (moment) => zoneOffset(city, moment));
   }
 
   /// The Arab places that still change their clocks, by country code.
@@ -173,31 +194,39 @@ class PlaceClock {
     'IL': 'Asia/Jerusalem',
   };
 
+  /// The Arab countries, and those of the country list, that keep one clock all
+  /// year, by country code.
+  static const Set<String> _oneClockCountries = {
+    'AE', 'BH', 'DJ', 'DZ', 'IQ', 'JO', 'KM', 'KW', 'LY', 'MA', //
+    'MR', 'OM', 'QA', 'SA', 'SD', 'SO', 'SY', 'TN', 'YE',
+    'AF', 'AZ', 'BD', 'BF', 'BN', 'GM', 'GN', 'ID', 'IR', 'KG', 'KZ', //
+    'ML', 'MV', 'MY', 'NG', 'PK', 'SN', 'TD', 'TJ', 'TM', 'TR', 'UZ',
+  };
+
   /// For settings with no time zone recorded (version 2.1.0): whether the phone
   /// is still on the clock [saved] was taken from.
   ///
   /// It is when the phone has that difference now. It is also when the phone had
-  /// it in the other season and changes its clock as the saved country does:
-  /// the setup was before the change. A phone that changes differently may have
-  /// travelled, so the saved difference stays.
+  /// it in the other season and the saved country may change its clock: the
+  /// setup was before the change. Where the country's time zone is known, the
+  /// phone must change as it does. A phone that changes its clock while the
+  /// country doesn't has travelled, so the saved difference stays.
   bool phoneStillMatches(Duration saved) {
     final now = _now();
     if (saved == _offsetAt(now)) return true;
+    if (!_hasInSomeSeason(saved, _offsetAt)) return false;
 
-    final zone =
-        _summerTimeZones[_preferences.getValue(
-          key: DatabaseFieldLocationConstant.selectedCountryCode,
-          defaultValue: '',
-        )];
-    if (zone == null) return false;
-    final phone = SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt);
-    final country = SetupUserSettingUseCase.zoneOffsets(
-      now.year,
-      (day) => zoneOffset(zone, day),
+    final code = _preferences.getValue(
+      key: DatabaseFieldLocationConstant.selectedCountryCode,
+      defaultValue: '',
     );
-    return phone == country &&
-        (saved == _offsetAt(DateTime(now.year, 1, 15)) ||
-            saved == _offsetAt(DateTime(now.year, 7, 15)));
+    final zone = _summerTimeZones[code];
+    if (zone == null) return !_oneClockCountries.contains(code);
+    return SetupUserSettingUseCase.zoneOffsets(now.year, _offsetAt) ==
+        SetupUserSettingUseCase.zoneOffsets(
+          now.year,
+          (day) => zoneOffset(zone, day),
+        );
   }
 
   /// The UTC difference of the place around [moment], when the app knows the

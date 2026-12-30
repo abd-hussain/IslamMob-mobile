@@ -290,9 +290,13 @@ void main() {
     });
   });
 
-  // Set up on 2.1.0 in summer, updated in winter, no position: only a phone
-  // that changes its clock as the saved country does is followed.
-  for (final (country, followed) in [('EG', true), ('JO', false)]) {
+  // Set up on 2.1.0 in summer, updated in winter, no position: the phone is
+  // followed where the saved country may change its clock as the phone does.
+  for (final (country, followed) in [
+    ('EG', true),
+    ('GB', true),
+    ('JO', false),
+  ]) {
     test('2.1.0 summer setup saved as $country, no position', () async {
       offsetAt = _cairoClock;
       now = DateTime(2027, 12, 1, 12);

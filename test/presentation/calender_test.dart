@@ -50,6 +50,13 @@ Future<void> _save(Map<String, Object> values) async {
 
 Duration _inAmman(DateTime _) => const Duration(hours: 3);
 
+/// London in 2027.
+Duration _inLondon(DateTime moment) =>
+    !moment.toUtc().isBefore(DateTime.utc(2027, 3, 28, 1)) &&
+        moment.toUtc().isBefore(DateTime.utc(2027, 10, 31, 1))
+    ? const Duration(hours: 1)
+    : Duration.zero;
+
 /// Cairo in 2027.
 Duration _inCairo(DateTime moment) =>
     !moment.toUtc().isBefore(DateTime.utc(2027, 4, 29, 22)) &&
@@ -245,7 +252,41 @@ void main() {
 
     test('the phone changes its clock on its own day, after a setup in summer',
         () async {
-      // Cairo, set up in summer on 2.1.0: the saved difference is three hours.
+      // London, set up in summer: the saved difference is one hour.
+      await _save({
+        DatabaseFieldLocationConstant.selectedLat: 51.5074,
+        DatabaseFieldLocationConstant.selectedLong: -0.1278,
+        DatabaseFieldPrayCalculationConstant.selectedCalculationMethod:
+            'PrayCalculationMethodState.muslimWorldLeague()',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: '1',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: '0',
+      });
+      // The month of 31 October 2027, opened in December.
+      final bloc = await _open(
+        _clock(DateTime(2027, 12, 1, 10), offsetAt: _inLondon),
+      );
+      addTearDown(bloc.close);
+      while (!bloc.state.list.any((row) => row.dateHijri == '10/31')) {
+        await _send(bloc, const CalenderEvent.previousMonth());
+      }
+
+      _expectMonth(bloc);
+      for (final row in bloc.state.list) {
+        final day = _gregorian(row, 2027);
+        final summer = day.isBefore(DateTime(2027, 10, 31));
+        _expectTimes(
+          row,
+          day,
+          CalculationMethod.muslimWorldLeague.getParameters(),
+          Coordinates(51.5074, -0.1278),
+          Duration(hours: summer ? 1 : 0),
+        );
+      }
+    });
+
+    test('Cairo changes its clock on its own day, after a setup in summer',
+        () async {
+      // Set up in summer on 2.1.0: the saved difference is three hours.
       await _save({
         DatabaseFieldLocationConstant.selectedCountryCode: 'EG',
         DatabaseFieldLocationConstant.selectedLat: 30.0444,
@@ -279,11 +320,7 @@ void main() {
     });
 
     test('a time difference picked by hand stays on every day', () async {
-      // By hand: it differs from the two hours the app itself took last.
-      await _save({
-        ..._pickedCairo(savedHours: '5'),
-        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes: 120,
-      });
+      await _save(_pickedCairo(savedHours: '5'));
       final clock = _clock(DateTime(2027, 4, 10, 10));
 
       expect(clock.offsetOn(DateTime(2027, 4, 2)), const Duration(hours: 5));

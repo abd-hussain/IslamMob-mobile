@@ -127,14 +127,21 @@ void main() {
       expect(_plannedOn(12, 1).fajir, _moment(shown.fajir, 7));
     });
 
-    test('keeps a time difference picked by hand', () async {
-      await start({..._picked(_jakarta, hours: '9'), _lastMinutes: 180});
+    // Version 2.1.0 recorded no difference of its own: 9 is neither the
+    // phone's nor Jakarta's.
+    for (final (name, recorded) in <(String, Map<String, Object>)>[
+      ('in this version', {_lastMinutes: 180}),
+      ('in version 2.1.0', {}),
+    ]) {
+      test('keeps a time difference picked by hand $name', () async {
+        await start({..._picked(_jakarta, hours: '9'), ...recorded});
 
-      await refresh();
+        await refresh();
 
-      expect(savedValue(_hours, ''), '9');
-      expect(clock().offsetOn(DateTime(2027, 12)), const Duration(hours: 9));
-    });
+        expect(savedValue(_hours, ''), '9');
+        expect(clock().offsetOn(DateTime(2027, 12)), const Duration(hours: 9));
+      });
+    }
 
     testWidgets('has a time zone for every city', (tester) async {
       late BuildContext context;
