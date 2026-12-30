@@ -926,8 +926,116 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranprints.
   ///
   /// In en, this message translates to:
-  /// **'Quran Prints'**
+  /// **'Mushafs'**
   String get quranprints;
+
+  /// No description provided for @quranPrintsReadingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading now'**
+  String get quranPrintsReadingNow;
+
+  /// No description provided for @quranPrintsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On your phone'**
+  String get quranPrintsOnPhone;
+
+  /// No description provided for @quranPrintsToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'To download'**
+  String get quranPrintsToDownload;
+
+  /// No description provided for @quranPrintsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get quranPrintsContinue;
+
+  /// No description provided for @quranPrintsYourCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Mushaf'**
+  String get quranPrintsYourCopy;
+
+  /// No description provided for @quranPrintsPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {surah}, page {page}'**
+  String quranPrintsPlace(String surah, int page);
+
+  /// No description provided for @quranPrintsPageOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String quranPrintsPageOnly(int page);
+
+  /// No description provided for @quranPrintsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String quranPrintsSize(String size);
+
+  /// No description provided for @quranPrintsSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a sample page of {name}'**
+  String quranPrintsSample(String name);
+
+  /// No description provided for @quranPrintsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the list of Mushafs'**
+  String get quranPrintsLoading;
+
+  /// No description provided for @quranPrintsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Mushaf on your phone yet'**
+  String get quranPrintsNoneYet;
+
+  /// No description provided for @quranPrintsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The Mushafs on your phone still work.'**
+  String get quranPrintsOffline;
+
+  /// No description provided for @quranPrintsOfflineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to download a Mushaf.'**
+  String get quranPrintsOfflineEmpty;
+
+  /// No description provided for @quranPrintsServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server isn\'t responding, so the list of Mushafs can\'t be shown.'**
+  String get quranPrintsServerError;
+
+  /// No description provided for @quranPrintsDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Check your internet connection and try again.'**
+  String get quranPrintsDownloadFailed;
+
+  /// No description provided for @quranPrintsSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Mushaf?'**
+  String get quranPrintsSwitchTitle;
+
+  /// No description provided for @quranPrintsSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will read from “{name}”.'**
+  String quranPrintsSwitchBody(String name);
+
+  /// No description provided for @quranPrintsSwitchPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved page (page {page}) and bookmarks stay. Page numbers can differ between Mushafs.'**
+  String quranPrintsSwitchPage(int page);
 
   /// No description provided for @close.
   ///

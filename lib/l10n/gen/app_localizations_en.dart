@@ -424,7 +424,75 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranpages => 'Pages';
 
   @override
-  String get quranprints => 'Quran Prints';
+  String get quranprints => 'Mushafs';
+
+  @override
+  String get quranPrintsReadingNow => 'Reading now';
+
+  @override
+  String get quranPrintsOnPhone => 'On your phone';
+
+  @override
+  String get quranPrintsToDownload => 'To download';
+
+  @override
+  String get quranPrintsContinue => 'Continue reading';
+
+  @override
+  String get quranPrintsYourCopy => 'Your Mushaf';
+
+  @override
+  String quranPrintsPlace(String surah, int page) {
+    return 'Surah $surah, page $page';
+  }
+
+  @override
+  String quranPrintsPageOnly(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String quranPrintsSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String quranPrintsSample(String name) {
+    return 'Show a sample page of $name';
+  }
+
+  @override
+  String get quranPrintsLoading => 'Loading the list of Mushafs';
+
+  @override
+  String get quranPrintsNoneYet => 'No Mushaf on your phone yet';
+
+  @override
+  String get quranPrintsOffline => 'The Mushafs on your phone still work.';
+
+  @override
+  String get quranPrintsOfflineEmpty => 'Connect to download a Mushaf.';
+
+  @override
+  String get quranPrintsServerError =>
+      'The server isn\'t responding, so the list of Mushafs can\'t be shown.';
+
+  @override
+  String get quranPrintsDownloadFailed =>
+      'The download failed. Check your internet connection and try again.';
+
+  @override
+  String get quranPrintsSwitchTitle => 'Change Mushaf?';
+
+  @override
+  String quranPrintsSwitchBody(String name) {
+    return 'You will read from “$name”.';
+  }
+
+  @override
+  String quranPrintsSwitchPage(int page) {
+    return 'Your saved page (page $page) and bookmarks stay. Page numbers can differ between Mushafs.';
+  }
 
   @override
   String get close => 'Close';

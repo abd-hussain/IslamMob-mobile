@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:islam_app/domain/usecase/download_file_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/locator.dart';
-import 'package:islam_app/shared_widgets/custom_button.dart';
 
 /// A dialog widget that displays download progress for file downloads.
 ///
 /// This dialog shows a progress bar, percentage indicator, and cancel button
 /// while downloading files. It automatically starts the download when created
-/// and provides callbacks for completion. The dialog includes Firebase Analytics
-/// tracking and proper cancellation handling.
+/// and provides callbacks for completion. When the download fails it says so
+/// and offers to try again. The dialog includes Firebase Analytics tracking and
+/// proper cancellation handling.
 class DownloadProgressDialog extends StatefulWidget {
   /// The URL of the file to download.
   ///
@@ -49,13 +49,14 @@ class DownloadProgressDialog extends StatefulWidget {
 }
 
 class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
-  double progress = 0;
+  /// From 0 to 1, or null while the size of the file isn't known.
+  double? progress = 0;
+  bool failed = false;
   late CancelToken cancelToken;
 
   @override
   void initState() {
     super.initState();
-    cancelToken = CancelToken();
     _startDownload();
   }
 
@@ -70,6 +71,7 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
   void _startDownload() {
     final DownloadFileUsecase downloadFileUsecase =
         locator<DownloadFileUsecase>();
+    cancelToken = CancelToken();
 
     downloadFileUsecase.startDownloading(
       fileUrl: widget.fileUrl,
@@ -77,7 +79,7 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
       progressCallback: (receivedBytes, totalBytes) {
         if (mounted) {
           setState(() {
-            progress = receivedBytes / totalBytes;
+            progress = totalBytes > 0 ? receivedBytes / totalBytes : null;
           });
         }
       },
@@ -87,93 +89,84 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
           Navigator.pop(context);
         }
       },
+      errorCallback: () {
+        if (mounted) setState(() => failed = true);
+      },
       cancelToken:
           cancelToken, // Pass the cancel token to manage download cancellation
     );
   }
 
+  void _retry() {
+    setState(() {
+      failed = false;
+      progress = 0;
+    });
+    _startDownload();
+  }
+
+  void _cancel() {
+    FirebaseAnalyticsRepository.logEvent(name: "QuranPrintsScreenCancelButton");
+    cancelToken.cancel(); // Cancel the download when pressing Cancel
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final String downloadingProgress = (progress * 100).toInt().toString();
     final localize = IslamMobLocalizations.of(context);
+    final double? done = progress;
 
     return AlertDialog(
+      // So Cancel can be reached with large text on a small phone.
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(context, localize),
-          _buildProgressIndicator(),
-          _buildProgressText(downloadingProgress),
-          _buildInfoMessage(context, localize),
-          _buildCancelButton(context, localize),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              failed
+                  ? localize.quranPrintsDownloadFailed
+                  : localize.downloading,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ),
+          if (!failed) ...[
+            const SizedBox(height: 16),
+            LinearProgressIndicator(value: done, minHeight: 10),
+            if (done != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                "${(done * 100).toInt()}%",
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text(
+              localize.downloadpopupmessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (failed)
+            OutlinedButton(
+              onPressed: _retry,
+              child: Text(localize.titleofretry, textAlign: TextAlign.center),
+            ),
+          TextButton(
+            onPressed: _cancel,
+            child: Text(localize.cancel, textAlign: TextAlign.center),
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, IslamMobLocalizations localize) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      alignment: Alignment.center,
-      child: Text(
-        localize.downloading,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  Widget _buildProgressIndicator() {
-    return LinearProgressIndicator(
-      value: progress,
-      backgroundColor: Colors.grey,
-      color: Colors.green,
-      minHeight: 10,
-    );
-  }
-
-  Widget _buildProgressText(String progressText) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      alignment: Alignment.bottomCenter,
-      child: Text(
-        "$progressText %",
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  Widget _buildInfoMessage(
-    BuildContext context,
-    IslamMobLocalizations localize,
-  ) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      child: Text(
-        localize.downloadpopupmessage,
-        maxLines: 3,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  Widget _buildCancelButton(
-    BuildContext context,
-    IslamMobLocalizations localize,
-  ) {
-    return CustomButton(
-      isEnabled: true,
-      title: localize.cancel,
-      color: Colors.redAccent,
-      onTap: () {
-        FirebaseAnalyticsRepository.logEvent(
-          name: "QuranPrintsScreenCancelButton",
-        );
-        cancelToken.cancel(); // Cancel the download when pressing Cancel
-        Navigator.of(context).pop();
-      },
     );
   }
 }
