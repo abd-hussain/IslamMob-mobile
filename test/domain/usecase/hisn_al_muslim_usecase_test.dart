@@ -223,6 +223,53 @@ void main() {
       }
     });
 
+    // Pages 4, 8 and 9 of the evening chapter still wait for the Islamic
+    // Reviewer's words, so they are not covered here.
+    test('the evening pages that have evening wording keep it', () {
+      expect(page(30, 5), contains('بك أمسينا وبك أصبحنا'));
+      expect(page(30, 16), startsWith(plain('أَمْسَيْـنا وَأَمْسـى')));
+      expect(page(30, 17), startsWith(plain('أَمْسَـينا')));
+    });
+
+    test('chapters 4 and 8 make no false claim about their sources', () {
+      expect(english(4), isNot(contains('Bukhari')));
+      expect(english(4), contains('Abu Dawud, Ibn Majah, At-Tirmidhi.'));
+
+      final sources = (chapters[8]!.details as HisnAlMuslimModelStateText)
+          .referance
+          .map((reference) => reference.ar)
+          .join('\n');
+      expect(sources, contains('وزيادة بسم الله في أوله أخرجها'));
+      expect(sources, isNot(contains('متفق عليه')));
+    });
+
+    test('the missing letter is back in the dua for the mosque', () {
+      expect(arabic(14), contains('بَصَرِ'));
+    });
+
+    test('Abu Dawud is named in the source of chapters 29 and 30', () {
+      for (final id in [29, 30]) {
+        final sources = pages(id)[9].references.map((reference) => reference.ar);
+
+        expect(sources.join(), contains('وأبو داود موقوف'), reason: '$id');
+      }
+    });
+
+    test('the dua after the tashahhud is no longer shown twice', () {
+      final texts = pages(26).map((page) => page.description.ar).toList();
+
+      expect(texts, hasLength(11));
+      expect(texts.toSet(), hasLength(11));
+    });
+
+    test('the English greeting reply adds no words to the Arabic', () {
+      final entry =
+          (chapters[112]!.details as HisnAlMuslimModelStateText).list.single;
+
+      expect(entry.en, startsWith('If one of the People of the Scripture'));
+      expect(entry.en, isNot(contains('As-Sal')));
+    });
+
     test('chapter 133 shows the English meaning under the text', () {
       for (final number in [6, 9, 10, 11, 12]) {
         final page = pages(133)[number - 1];
