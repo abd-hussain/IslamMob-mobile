@@ -552,6 +552,12 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
       'لكي تتمكن من استخدام هذه الميزة، يجب عليك الاتصال بالإنترنت';
 
   @override
+  String get lookLoading => 'جارٍ التحميل';
+
+  @override
+  String get lookSomethingWentWrong => 'حدث خطأ ما';
+
+  @override
   String get selectprint => 'اختيار الطبعة';
 
   @override
