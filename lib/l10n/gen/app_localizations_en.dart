@@ -48,7 +48,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranSorahName2 => 'Al-Baqarah';
 
   @override
-  String get quranSorahName3 => 'Al-Imran';
+  String get quranSorahName3 => 'Ali \'Imran';
 
   @override
   String get quranSorahName4 => 'An-Nisa';

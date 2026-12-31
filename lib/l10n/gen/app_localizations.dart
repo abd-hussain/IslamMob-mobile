@@ -182,7 +182,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranSorahName3.
   ///
   /// In en, this message translates to:
-  /// **'Al-Imran'**
+  /// **'Ali \'Imran'**
   String get quranSorahName3;
 
   /// No description provided for @quranSorahName4.

@@ -116,6 +116,14 @@ void main() {
     expectTile('Al-Hajj', number: '22', icon: _madinahIcon);
   });
 
+  testWidgets('English: the third surah is written Ali \'Imran', (tester) async {
+    await pumpIndex(tester, 'en');
+
+    await search(tester, 'imran');
+
+    expectTile("Ali 'Imran", number: '3', icon: _madinahIcon);
+  });
+
   // The real number and the picture are both found by the surah's name.
   for (final languageCode in ['ar', 'en']) {
     testWidgets('$languageCode: the 114 surah names are all different', (
