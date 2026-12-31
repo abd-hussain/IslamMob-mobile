@@ -195,7 +195,7 @@ class QuranPagesIndexUseCase {
       localize.quranSorahName8,
       localize.quranSorahName9,
       localize.quranSorahName13,
-      localize.quranSorahName15,
+      localize.quranSorahName22,
       localize.quranSorahName24,
       localize.quranSorahName33,
       localize.quranSorahName47,
