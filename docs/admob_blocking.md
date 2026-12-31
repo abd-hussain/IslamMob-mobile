@@ -1,17 +1,31 @@
 # Block forbidden ads in AdMob (founder only)
 
-**Must be done before the next store release.** The new version of the app asks for "G" (everyone) ads, but that alone may not block gambling or alcohol. Checked against Google's help, 29 December 2026. \* = name not verified.
+**Must be done before the next store release.** The new app should ask only for "G" (everyone) ads. That code is not finished yet, and alone it may not block gambling or alcohol. Checked against Google's help, 29 December 2026. \* = name not verified.
+
+## Block
 
 1. Sign in at apps.admob.com.
 2. Left menu: click **Blocking controls**.
 3. Stay on this page; it covers both apps.
-4. **Manage Sensitive categories**: block every category shown, including Religion, Politics and Dating. Keep Gambling & Betting (18+) and Alcohol blocked.
-5. **Manage General categories**: block Astrology & Horoscopes, Personal Lending & Borrowing, and anything about religion, dating, alcohol, bars, nightclubs, casinos, lotteries, betting, tobacco or vaping\*.
+4. **Manage Sensitive categories**: block every category shown, including Religion, Politics and Dating. Keep Gambling & Betting (18+) and Alcohol blocked. For permanent tattoos, check that the broader group Cosmetic Procedures & Body Modification\* is blocked too.
+5. **Manage General categories**: block Astrology & Horoscopes, Personal Lending & Borrowing, Finance\* (all of it, with insurance), and anything about religion, dating, alcohol, bars, nightclubs, casinos, lotteries, betting, tobacco or vaping\*. Block anything about tattoos or body art\*. Leave music and films (Arts & Entertainment\*) allowed; you check them by hand.
 6. **Manage Ad content rating**: choose **G**, then **Save**.
 7. Check that each app shows the same choices.
-8. After 24 hours, then weekly, open **Ad review center**. Search قرض، تمويل، فوائد، كازينو، رهان، أبراج، تعارف، خمر. Use **Block ad**, or **Block account** for a bad advertiser.
-9. Filters miss ads. General categories don't cover Arabic.
 
-**Not in the steps yet, waiting for your answer:** banks and insurance (Finance\*), music and films (Arts & Entertainment\*), and permanent tattoos.
+## Turn on the check by hand
+
+8. Open **Ad review center**. If it asks you to turn it on, do so, for both apps. This step is from memory, not verified. If you can't find or open it, tell the team before the release.
+
+## Wait, then check by hand
+
+9. **Wait 24 hours** after your last change before you send the new version to the stores. Blocked ads may still show until then.
+10. After those 24 hours and before the release, then every week, open **Ad review center**:
+    - Search: قرض، تمويل، فوائد، بنك، تأمين، كازينو، رهان، أبراج، تعارف، خمر، وشم, and "tattoo".
+    - Look at the music and film ads.
+    - Use **Block ad**, or **Block account** for a bad advertiser.
+
+## What this can't promise
+
+Filters miss ads. General categories don't cover Arabic. You chose to ask a scholar first about how to handle this; the answer is still to come.
 
 The Islamic Reviewer can add categories to this list.
