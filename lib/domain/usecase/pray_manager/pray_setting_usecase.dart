@@ -1,5 +1,6 @@
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_calculation_db_parser.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -62,6 +63,7 @@ class PraySettingUsecase {
     _prayManager = PrayManagerRepository(
       coordinates: _retrieveCoordinates(),
       utcOffset: utcOffset,
+      now: PlaceClock.current.now,
       calculationMethod: PrayDBParser.parseCalculationMethod(calculationMethod),
       madhab: PrayDBParser.parseMadhab(madhab),
       highLatitudeRule: PrayDBParser.parseHighLatitudeRule(highLatitudeRule),

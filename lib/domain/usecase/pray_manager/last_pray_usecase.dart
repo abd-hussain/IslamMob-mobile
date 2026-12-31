@@ -37,6 +37,8 @@ class LastPrayUsecase {
       PrayManagerRepository(
         coordinates: prayManager.coordinates,
         utcOffset: prayManager.utcOffset,
+        // Yesterday's own clock: summer time can start between the two days.
+        offsetOn: prayManager.offsetOn,
         calculationMethod: prayManager.calculationMethod,
         madhab: prayManager.madhab,
         highLatitudeRule: prayManager.highLatitudeRule,

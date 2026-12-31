@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_week_usecase.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -55,7 +56,7 @@ class SalahTimingBloc extends Bloc<SalahTimingEvent, SalahTimingState> {
 
   /// Updates the current Salah type for today.
   void _updateTodaySalahType() {
-    final DateTime today = DateTime.now();
+    final DateTime today = PlaceClock.current.now();
     final specificDate = DateComponents(today.year, today.month, today.day);
     final PrayUsecase prayUsecase = PrayUsecase(specificDate: specificDate);
 

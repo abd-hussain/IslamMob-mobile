@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/calender.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/countries_location_manually_usecase.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
-import 'package:islam_app/domain/usecase/pray_manager/calendar_clock.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -57,12 +57,19 @@ Duration _inLondon(DateTime moment) =>
     ? const Duration(hours: 1)
     : Duration.zero;
 
-CalendarClock _clock(
+/// Cairo in 2027.
+Duration _inCairo(DateTime moment) =>
+    !moment.toUtc().isBefore(DateTime.utc(2027, 4, 29, 22)) &&
+        moment.toUtc().isBefore(DateTime.utc(2027, 10, 28, 21))
+    ? const Duration(hours: 3)
+    : const Duration(hours: 2);
+
+PlaceClock _clock(
   DateTime now, {
   Duration Function(DateTime) offsetAt = _inAmman,
-}) => CalendarClock(now: () => now, offsetAt: offsetAt);
+}) => PlaceClock(now: () => now, offsetAt: offsetAt);
 
-Future<CalenderBloc> _open(CalendarClock clock) async {
+Future<CalenderBloc> _open(PlaceClock clock) async {
   final bloc = CalenderBloc(clock: clock)
     ..add(const CalenderEvent.prepareSalahTiming());
   await pumpEventQueue();
@@ -277,6 +284,41 @@ void main() {
       }
     });
 
+    test('Cairo changes its clock on its own day, after a setup in summer',
+        () async {
+      // Set up in summer on 2.1.0: the saved difference is three hours.
+      await _save({
+        DatabaseFieldLocationConstant.selectedCountryCode: 'EG',
+        DatabaseFieldLocationConstant.selectedLat: 30.0444,
+        DatabaseFieldLocationConstant.selectedLong: 31.2357,
+        DatabaseFieldPrayCalculationConstant.selectedCalculationMethod:
+            'PrayCalculationMethodState.egypt()',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: '3',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: '0',
+      });
+      // The month of 29 October 2027, opened in December.
+      final bloc = await _open(
+        _clock(DateTime(2027, 12, 1, 10), offsetAt: _inCairo),
+      );
+      addTearDown(bloc.close);
+      while (!bloc.state.list.any((row) => row.dateHijri == '10/29')) {
+        await _send(bloc, const CalenderEvent.previousMonth());
+      }
+
+      _expectMonth(bloc);
+      for (final row in bloc.state.list) {
+        final day = _gregorian(row, 2027);
+        final summer = day.isBefore(DateTime(2027, 10, 29));
+        _expectTimes(
+          row,
+          day,
+          CalculationMethod.egyptian.getParameters(),
+          Coordinates(30.0444, 31.2357),
+          Duration(hours: summer ? 3 : 2),
+        );
+      }
+    });
+
     test('a time difference picked by hand stays on every day', () async {
       await _save(_pickedCairo(savedHours: '5'));
       final clock = _clock(DateTime(2027, 4, 10, 10));
@@ -334,7 +376,7 @@ void main() {
         // "Other" is nowhere.
         if (place.latitude == 0 && place.longitude == 0) continue;
         expect(
-          CalendarClock.zoneOfCity(place.latitude, place.longitude),
+          PlaceClock.zoneOfCity(place.latitude, place.longitude),
           isNotNull,
           reason: place.countryName,
         );

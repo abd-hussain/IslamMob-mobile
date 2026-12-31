@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -14,6 +15,16 @@ const _maghrib = SalahTimeState.maghrib();
 const _isha = SalahTimeState.isha();
 
 const _minute = Duration(minutes: 1);
+
+/// UTC+7 until 21 June and UTC+8 from 22 June, which is today. It doesn't
+/// depend on the time zone of the machine that runs the test.
+class _ForwardOn22June extends PlaceClock {
+  @override
+  DateTime now() => DateTime.utc(2026, 6, 22);
+
+  @override
+  Duration offsetOn(DateTime day) => Duration(hours: day.day < 22 ? 7 : 8);
+}
 
 /// Saves the settings of a user at [latitude], [longitude].
 Future<void> _setUp({
@@ -115,6 +126,19 @@ void main() {
 
     expect(_lastAt(maghrib.subtract(_minute)), _asr);
     expect(_lastAt(maghrib), _maghrib);
+  });
+
+  // A clock that goes forward an hour between yesterday and today. Kashgar's
+  // June Isha is near midnight, so the hour shows in the answer.
+  test('reads yesterday with its own clock after a clock change', () async {
+    await _setUp(latitude: 39.47, longitude: 75.99, hoursFromUtc: 8);
+    locator.registerSingleton<PlaceClock>(_ForwardOn22June());
+    final isha = _times(2026, 6, 21).isha;
+    expect(isha.day, 21);
+    expect(isha.add(const Duration(hours: 1)).day, 22);
+
+    // Midnight that begins 22 June, on the new clock.
+    expect(_lastAt(DateTime.utc(2026, 6, 22), hoursFromUtc: 8), _isha);
   });
 
   // Kashgar on China's clock: in June Isha comes after midnight.

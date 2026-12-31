@@ -20,6 +20,13 @@ class PrayManagerRepository {
   /// Specific date for calculating prayer times (optional).
   DateComponents? specificDate;
 
+  /// The UTC offset of a given day, where days can differ (summer time).
+  /// Without it every day gets [utcOffset].
+  final Duration Function(DateTime day)? offsetOn;
+
+  /// What a clock at the place shows now. Without it, the phone's date.
+  final DateTime Function()? now;
+
   /// Constructor for initializing the PrayManager.
   PrayManagerRepository({
     required this.coordinates,
@@ -28,6 +35,8 @@ class PrayManagerRepository {
     this.madhab = Madhab.shafi,
     this.highLatitudeRule,
     this.specificDate,
+    this.offsetOn,
+    this.now,
   });
 
   /// Calculates Sunnah (recommended) prayer times based on the given prayer times.
@@ -66,7 +75,8 @@ class PrayManagerRepository {
   /// Returns a [PrayerTimes] object containing all five daily prayer times
   /// (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) adjusted for the local timezone.
   PrayerTimes getPrayerTimes() {
-    final date = specificDate ?? DateComponents.from(DateTime.now());
+    final date =
+        specificDate ?? DateComponents.from(now?.call() ?? DateTime.now());
     final params = calculationMethod.getParameters();
 
     // Set madhab and high latitude rule if provided
@@ -75,7 +85,10 @@ class PrayManagerRepository {
       params.highLatitudeRule = highLatitudeRule;
     }
 
-    return PrayerTimes(coordinates, date, params, utcOffset: utcOffset);
+    final offset =
+        offsetOn?.call(DateTime(date.year, date.month, date.day)) ?? utcOffset;
+
+    return PrayerTimes(coordinates, date, params, utcOffset: offset);
   }
 
   /// Returns both the next `Prayer` and its `DateTime`.

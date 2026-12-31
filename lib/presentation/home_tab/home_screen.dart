@@ -8,6 +8,8 @@ import 'package:islam_app/presentation/home_tab/widgets/location_permission_view
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_salah_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/notification_permission_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/toolbar_shortcut/toolbar_shortcut_view.dart';
+import 'package:islam_app/shared_widgets/added_minutes_note.dart';
+import 'package:islam_app/shared_widgets/place_unknown_note.dart';
 
 /// Main home screen of the Islamic application.
 ///
@@ -31,6 +33,14 @@ class HomeScreen extends StatelessWidget {
   /// spiritual content, and navigation to Islamic features.
   const HomeScreen({super.key});
 
+  /// Whether the next-prayer card has to be built again: it shows the prayer's
+  /// name and time, so either one changing counts.
+  @visibleForTesting
+  static bool cardChanged(HomeTabState previous, HomeTabState current) =>
+      previous.loadingStatus != current.loadingStatus ||
+      previous.nextPrayType != current.nextPrayType ||
+      previous.nextPrayDateTime != current.nextPrayDateTime;
+
   /// Builds the main home screen with Islamic content and functionality.
   ///
   /// This method constructs the complete home interface featuring:
@@ -50,10 +60,10 @@ class HomeScreen extends StatelessWidget {
         ..add(HomeTabEvent.initialize(context))
         ..add(HomeTabEvent.prepareNextSalahTypeAndTime()),
       child: BlocBuilder<HomeTabBloc, HomeTabState>(
-        buildWhen: (previous, current) =>
-            previous.loadingStatus != current.loadingStatus,
+        buildWhen: cardChanged,
         builder: (context, state) {
-          if (state.loadingStatus == const HomeScreenProcessState.loading()) {
+          if (state.loadingStatus == const HomeScreenProcessState.loading() ||
+              state.nextPrayDateTime == null) {
             return const Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(Color(0xff292929)),
@@ -63,6 +73,8 @@ class HomeScreen extends StatelessWidget {
           return SingleChildScrollView(
             child: Column(
               children: [
+                const PlaceUnknownNote(),
+                const AddedMinutesNote(),
                 NextSalahView(
                   salahType: state.nextPrayType,
                   targetTime: state.nextPrayDateTime!,

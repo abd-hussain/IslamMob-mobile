@@ -3,6 +3,7 @@ import 'package:islam_app/domain/model/quran_copy.dart';
 import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/madhab.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_country_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:location_manager/location_manager.dart';
@@ -108,13 +109,12 @@ class SetupUserSettingUseCase {
     );
   }
 
-  /// Updates UTC Offset in storage
+  /// Saves the UTC difference at the first start: the phone's, or after a choice
+  /// from the country list the chosen city's.
   static Future<void> setupUTCOffset() async {
-    // Get the current DateTime
-    final now = DateTime.now();
-
-    // Get the UTC offset
-    final Duration offset = now.timeZoneOffset;
+    final clock = PlaceClock.current;
+    final now = clock.moment();
+    final Duration offset = clock.automaticOffset(now);
 
     // Convert to hours and minutes
     final int hours = offset.inHours;
@@ -128,9 +128,22 @@ class SetupUserSettingUseCase {
             hours.toString(),
         DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin:
             minutes.toString(),
+        DatabaseFieldPrayCalculationConstant.lastDeviceUtcOffsetMinutes:
+            offset.inMinutes,
+        DatabaseFieldPrayCalculationConstant.placeZoneOffsets: zoneOffsets(
+          now.year,
+          clock.automaticOffset,
+        ),
       },
     );
   }
+
+  /// Tells one time zone from another by its UTC difference in January and in
+  /// July: Amman is "180,180", Cairo "120,180". Two places with the same
+  /// difference today can still change their clocks differently.
+  static String zoneOffsets(int year, Duration Function(DateTime) offsetAt) =>
+      '${offsetAt(DateTime(year, 1, 15)).inMinutes},'
+      '${offsetAt(DateTime(year, 7, 15)).inMinutes}';
 
   /// Updates the notification token in storage
   static Future<void> setNotificationToken(String token) async {

@@ -1,4 +1,5 @@
 import 'package:islam_app/domain/model/pray_timing.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_mob_adhan/adhan.dart';
 
@@ -136,16 +137,19 @@ class NotifyAdhanNotificationUsecase {
         prayTimingDateTimeModel.lastThirdOfTheNight.minute,
       );
 
+      // The times above are what a clock at the place shows. What gets planned
+      // is the real moment of each, with that day's own clock.
+      final clock = PlaceClock.current;
       prayTimingDateTimeModels.add(
         PrayTimingDateTimeModel(
-          fajir: fajirPrayTime,
-          sunrise: sunrisePrayTime,
-          dhuhr: dhuhrPrayTime,
-          asr: asrPrayTime,
-          maghrib: maghribPrayTime,
-          isha: ishaPrayTime,
-          middleOfTheNight: middleOfTheNightPrayTime,
-          lastThirdOfTheNight: lastThirdOfTheNightPrayTime,
+          fajir: clock.momentOf(fajirPrayTime),
+          sunrise: clock.momentOf(sunrisePrayTime),
+          dhuhr: clock.momentOf(dhuhrPrayTime),
+          asr: clock.momentOf(asrPrayTime),
+          maghrib: clock.momentOf(maghribPrayTime),
+          isha: clock.momentOf(ishaPrayTime),
+          middleOfTheNight: clock.momentOf(middleOfTheNightPrayTime),
+          lastThirdOfTheNight: clock.momentOf(lastThirdOfTheNightPrayTime),
         ),
       );
     }

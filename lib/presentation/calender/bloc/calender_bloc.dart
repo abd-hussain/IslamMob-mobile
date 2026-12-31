@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:islam_app/domain/model/calender.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
-import 'package:islam_app/domain/usecase/pray_manager/calendar_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 
 part 'calender_bloc.freezed.dart';
@@ -30,11 +30,11 @@ class CalenderBloc extends Bloc<CalenderEvent, CalenderState> {
   final PrayUsecase prayUsecase = PrayUsecase();
 
   /// The date and the UTC differences of the place.
-  final CalendarClock clock;
+  final PlaceClock clock;
 
   /// Creates a [CalenderBloc] with initial state and event handlers.
-  CalenderBloc({CalendarClock? clock})
-    : clock = clock ?? CalendarClock(),
+  CalenderBloc({PlaceClock? clock})
+    : clock = clock ?? PlaceClock.current,
       super(const CalenderState()) {
     on<_PrepareSalahTiming>(_prepareSalahTiming);
     on<_NextMonth>(_nextMonth);

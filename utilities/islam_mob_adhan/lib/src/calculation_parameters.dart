@@ -94,10 +94,12 @@ class CalculationParameters {
         return const NightPortions(1.0 / 7.0, 1.0 / 7.0);
 
       case HighLatitudeRule.twilightAngle:
-        if (ishaAngle == null) {
+        // With an Isha interval there is no Isha angle, and no need for one:
+        // only Fajr takes its share of the night.
+        if (ishaAngle == null && ishaInterval == 0) {
           throw const FormatException('Isha angle is not defined.');
         }
-        return NightPortions(fajrAngle / 60.0, ishaAngle! / 60.0);
+        return NightPortions(fajrAngle / 60.0, (ishaAngle ?? 0) / 60.0);
 
       default:
         throw const FormatException('Invalid high latitude rule.');

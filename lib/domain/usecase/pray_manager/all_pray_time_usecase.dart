@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/calender.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -71,9 +72,9 @@ class AllPrayTimeUsecase {
   /// - [fromDate]: The start date of the range (inclusive)
   /// - [toDate]: The end date of the range (inclusive)
   /// - [offsetOn]: The UTC difference of each day, where days can differ
-  ///   (summer time). Without it every day gets the repository's.
+  ///   (summer time). Without it the repository's.
   /// - [today]: The date at the place, for the today mark. Without it, the
-  ///   phone's.
+  ///   saved place's.
   ///
   /// Returns a [List<CalenderModel>] containing prayer times for each day in the range.
   ///
@@ -100,7 +101,8 @@ class AllPrayTimeUsecase {
     ) {
       final prayerTimes = PrayManagerRepository(
         coordinates: prayManager.coordinates,
-        utcOffset: offsetOn?.call(currentDate) ?? prayManager.utcOffset,
+        utcOffset: prayManager.utcOffset,
+        offsetOn: offsetOn ?? prayManager.offsetOn,
         calculationMethod: prayManager.calculationMethod,
         madhab: prayManager.madhab,
         highLatitudeRule: prayManager.highLatitudeRule,
@@ -135,7 +137,7 @@ class AllPrayTimeUsecase {
           dayName: DateFormat('EEEE').format(currentDate),
           dateHijri: DateFormat('MM/dd').format(currentDate),
           dateMilady: "${hijriDate.hMonth}/${hijriDate.hDay}",
-          isToday: _isSameDay(currentDate, today ?? DateTime.now()),
+          isToday: _isSameDay(currentDate, today ?? PlaceClock.current.now()),
         ),
       );
     }

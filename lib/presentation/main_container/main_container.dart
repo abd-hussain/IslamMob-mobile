@@ -9,6 +9,7 @@ import 'package:islam_app/presentation/main_container/widgets/bottom_navigation_
 import 'package:islam_app/presentation/main_container/widgets/tab_navigator.dart';
 import 'package:islam_app/shared_widgets/appbar/main_appbar.dart';
 import 'package:islam_app/shared_widgets/dialogs/version_update/version_dialog.dart';
+import 'package:islam_app/shared_widgets/refresh_place_on_open.dart';
 
 /// Main container widget that provides the app's primary navigation structure.
 ///
@@ -38,45 +39,51 @@ class _MainContainerState extends State<MainContainer> {
   @override
   Widget build(BuildContext context) {
     _checkApplicationVersion();
-    return BlocProvider(
-      create: (_) => locator<MainContainerBloc>(),
-      child: Scaffold(
-        backgroundColor: const Color(0xffF5F6F7),
-        resizeToAvoidBottomInset: false,
-        extendBody: true,
-        appBar: const MainCustomAppBar(),
-        body: SafeArea(
-          child: Stack(
-            children: [
-              ColoredBox(
-                color: const Color(0xffF5F6F7),
-                child: BlocBuilder<MainContainerBloc, MainContainerState>(
-                  buildWhen: (previous, current) =>
-                      previous.selectedIndex != current.selectedIndex,
-                  builder: (context, state) {
-                    return IndexedStack(
-                      index: state.selectedIndex,
-                      children: const [
-                        TabNavigator(initialRoute: RoutesConstants.homeScreen),
-                        TabNavigator(
-                          initialRoute: RoutesConstants.prayTimesScreen,
-                        ),
-                        TabNavigator(initialRoute: RoutesConstants.quranScreen),
-                        TabNavigator(
-                          initialRoute: RoutesConstants.settingsScreen,
-                        ),
-                      ],
-                    );
-                  },
+    return RefreshPlaceOnOpen(
+      child: BlocProvider(
+        create: (_) => locator<MainContainerBloc>(),
+        child: Scaffold(
+          backgroundColor: const Color(0xffF5F6F7),
+          resizeToAvoidBottomInset: false,
+          extendBody: true,
+          appBar: const MainCustomAppBar(),
+          body: SafeArea(
+            child: Stack(
+              children: [
+                ColoredBox(
+                  color: const Color(0xffF5F6F7),
+                  child: BlocBuilder<MainContainerBloc, MainContainerState>(
+                    buildWhen: (previous, current) =>
+                        previous.selectedIndex != current.selectedIndex,
+                    builder: (context, state) {
+                      return IndexedStack(
+                        index: state.selectedIndex,
+                        children: const [
+                          TabNavigator(
+                            initialRoute: RoutesConstants.homeScreen,
+                          ),
+                          TabNavigator(
+                            initialRoute: RoutesConstants.prayTimesScreen,
+                          ),
+                          TabNavigator(
+                            initialRoute: RoutesConstants.quranScreen,
+                          ),
+                          TabNavigator(
+                            initialRoute: RoutesConstants.settingsScreen,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const Positioned(
-                bottom: 0,
-                left: 4,
-                right: 4,
-                child: BottomNavigationBarView(),
-              ),
-            ],
+                const Positioned(
+                  bottom: 0,
+                  left: 4,
+                  right: 4,
+                  child: BottomNavigationBarView(),
+                ),
+              ],
+            ),
           ),
         ),
       ),

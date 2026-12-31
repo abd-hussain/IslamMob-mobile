@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
 
 part 'setup_account_bloc.freezed.dart';
@@ -31,6 +32,11 @@ class SetupAccountBloc extends Bloc<SetupAccountEvent, SetupAccountState> {
     on<_Setup>(_setup);
   }
 
+  /// The setup of the account. It runs once, on the first read: the last step
+  /// is drawn again when it closes, and a second run would write over what the
+  /// app has saved since.
+  late final Future<void> accountSetUp = _setUpAccount();
+
   /// Configures all Islamic account settings automatically.
   ///
   /// This method sets up essential Islamic configurations including:
@@ -41,11 +47,12 @@ class SetupAccountBloc extends Bloc<SetupAccountEvent, SetupAccountState> {
   ///
   /// The setup ensures Muslims receive accurate prayer times according
   /// to their geographical location and Islamic requirements.
-  Future<void> setupAccount() async {
+  Future<void> _setUpAccount() async {
     await SetupUserSettingUseCase.setupUTCOffset();
     await SetupUserSettingUseCase.setupMadhabByCountryCode();
     await SetupUserSettingUseCase.setupPrayCalculationMethod();
     await SetupUserSettingUseCase.setupHighLatitudeRule();
+    await CountryPraySettingsUseCase.followCountry();
   }
 
   FutureOr<void> _setup(_Setup event, Emitter<SetupAccountState> emit) async {

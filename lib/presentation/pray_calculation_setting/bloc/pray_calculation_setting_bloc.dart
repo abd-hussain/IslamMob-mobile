@@ -7,6 +7,7 @@ import 'package:islam_app/domain/sealed/high_latitude_method.dart';
 import 'package:islam_app/domain/sealed/madhab.dart';
 import 'package:islam_app/domain/sealed/pray_calculation_method.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
+import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -259,6 +260,13 @@ class PrayCalculationSettingBloc
     _SaveChanges event,
     Emitter<PrayCalculationSettingState> emit,
   ) async {
+    // What the user changes by hand stays when the country changes.
+    await CountryPraySettingsUseCase.rememberHandChoices(
+      calculationMethod: state.calculationMethod.toString(),
+      madhab: state.madhab.toString(),
+      highLatitude: state.hightLatitudeCaluclation.toString(),
+    );
+
     final saveMapping = {
       DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: state
           .timeZone
@@ -314,7 +322,23 @@ class PrayCalculationSettingBloc
     // Last: it waits for the network.
     await FirebaseAnalyticsRepository.logEvent(
       name: "PraySettingsSaved",
-      parameters: saveMapping,
+      parameters: statisticsOf(saveMapping),
     );
+  }
+
+  /// What the usage statistics are told about a save.
+  ///
+  /// The calculation method and the Asr school can show a person's religious
+  /// school, so they stay on the phone.
+  @visibleForTesting
+  static Map<String, String> statisticsOf(Map<String, String> saved) {
+    const private = {
+      DatabaseFieldPrayCalculationConstant.selectedCalculationMethod,
+      DatabaseFieldPrayCalculationConstant.selectedMadhab,
+    };
+    return {
+      for (final entry in saved.entries)
+        if (!private.contains(entry.key)) entry.key: entry.value,
+    };
   }
 }
