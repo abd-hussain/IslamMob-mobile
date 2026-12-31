@@ -24,6 +24,12 @@ class HajjOmrahTileView extends StatelessWidget {
   /// Whether the current language requires right-to-left text direction.
   final bool isRtlLanguage;
 
+  /// The pages of this guide that follow one another, in order.
+  final List<HajjOmrahData> steps;
+
+  /// Whether this is the Umrah guide.
+  final bool isOmrah;
+
   /// Creates a [HajjOmrahTileView] widget for pilgrimage guidance display.
   ///
   /// Parameters:
@@ -33,6 +39,8 @@ class HajjOmrahTileView extends StatelessWidget {
     super.key,
     required this.data,
     required this.isRtlLanguage,
+    this.steps = const [],
+    this.isOmrah = false,
   });
 
   @override
@@ -42,7 +50,12 @@ class HajjOmrahTileView extends StatelessWidget {
         Navigator.pushNamed(
           context,
           RoutesConstants.hajjOmrahDetailsScreen,
-          arguments: {'data': data, "isRtlLanguage": isRtlLanguage},
+          arguments: {
+            'data': data,
+            'isRtlLanguage': isRtlLanguage,
+            'steps': steps,
+            'isOmrah': isOmrah,
+          },
         );
       },
       child: Container(
@@ -74,6 +87,8 @@ class HajjOmrahTileView extends StatelessWidget {
                   child: CustomText(
                     title: isRtlLanguage ? data.title.ar : data.title.en,
                     textAlign: TextAlign.center,
+                    // A long topic name wraps instead of being cut.
+                    maxLines: null,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),

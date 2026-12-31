@@ -1544,6 +1544,20 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get omrahTitle => 'العمرة';
 
   @override
+  String get hajjOmrahNextStep => 'التالي';
+
+  @override
+  String get hajjOmrahPreviousStep => 'السابق';
+
+  @override
+  String get hajjOmrahBackTo => 'العودة إلى';
+
+  @override
+  String omrahStepPosition(int step, int total) {
+    return 'العمرة، $step من $total';
+  }
+
+  @override
   String get hajjDescription =>
       'يصلي إلى مكة المكرمة المسلمون كل يومٍ خمس مرات قاصدين المغفرة والتوبة، وراغبين في فضل الله تعالى وإحسانه، ويرجون عند زيارتها أن يلتمسوا خيرها وحب الله ورسوله -صلى الله عليه وسلم- لها؛ الذي قال: (واللَّه إنَّك لخير أرض الله، وأحب أرض الله إلى الله). وقد وضع الله فيها حرمة تصونها وتحفظها، وعظَّمها على ما سواها من البلاد والمساجد. قال -صلى الله عليه وسلم-: (إنَّ هذا البلد حرّمه الله يوم خلق السماوات والأرض، فهو حرام بحرمة الله إلى يوم القيامة)';
 
