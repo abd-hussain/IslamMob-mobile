@@ -6,6 +6,7 @@ import 'package:ionicons/ionicons.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
 import 'package:islam_app/domain/extensions/localization.dart';
 import 'package:islam_app/domain/usecase/load_file_from_document_usecase.dart';
+import 'package:islam_app/domain/usecase/quran_prints_usecase.dart';
 import 'package:islam_app/domain/usecase/quran_referances_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
@@ -270,8 +271,15 @@ class QuranBottomHelpBar extends StatelessWidget {
 
     if (file.existsSync() && context.mounted) {
       final bloc = context.read<QuranKareemBloc>();
+      final page = locator<QuranPrintsUsecase>().savedPage();
       bloc.add(QuranKareemEvent.updateReadPDFFile(filePath));
-      await bloc.pdfController?.loadDocument(PdfDocument.openFile(file.path));
+      // Without the page, the viewer opens at 1 and saves that over it.
+      await bloc.pdfController?.loadDocument(
+        PdfDocument.openFile(file.path),
+        initialPage: page,
+      );
+      // The header names the surah by the new copy's pages.
+      bloc.add(QuranKareemEvent.updatePageCount(page));
     } else {
       debugPrint("File does NOT exist at: ${file.path}");
     }

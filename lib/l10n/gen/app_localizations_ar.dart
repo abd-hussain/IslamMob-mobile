@@ -424,7 +424,61 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get quranpages => 'الصفحات';
 
   @override
-  String get quranprints => 'طبعات القرآن الكريم';
+  String get quranprints => 'المصاحف';
+
+  @override
+  String get quranPrintsReadingNow => 'تقرأ منه الآن';
+
+  @override
+  String get quranPrintsOnPhone => 'على هاتفك';
+
+  @override
+  String get quranPrintsToDownload => 'للتحميل';
+
+  @override
+  String get quranPrintsContinue => 'متابعة القراءة';
+
+  @override
+  String get quranPrintsYourCopy => 'مصحفك';
+
+  @override
+  String quranPrintsPlace(String surah, int page) {
+    return 'سورة $surah · صفحة $page';
+  }
+
+  @override
+  String quranPrintsPageOnly(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String quranPrintsSize(String size) {
+    return '$size ميغابايت';
+  }
+
+  @override
+  String quranPrintsSample(String name) {
+    return 'تكبير صورة الصفحة: $name';
+  }
+
+  @override
+  String get quranPrintsLoading => 'جاري تحميل قائمة المصاحف';
+
+  @override
+  String get quranPrintsNoneYet => 'لتتمكن من القراءة حمّل مصحفًا';
+
+  @override
+  String get quranPrintsOffline => 'لتحميل مصاحف أخرى اتصل بالإنترنت';
+
+  @override
+  String get quranPrintsServerError => 'تعذّر عرض المصاحف الآن. حاول بعد قليل.';
+
+  @override
+  String get quranPrintsDownloadFailed =>
+      'تعذّر التحميل. تحقق من الاتصال بالإنترنت.';
+
+  @override
+  String get quranPrintsTryAgain => 'إعادة المحاولة';
 
   @override
   String get close => 'إغلاق';

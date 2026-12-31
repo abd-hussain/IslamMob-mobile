@@ -424,7 +424,63 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranpages => 'Pages';
 
   @override
-  String get quranprints => 'Quran Prints';
+  String get quranprints => 'Mushafs';
+
+  @override
+  String get quranPrintsReadingNow => 'You are reading this one';
+
+  @override
+  String get quranPrintsOnPhone => 'On your phone';
+
+  @override
+  String get quranPrintsToDownload => 'To download';
+
+  @override
+  String get quranPrintsContinue => 'Continue reading';
+
+  @override
+  String get quranPrintsYourCopy => 'Your Mushaf';
+
+  @override
+  String quranPrintsPlace(String surah, int page) {
+    return 'Surah $surah · Page $page';
+  }
+
+  @override
+  String quranPrintsPageOnly(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String quranPrintsSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String quranPrintsSample(String name) {
+    return 'Enlarge the sample page: $name';
+  }
+
+  @override
+  String get quranPrintsLoading => 'Loading the list of Mushafs';
+
+  @override
+  String get quranPrintsNoneYet => 'Download a Mushaf to start reading';
+
+  @override
+  String get quranPrintsOffline =>
+      'Connect to the internet to download more Mushafs';
+
+  @override
+  String get quranPrintsServerError =>
+      'We can\'t show the Mushafs now. Try again soon.';
+
+  @override
+  String get quranPrintsDownloadFailed =>
+      'Download failed. Check your internet connection.';
+
+  @override
+  String get quranPrintsTryAgain => 'Try again';
 
   @override
   String get close => 'Close';
@@ -1149,10 +1205,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get qurancopytitle =>
-      'From this screen, you can download one or more copy of the Holy Quran to use it offline inside the application';
+      'From this screen, you can download one or more copies of the Holy Quran to use it offline inside the application';
 
   @override
-  String get skip => 'skip';
+  String get skip => 'Skip';
 
   @override
   String get openApp => 'Open App';
