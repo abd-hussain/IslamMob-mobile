@@ -20,6 +20,5 @@ void main() {
         'Prophet (ﷺ) said:';
 
     expect(narration.allMatches(texts), hasLength(2));
-    expect('the Prophet ﷺ (Marfu1)'.allMatches(texts), hasLength(2));
   });
 }

@@ -78,7 +78,9 @@ class _HisnAlMuslimWithCounterViewState
           borderRadius: BorderRadius.circular(8),
         ),
         child: InkWell(
-          onTap: _incrementCount,
+          onTap: widget.hisnAlMuslimDetailsModel.hasCounter
+              ? _incrementCount
+              : null,
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Stack(
@@ -156,6 +158,8 @@ class _HisnAlMuslimWithCounterViewState
       totalLength: widget.totalLength,
       index: widget.index,
       currentCount: widget.hisnAlMuslimDetailsModel.currentCount,
+      hasCounter: widget.hisnAlMuslimDetailsModel.hasCounter,
+      showsCount: widget.hisnAlMuslimDetailsModel.showsCount,
     );
   }
 

@@ -1,54 +1,60 @@
 # Hisn al-Muslim text corrections: done and not done
 
-State of `assets/json/hisn_al_muslim.json` on 30 December 2026. **Not finished.**
+State of `assets/json/hisn_al_muslim.json` on 31 December 2026, against the Islamic
+Reviewer's full list (`t1-islamic.md` of 30 December). The Reviewer still has to
+compare the file. Don't lock or promote these texts until then.
 
-The Islamic Reviewer's full correction list could not be opened by the developer who
-wrote this. Only words quoted in the handoffs and in the founder's decisions were
-available, so nothing below was written from memory.
+Entry numbers are those of the Reviewer's list, from before chapter 26 entry 9 was
+deleted (old entries 10 and 11 of chapter 26 are now 9 and 10).
 
-Entry numbers below are those from before this round. Chapter 26 entry 9 is now
-deleted, so **old entries 10, 11 and 12 of chapter 26 are now 9, 10 and 11.**
+## Done
 
-## Done in this round (the Reviewer should compare)
-
-No approved replacement text was available for these. Each one removes words the
-Reviewer or the founder called wrong, or puts back the one letter or name they said
-was missing.
-
-| Where | Before | After |
-|---|---|---|
-| 4, English source | `Al-Bukhari, Muslim, Abu Dawud, Ibn Majah, At-Tirmidhi.` | `Abu Dawud, Ibn Majah, At-Tirmidhi.` |
-| 8, Arabic source | `وزيادة بسم الله في أوله متفق عليه، أخرجها` | `وزيادة بسم الله في أوله أخرجها` |
-| 14, Arabic | `وَفِي  َصَرِيِ` | `وَفِي  بَصَرِيِ` |
-| 29 and 30, entry 10, Arabic source | `وأبو موقوف 4/321` | `وأبو داود موقوف 4/321` |
-| 112, English | `greets you, saying As-Salāmu 'alaykum,` and `greets you saying As-Salaamu 'alaykum,` | `greets you,` both times |
-| 26, entry 9 | the same dua as entry 8 | deleted |
-
-## Already in the file from earlier rounds
-
-Covered by tests: 3/1 and 29/5 «النُّشُورُ»; 13 «اللهِ»; 17 adhan dua; 19/2 pronunciation;
-24 «عِبَادِ اللهِ»; 25 «بَارَكْتَ»; 29 and 30 «وَمَلَائِكَتَكَ», «لَا إِلَهَ إِلَّا أَنْتَ», «بِرَحْمَتِكَ»,
-`Muslim 2692`, `ﷺ`; 29/7 and 30/8 «وَأَنَّ مُحَمَّدًا»; 31/14 «وَرَبَّ الأَرْضِ»; 66 number and
-saved favourites; 133 English meaning under the text; 136 last page.
-
-Changed earlier but not compared with the Reviewer's list: many chapter titles.
-
-## Not done
-
-| Where | What is missing |
+| Part of the list | What |
 |---|---|
-| 30, entries 4, 8, 9 | Evening wording in Arabic, English and Latin letters. The founder's decision quotes only «أمسينا وأمسى الملك لله»; a part change would mix morning and evening words. |
-| 14 | The Reviewer's full replacement of the dua. Only the letter is back. |
-| 27 | «وصححه الجامع» and the other source and meaning replacements. |
-| 29 and 30, «حَسْبِيَ اللهُ» | The founder's replacement text in both languages. The English still says "whatever he desires". |
-| 29, 30 and others | All grading notes. |
-| 31, entry 9 | English meaning. |
-| 55 | English title. |
-| 13, 44, 75 | Titles. |
-| 39 to 129 | Nearly all dua texts and sources, including 39, 40, 43, 48, 54, 56, 57, 59, 63, 91, 105, 106, 111, 115, 118, 123. Only 112 has a text change. |
-| 132, entries 1 and 6 | Corrections. |
-| 98, 100, 114 | Note with the hadith's wording. |
-| 112 | Note naming both views. |
-| 132/6, 133/12 | Note naming the views on the meaning. |
-| Prayer chapters | Removing the counters (which chapters is not known here) and the note «هذه صيغ واردة، ولا يلزم الجمع بينها» (no English). |
-| 132, 133 | Counters only on the two dhikr, without the hadith around them (which two, and where to cut, is not known here). |
+| 3. Titles | All, including 13, 44, 55 and 75 |
+| 4. Quran texts | All, copied by script from the list's table. No Tanzil file is on this Mac |
+| 3, new entry 4 | آل عمران 190–200, with its source |
+| 5. Corrections by chapter | Every row, chapters 3 to 135, including 30/4, 30/8 and 30/9 in Arabic, English and Latin letters, «حَسْبِيَ اللهُ», 31/9 English and the chapter 27 sources |
+| 6. Counters | No counter in 18 to 26, 29/1 and 30/1. Count 1 in 132/1, 2, 6. 133/1 and 133/2 count the dhikr only; the hadith stands above it |
+| 7. Wordings note | Every entry of 18, 19, 21, 22, 23, 25, 26 |
+| 7. Latin-letters note | 27/5 and 27/6 |
+| 8. Notes under single texts | All, each starting «ملاحظة من إسلام موب:» / "Note from IslamMob:" |
+| 9. Table B, corrections only | Empty first line removed from 7, 9 and 10; repeated explanation removed from 77 |
+| 11. Checks | All nine are tests (`test/domain/usecase/hisn_al_muslim_checks_test.dart`) |
+
+Kept: saved favourites, rain as chapter 66, the deletion in chapter 26, the last page.
+
+## Chapter 27, entries changed
+
+| Entry | Change |
+|---|---|
+| 2 | English meaning of the last sentence |
+| 4 | Latin letters; both sources, with the meaning of the hadith |
+| 5 | البسملة and the three surahs; how often, in both languages; both sources; Latin-letters note |
+| 6 | آية الكرسي; both sources, now with «صحيح الجامع» and the gradings; Latin-letters note |
+| 7 | Both sources |
+| 8 | English opening mark; both sources |
+
+## Not done, on purpose
+
+| Where | Why |
+|---|---|
+| "His Throne" in 27/6, 29/2, 30/2, 31/5 | Waits for a scholar |
+| Grading note on 29/19 and 30/19 | Not verified |
+| 7, the note under the list of groups and the next-chapter line | There are no groups and no next-chapter line in the app yet |
+| 9, splitting lines into dua, source, virtue | Belongs to the screen's redesign |
+| Azkar after prayer screen | Another screen, not part of this work |
+
+## For the Reviewer to decide while comparing
+
+- «(1:1)» stands after البسملة exactly as the list has it, and so shows on screen in
+  27, 29, 30 and 31. Should it stay?
+- 27/5 and 27/6: Arabic readers also see the Latin-letters note, though the Arabic
+  screen shows no Latin letters. Keep it there, or show it in English only?
+- 133/1 and 133/2: the English meaning under the dhikr is the sentence cut from the
+  entry's earlier English text.
+- 19/1 and 21/1 have "three times" only in English. Arabic readers see «التكرار : (3)»
+  and no counter.
+- 31/8 has no Arabic first source line (its pronunciation moved to the English one),
+  and the new second source in 88 has no English. Each leaves an empty line in one
+  language.

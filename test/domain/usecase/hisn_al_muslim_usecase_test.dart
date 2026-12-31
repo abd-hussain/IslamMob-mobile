@@ -17,6 +17,15 @@ Future<void> _start([Map<String, Object> stored = const {}]) async {
   );
 }
 
+/// The file does not always store two marks on one letter in the same order,
+/// and the stretching line changes no word: compare without both.
+String plain(String text) => text
+    .replaceAll('\u0640', '')
+    .replaceAllMapped(
+      RegExp('[\u064B-\u0652]{2,}'),
+      (marks) => (marks[0]!.split('')..sort()).join(),
+    );
+
 /// What a phone holds after saving chapters in version 2.1.0.
 Map<String, Object> _saved(List<int> ids) => {_favorites: jsonEncode(ids)};
 
@@ -109,9 +118,9 @@ void main() {
 
     test('Arabic wording and vowel marks', () {
       expect(arabic(13), contains('وَعَلَى اللهِ رَبِّنَا تَوَكَّلْنَا'));
-      expect(arabic(17), contains('وأن محمدًا عبده'));
-      expect(arabic(17), contains('وبمحمدٍ رسولًا'));
-      expect(arabic(17), contains('وابعثه مقاماً'));
+      expect(plain(arabic(17)), contains(plain('وَأَنَّ مُحَمَّدًا عبده')));
+      expect(plain(arabic(17)), contains(plain('وَبِمُحَمَّدٍ رَسُولًا')));
+      expect(plain(arabic(17)), contains(plain('وَابْعَثْهُ مقاماً')));
       expect(arabic(24), contains('عِبَادِ اللهِ'));
       expect('بَارَكْتَ'.allMatches(arabic(25)), hasLength(2));
       for (final id in [29, 30]) {
@@ -121,15 +130,6 @@ void main() {
         expect(arabic(id), contains('بِمَا شَاءَ '), reason: 'chapter $id');
       }
     });
-
-    /// The file does not always store two marks on one letter in the same
-    /// order, and the stretching line changes no word: compare without both.
-    String plain(String text) => text
-        .replaceAll('\u0640', '')
-        .replaceAllMapped(
-          RegExp('[\u064B-\u0652]{2,}'),
-          (marks) => (marks[0]!.split('')..sort()).join(),
-        );
 
     String page(int chapter, int number) =>
         plain(pages(chapter)[number - 1].description.ar);
@@ -153,7 +153,7 @@ void main() {
       }
       expect(
         page(31, 14),
-        contains(plain('السَّبْعِ وَرَبَّ الأَرْضِ وَرَبَّ العَرْشِ')),
+        contains(plain('السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ العَرْشِ')),
       );
     });
 
@@ -172,7 +172,12 @@ void main() {
       final prostrating = pages(21)[1];
 
       expect(plain(bowing.description.ar), contains(plain('سُبْـحانَكَ')));
-      expect(bowing.references.first.en, prostrating.references.first.en);
+      // The two duas are the same words; their rows differ in a comma.
+      String words(String text) => text.replaceAll(RegExp('[,.]'), '');
+      expect(
+        words(bowing.references.first.en),
+        words(prostrating.references.first.en),
+      );
     });
 
     test('the last page in English says what the texts are', () {
@@ -208,7 +213,11 @@ void main() {
 
     test('no broken characters are left', () {
       for (final id in [29, 30]) {
-        expect(arabic(id), contains('أُشْـهِدُك'), reason: 'chapter $id');
+        expect(
+          plain(arabic(id)),
+          contains(plain('أُشْهِدُكَ')),
+          reason: 'chapter $id',
+        );
         // A fatha and a damma can't sit on the same letter.
         expect(arabic(id), isNot(contains('\u064E\u064F')));
         expect(english(id), isNot(contains('«fe')), reason: 'chapter $id');
@@ -223,23 +232,24 @@ void main() {
       }
     });
 
-    // Pages 4, 8 and 9 of the evening chapter still wait for the Islamic
-    // Reviewer's words, so they are not covered here.
-    test('the evening pages that have evening wording keep it', () {
-      expect(page(30, 5), contains('بك أمسينا وبك أصبحنا'));
-      expect(page(30, 16), startsWith(plain('أَمْسَيْـنا وَأَمْسـى')));
-      expect(page(30, 17), startsWith(plain('أَمْسَـينا')));
+    test('the evening pages keep evening wording', () {
+      expect(page(30, 5), contains(plain('بك أمسينا وبك أصبحنا')));
+      expect(page(30, 16), startsWith(plain('أَمْسَيْنَا وَأَمْسَى')));
+      expect(page(30, 17), startsWith(plain('أَمْسَينا')));
     });
 
     test('chapters 4 and 8 make no false claim about their sources', () {
       expect(english(4), isNot(contains('Bukhari')));
-      expect(english(4), contains('Abu Dawud, Ibn Majah, At-Tirmidhi.'));
+      expect(english(4), contains('Abu Dawud, At-Tirmidhi and Ibn Majah.'));
 
       final sources = (chapters[8]!.details as HisnAlMuslimModelStateText)
           .referance
           .map((reference) => reference.ar)
           .join('\n');
-      expect(sources, contains('وزيادة بسم الله في أوله أخرجها'));
+      expect(
+        plain(sources),
+        contains(plain('وَزِيَادَةُ بِسْمِ اللهِ فِي أَوَّلِهِ أَخْرَجَهَا')),
+      );
       expect(sources, isNot(contains('متفق عليه')));
     });
 
@@ -251,7 +261,11 @@ void main() {
       for (final id in [29, 30]) {
         final sources = pages(id)[9].references.map((reference) => reference.ar);
 
-        expect(sources.join(), contains('وأبو داود موقوف'), reason: '$id');
+        expect(
+          sources.join(),
+          contains('أخرجه أبو داود (5081) موقوفًا'),
+          reason: '$id',
+        );
       }
     });
 
@@ -266,7 +280,11 @@ void main() {
       final entry =
           (chapters[112]!.details as HisnAlMuslimModelStateText).list.single;
 
-      expect(entry.en, startsWith('If one of the People of the Scripture'));
+      expect(
+        entry.en,
+        'When the People of the Book greet you, say: '
+        'Wa `alaykum (and upon you).',
+      );
       expect(entry.en, isNot(contains('As-Sal')));
     });
 
@@ -275,8 +293,11 @@ void main() {
         final page = pages(133)[number - 1];
 
         expect(page.description.en.split('\n\n'), hasLength(2));
-        expect(page.references, hasLength(1), reason: 'entry $number');
-        expect(page.references.single.ar, isNotEmpty, reason: 'entry $number');
+        // The source is still the first line; any other is our note.
+        expect(page.references.first.ar, isNotEmpty, reason: 'entry $number');
+        for (final note in page.references.skip(1)) {
+          expect(note.ar, startsWith('ملاحظة من إسلام موب:'));
+        }
       }
     });
   });

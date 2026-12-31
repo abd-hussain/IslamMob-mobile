@@ -116,6 +116,7 @@ class HisnAlMuslimUseCase {
           .map((e) => _parseMultiLanguageString(e as Map<String, dynamic>))
           .toList(),
       readCount: (json['readCount'] as int?) ?? 1,
+      hasCounter: (json['hasCounter'] as bool?) ?? true,
     );
   }
 
