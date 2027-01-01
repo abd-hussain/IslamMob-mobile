@@ -6,7 +6,7 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:internet_connection_checkup/internet_connection_checkup.dart';
-import 'package:islam_app/domain/usecase/referral_usecase.dart';
+import 'package:islam_app/domain/usecase/install_link_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -41,8 +41,9 @@ class MyAppBloc {
     await Future.wait([setupLocator()]);
 
     // Before any screen saves anything, so a new install is told apart from an
-    // update. It notes that at once; nothing waits for the network.
-    unawaited(ReferralUseCase().onAppStart());
+    // update. It notes that at once; nothing waits for the network. A new
+    // install then asks which invite link brought it.
+    unawaited(InstallLinkUseCase().atAppStart());
 
     _initializeTimeZones();
 

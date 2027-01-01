@@ -91,7 +91,7 @@ class ReferralUseCase {
   /// when the app was already on the phone.
   Future<void> codeArrived(String codeOrLink) async {
     try {
-      final String? code = _codeIn(codeOrLink);
+      final String? code = codeIn(codeOrLink);
       if (code == null || !_mayBeCounted) return;
       await _preferences.saveMultiValue(
         data: {
@@ -105,6 +105,23 @@ class ReferralUseCase {
       // Nothing waits for this, and the user sees nothing.
     }
   }
+
+  /// True while this install may still be told which friend's link brought it,
+  /// and this build has a server to tell.
+  bool get awaitsInstallLink {
+    try {
+      return _base != null && _mayBeCounted;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The link that brought the install is known, with a friend's code or
+  /// without one: no other code is taken after this.
+  Future<void> closeInstall() => _preferences.setValue(
+    key: DatabaseFieldReferralConstant.closed,
+    value: true,
+  );
 
   /// The user's own invitation. The saved one is given at once, and the server
   /// is asked in the background, for next time. Only with nothing saved yet is
@@ -283,7 +300,7 @@ class ReferralUseCase {
   }
 
   /// The code in [text], which is a code or a link with `?c=`.
-  static String? _codeIn(String text) {
+  static String? codeIn(String text) {
     String code = text.trim();
     if (code.contains('://')) {
       code = Uri.tryParse(code)?.queryParameters['c'] ?? '';

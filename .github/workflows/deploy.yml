@@ -83,6 +83,10 @@ jobs:
           echo "$ANDROID_KEY_CONTENT" | base64 --decode > android/androidkeystore.jks
 
       - name: Build
+        env:
+          # Each app has its own server; one app never gets the other's: docs/invite-links.md.
+          ISLAMMOB_SERVER_URL: ${{ env.FLAVOR == 'prod' && vars.PROD_SERVER_URL || env.FLAVOR == 'dev' && vars.DEV_SERVER_URL || '' }}
+          APPSFLYER_KEY: ${{ secrets.APPSFLYER_KEY }}
         run: make build-android
 
       - name: Check which app was built
@@ -173,6 +177,10 @@ jobs:
           APPSTORE_CONNECT: ${{ secrets.APPSTORE_CONNECT }}
           MATCH_PASSWORD: ${{ secrets.IOS_MATCH_PASSWORD }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.GIT_BASIC_AUTHORIZATION }}
+          ISLAMMOB_SERVER_URL: ${{ env.FLAVOR == 'prod' && vars.PROD_SERVER_URL || env.FLAVOR == 'dev' && vars.DEV_SERVER_URL || '' }}
+          APPSFLYER_KEY: ${{ secrets.APPSFLYER_KEY }}
+          # Only the testers' app: the number of the app in the stores is in the code.
+          APPSFLYER_IOS_APP_ID: ${{ vars.DEV_IOS_APP_ID }}
         run: |
           set -euo pipefail
           for NAME in APPSTORE_CONNECT MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION; do [ -n "${!NAME}" ] || { echo "::error::The secret for $NAME is missing."; exit 1; }; done

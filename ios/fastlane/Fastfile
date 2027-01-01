@@ -38,6 +38,11 @@ platform :ios do
     File.expand_path("../app_store_connect.json", __dir__)
   end
 
+  # What a build is told, from the environment. Empty leaves that part off: docs/invite-links.md.
+  def dart_defines
+    %w[ISLAMMOB_SERVER_URL APPSFLYER_KEY APPSFLYER_IOS_APP_ID].map { |name| "--dart-define=#{name}=#{ENV[name]}" }
+  end
+
   # Said before anything is built: a new certificate must not be made when it can't be saved or used.
   def check_testers_app!
     Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(app_store_key)
@@ -51,7 +56,7 @@ platform :ios do
     check_testers_app! if app[:scheme] == "dev"
     set_full_version()
     # Flutter writes which app it is, and its version, before Xcode builds it.
-    Dir.chdir(File.expand_path("../..", __dir__)) { sh("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *app[:flutter]) }
+    Dir.chdir(File.expand_path("../..", __dir__)) { sh("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *app[:flutter], *dart_defines) }
     setup_ci if is_ci
     cocoapods(clean_install: is_ci)
 

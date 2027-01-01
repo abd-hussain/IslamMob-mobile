@@ -7,6 +7,8 @@
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
 -keep class com.google.firebase.** { *; }
+# Invite links: the release build must not shrink AppsFlyer away.
+-keep class com.appsflyer.** { *; }
 -keepattributes Annotation
 -dontwarn io.flutter.embedding.**
 
