@@ -1567,6 +1567,9 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get invite_friends => 'اضافة الاصدقاء';
 
   @override
+  String get your_invite_link => 'رابط دعوتك';
+
+  @override
   String get no_contacts_to_show => 'لا يوجد اسماء لعرضها';
 
   @override

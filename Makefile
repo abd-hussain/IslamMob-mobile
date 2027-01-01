@@ -3,11 +3,15 @@ FLAVOR ?= prod
 FLUTTER ?= flutter
 export FLAVOR
 
+# What a build is told, from the environment. Empty leaves that part off: docs/invite-links.md.
+# "$$" keeps the values out of the printed command.
+DART_DEFINES = --dart-define=ISLAMMOB_SERVER_URL="$$ISLAMMOB_SERVER_URL" --dart-define=APPSFLYER_KEY="$$APPSFLYER_KEY" --dart-define=APPSFLYER_IOS_APP_ID="$$APPSFLYER_IOS_APP_ID"
+
 build-android:
 	@echo "╠ Updating build number with current date (unified format)..."
 	./scripts/update_build_date.sh
 	@echo "╠ Building the $(FLAVOR) AAB with Flutter..."
-	$(FLUTTER) build appbundle --release --flavor $(FLAVOR)
+	$(FLUTTER) build appbundle --release --flavor $(FLAVOR) $(DART_DEFINES)
 
 upload-android:
 	cd android && bundle install

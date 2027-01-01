@@ -22,7 +22,8 @@ void main() {
       expect(link.pathSegments, contains('id${AppConstant.iOSAppId}'));
     });
 
-    test('are used by the two invitations and nowhere else', () {
+    // Both invitations take their links from `InviteFriendUsecase.links`.
+    test('are used by the invitation message and nowhere else', () {
       final Set<String> files = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
@@ -33,7 +34,6 @@ void main() {
 
       expect(files, {
         'lib/domain/constants/app_constant.dart',
-        'lib/presentation/contacts/contacts_screen.dart',
         'lib/domain/usecase/invite_friend_usecase.dart',
       });
     });

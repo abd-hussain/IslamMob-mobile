@@ -3089,6 +3089,12 @@ abstract class IslamMobLocalizations {
   /// **'Invite Friends'**
   String get invite_friends;
 
+  /// No description provided for @your_invite_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite link'**
+  String get your_invite_link;
+
   /// No description provided for @no_contacts_to_show.
   ///
   /// In en, this message translates to:
