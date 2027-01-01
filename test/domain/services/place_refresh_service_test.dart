@@ -107,9 +107,12 @@ void main() {
       expect(savedValue(_city, ''), 'Makkah');
       expect(savedValue<double>(_latitude, 0), makkahPosition.latitude);
       expect(savedValue(_method, ''), _ummAlQura);
+      final makkah = PrayUsecase().getAllPrayTimeAsDateTimeForToday();
+      expect(makkah.dhuhr, isNot(ammanDhuhr));
+      // Umm al-Qura's Isha outside Ramadan: 90 minutes after Maghrib.
       expect(
-        PrayUsecase().getAllPrayTimeAsDateTimeForToday().dhuhr,
-        isNot(ammanDhuhr),
+        makkah.isha.difference(makkah.maghrib),
+        const Duration(minutes: 90),
       );
       expect(timesToldToReload(), 1);
     });

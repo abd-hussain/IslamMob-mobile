@@ -9,6 +9,7 @@ import 'package:islam_app/presentation/home_tab/bloc/home_tab_bloc.dart';
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/salah_timer_view.dart';
 import 'package:islam_app/presentation/main_container/bloc/main_container_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 
 class NextSalahView extends StatefulWidget {
   final SalahTimeState salahType;
@@ -66,6 +67,8 @@ class _NextSalahViewState extends State<NextSalahView> {
                           _buildMeladyDate(),
                         ],
                       ),
+                      // Starts where the Hijri date starts, in both languages.
+                      const HijriCalendarLabel(fontSize: 11),
                       const SizedBox(height: 8),
                       _buildNextSalahInfo(context, widget.salahType),
                       const SizedBox(height: 8),
@@ -88,6 +91,12 @@ class _NextSalahViewState extends State<NextSalahView> {
                   Expanded(flex: 2, child: _buildSalahImage(widget.salahType)),
                 ],
               ),
+              // Across the whole card: in the narrow column above it would be
+              // one long line.
+              const HijriNightNote(),
+              HijriMonthStartNote.forDays([
+                timingUsecase.getHijriDateWithDayOffset(dayOffset: 0),
+              ]),
               const Divider(color: Colors.white),
               InkWell(
                 onTap: () {
@@ -197,6 +206,7 @@ class _NextSalahViewState extends State<NextSalahView> {
   Widget _buildHijriDate() {
     final hijriDate = timingUsecase.formatHijriDate(
       timingUsecase.getHijriDateWithDayOffset(dayOffset: 0),
+      IslamMobLocalizations.of(context),
     );
     return CustomText(
       title: hijriDate,

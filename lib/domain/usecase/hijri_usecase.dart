@@ -66,8 +66,9 @@ class HijriUsecase {
   /// print('Current Islamic month: $currentMonth'); // e.g., "Ramadan"
   /// ```
   static String getThisMonthHijriDateName() {
-    final hijriDate = HijriCalendar.fromDate(PlaceClock.current.now());
-    return hijriDate.getLongMonthName();
+    return getHijriDateForThisDate(
+      PlaceClock.current.now(),
+    ).getLongMonthName();
   }
 
   /// Converts a Gregorian date to its corresponding Hijri date.
@@ -84,6 +85,11 @@ class HijriUsecase {
   ///
   /// Returns a [HijriCalendar] object representing the equivalent Islamic date.
   ///
+  /// Every screen takes its Hijri date from here, so Home, Prayer times and the
+  /// calendar always agree. It is the Umm al-Qura date of [date]'s calendar day,
+  /// and the screens name that calendar (`HijriCalendarLabel`). Prayer time
+  /// rules, such as Isha in Ramadan, must not depend on this method.
+  ///
   /// Example:
   /// ```dart
   /// final gregorianDate = DateTime(2024, 3, 15);
@@ -91,7 +97,7 @@ class HijriUsecase {
   /// print('Hijri date: ${hijriDate.hDay}/${hijriDate.hMonth}/${hijriDate.hYear}');
   /// ```
   static HijriCalendar getHijriDateForThisDate(DateTime date) {
-    return HijriCalendar.fromDate(date);
+    return HijriCalendar.fromDate(calendarDay(date));
   }
 
   /// Creates a Hijri date object from a month name.
@@ -112,7 +118,7 @@ class HijriUsecase {
   /// // Returns Hijri date for Ramadan in the current Islamic year
   /// ```
   static HijriCalendar getHijriDateFromMonthName(String monthName) {
-    final hijriDateNow = HijriCalendar.fromDate(PlaceClock.current.now());
+    final hijriDateNow = getHijriDateForThisDate(PlaceClock.current.now());
     hijriDateNow.hMonth = getMonthNames().indexOf(monthName) + 1;
     return hijriDateNow;
   }

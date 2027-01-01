@@ -728,7 +728,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get locationDataDisclosure =>
-      'جمع واستخدام بيانات الموقع: يجمع هذا التطبيق ويستخدم بيانات موقعك الدقيقة (إحداثيات GPS ومعلومات العنوان) للأغراض التالية: 1) حساب مواقيت الصلاة الإسلامية الدقيقة بناءً على موقعك الجغرافي، 2) تحديد اتجاه القبلة الصحيح للصلاة، 3) توفير معلومات التقويم الإسلامي الخاصة بالموقع. يتم تخزين بيانات موقعك محلياً على جهازك ولا يتم مشاركتها مع أطراف ثالثة. هذا الجمع للبيانات ضروري لوظائف العبادة الإسلامية الأساسية للتطبيق.';
+      'يستخدم إسلام موب موقعك الدقيق لحساب مواقيت الصلاة ومعرفة بلدك. ولمعرفة اسم مدينتك وبلدك، تُرسل إحداثياتك إلى خدمة العناوين في هاتفك (من Apple أو Google غالبًا). ويُحفظ موقعك وعنوانك في هاتفك، ولا نرسلهما إلى خوادمنا. ويمكنك بدلًا من ذلك اختيار مكانك يدويًا، لكن إعلانات Google وإحصاءاتها قد تعرف موقعك التقريبي في الحالتين.';
 
   @override
   String get termstitle5 => '5. الملكية الفكرية';
@@ -826,7 +826,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get mawaqeetalsalahdetails =>
-      'يحتاج هذا التطبيق إلى الوصول إلى موقعك لتوفير مواقيت الصلاة الإسلامية الدقيقة واتجاه القبلة. نجمع إحداثيات GPS ومعلومات العنوان الخاصة بك، والتي يتم تخزينها محلياً على جهازك لحساب مواقيت الصلاة.';
+      'نستخدم موقعك لحساب مواقيت الصلاة، ونرسل إحداثياتك إلى خدمة العناوين في هاتفك (من Apple أو Google غالبًا) لمعرفة مدينتك وبلدك. ويمكنك اختيار مكانك يدويًا.';
 
   @override
   String get mawaqeetalsalahdetails2 => 'يمكنك تغير ذلك لاحقاً من الاعدادات';
@@ -835,12 +835,11 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get allowgetlocation => 'السماح بالحصول على موقعك';
 
   @override
-  String get whyyoushouldallowlocation =>
-      'لماذا يجب عليك السماح بالحصول على موقعك؟';
+  String get whyyoushouldallowlocation => 'لماذا نطلب موقعك؟';
 
   @override
   String get whyyoushouldallowlocationdetails =>
-      'الوصول إلى الموقع مطلوب لـ: 1) حساب مواقيت الصلاة الدقيقة بناءً على موقعك الجغرافي، 2) تحديد اتجاه القبلة الصحيح للصلاة، 3) توفير معلومات التقويم الإسلامي الخاصة بالموقع. يتم جمع بيانات موقعك وتخزينها محلياً واستخدامها فقط لأغراض العبادة الإسلامية هذه.';
+      'نستخدم موقعك لحساب مواقيت الصلاة، ونرسل إحداثياتك إلى خدمة العناوين في هاتفك (من Apple أو Google غالبًا) لمعرفة مدينتك وبلدك. ويمكنك اختيار مكانك يدويًا.';
 
   @override
   String get nolocationPermissionButton => 'تفعيل من الاعدادات';
@@ -1156,6 +1155,20 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get date => 'التاريخ';
 
   @override
+  String get ummAlQuraCalendar => 'تقويم أم القرى';
+
+  @override
+  String get hijriDatesFollowUmmAlQura => 'التاريخ الهجري حسب تقويم أم القرى';
+
+  @override
+  String get hijriNightNote =>
+      'الأصل أن الليلة تتبع اليوم الذي بعدها وتبدأ من غروب الشمس، أما التاريخ هنا فيتغيّر الساعة 12 ليلًا';
+
+  @override
+  String get hijriMonthStartNote =>
+      'بداية الشهر هنا محسوبة، والمعتمد ما تعلنه الجهة الرسمية في بلدك';
+
+  @override
   String get hijriMonth1 => 'محرم';
 
   @override
@@ -1354,7 +1367,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get allowLocationDetails =>
-      'يجمع هذا التطبيق ويستخدم بيانات موقعك الدقيقة (إحداثيات GPS ومعلومات العنوان) لتوفير مواقيت الصلاة الإسلامية الدقيقة واتجاه القبلة. يتم تخزين بيانات موقعك محلياً على جهازك وهي ضرورية لحساب مواقيت الصلاة بناءً على موقعك الجغرافي. لا يتم مشاركة هذه البيانات مع أطراف ثالثة وتستخدم فقط لأغراض العبادة الإسلامية.';
+      'يستخدم إسلام موب موقعك الدقيق لحساب مواقيت الصلاة ومعرفة بلدك. ولمعرفة اسم مدينتك وبلدك، تُرسل إحداثياتك إلى خدمة العناوين في هاتفك (من Apple أو Google غالبًا). ويُحفظ موقعك وعنوانك في هاتفك، ولا نرسلهما إلى خوادمنا. ويمكنك بدلًا من ذلك اختيار مكانك يدويًا، لكن إعلانات Google وإحصاءاتها قد تعرف موقعك التقريبي في الحالتين.';
 
   @override
   String get changeLocationSettings => 'تغيير الموقع';
@@ -1379,7 +1392,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get selectLocationManuallyDetails =>
-      'نظرًا لأنك لا تريد السماح بالموقع، فسنستخدم الموقع الذي ستحدده هنا، يرجى ملاحظة أن الأذان والتاريخ قد يكونان خاطئين وهذا يحدث لأنك تحدد ذلك يدويًا';
+      'سنحسب مواقيت الصلاة للمكان الذي تختاره هنا، وقد تختلف عن مواقيت مدينتك، فقارنها بمواقيت الجهة الدينية الرسمية التي تتبعها';
 
   @override
   String get choose => 'اختر';
@@ -1937,37 +1950,28 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get location_privecy_title => 'جمع بيانات الموقع';
 
   @override
-  String get location_not_now => 'ليس الآن';
+  String get location_not_now => 'اختيار المكان يدويًا';
 
   @override
   String get location_why_location => 'لماذا نحتاج إلى موقعك:';
 
   @override
-  String get location_desc_one =>
-      'أوقات الصلاة الدقيقة: تختلف أوقات الصلاة الإسلامية حسب الموقع';
+  String get location_desc_one => 'مواقيت الصلاة: تختلف من مكان إلى آخر';
 
   @override
-  String get location_desc_two =>
-      'اتجاه القبلة: إيجاد الاتجاه الصحيح لمكة المكرمة';
-
-  @override
-  String get location_desc_three =>
-      'التقويم الإسلامي: التواريخ الإسلامية الخاصة بالموقع';
-
-  @override
-  String get privacy_protected => 'خصوصيتك محمية:';
+  String get privacy_protected => 'ماذا يحدث لموقعك:';
 
   @override
   String get privacy_protected_desc_one =>
-      'البيانات المخزنة محليًا على جهازك فقط';
+      'يُحفظ موقعك وعنوانك في هاتفك، ولا نرسلهما إلى خوادمنا';
 
   @override
   String get privacy_protected_desc_two =>
-      'لا تتم مشاركة البيانات مع أطراف ثالثة';
+      'تُرسل إحداثياتك إلى خدمة العناوين في هاتفك لمعرفة مدينتك وبلدك';
 
   @override
   String get privacy_protected_desc_three =>
-      'يستخدم فقط لأغراض العبادة الإسلامية';
+      'قد تعرف إعلانات Google وإحصاءاتها موقعك التقريبي';
 
   @override
   String get allow_location => 'السماح بالموقع';

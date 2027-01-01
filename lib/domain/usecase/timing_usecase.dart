@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:islam_app/domain/services/place_clock.dart';
+import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 
 /// Use case for managing time-related operations and formatting in the Islam Mob app.
@@ -25,6 +26,15 @@ import 'package:islam_app/l10n/gen/app_localizations.dart';
 /// This ensures accurate time representation for Islamic religious practices
 /// while maintaining user-friendly formatting and international accessibility.
 class TimingUseCase {
+  /// The current moment.
+  final DateTime Function() _now;
+
+  /// [now] is the clock of the saved place unless a test gives another. A city
+  /// picked from the list can be on another date than the phone.
+  TimingUseCase({DateTime Function()? now}) : _now = now ?? _placeNow;
+
+  static DateTime _placeNow() => PlaceClock.current.now();
+
   /// Returns the appropriate image path based on the current time.
   String getCurrentImageForTime() {
     final currentHour = DateTime.now().hour;
@@ -52,17 +62,24 @@ class TimingUseCase {
   /// ```
   String formatDate(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
 
-  /// Formats a [HijriCalendar] object to `dd/MM/yyyy`.
-  String formatHijriDate(HijriCalendar date) => date.toFormat("dd/MM/yyyy");
+  /// A Hijri date with its month's name, such as `20 Rajab 1448`.
+  String formatHijriDate(
+    HijriCalendar date,
+    IslamMobLocalizations localizations,
+  ) {
+    final month = HijriUsecase.localizedMonthName(localizations, date.hMonth);
+    return '${date.hDay} $month ${date.hYear}';
+  }
 
-  /// The date [dayOffset] days from today at the saved place. A city picked
-  /// from the list can be on another date than the phone.
+  /// The calendar day [dayOffset] days from today at the saved place.
   DateTime getDateWithDayOffset({required int dayOffset}) =>
-      PlaceClock.current.now().add(Duration(days: dayOffset));
+      HijriUsecase.calendarDay(_now(), dayOffset: dayOffset);
 
-  /// The Hijri date of [getDateWithDayOffset].
+  /// The Hijri date of the calendar day [dayOffset] days from today.
   HijriCalendar getHijriDateWithDayOffset({required int dayOffset}) =>
-      HijriCalendar.fromDate(getDateWithDayOffset(dayOffset: dayOffset));
+      HijriUsecase.getHijriDateForThisDate(
+        getDateWithDayOffset(dayOffset: dayOffset),
+      );
 
   /// Gets the localized name of the day for a given [date].
   String getDayName({required BuildContext context, required DateTime date}) =>

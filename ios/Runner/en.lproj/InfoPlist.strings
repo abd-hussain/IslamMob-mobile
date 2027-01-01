@@ -1,0 +1,4 @@
+/* The iPhone's location request. Keep it the same as in Info.plist. */
+"NSLocationWhenInUseUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";
+"NSLocationAlwaysUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";

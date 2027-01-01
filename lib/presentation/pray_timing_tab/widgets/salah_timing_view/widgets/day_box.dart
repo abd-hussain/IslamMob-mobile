@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:islam_app/domain/usecase/salah_box_usecase.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 import 'package:preferences/preferences.dart';
 
 class DayBox extends StatelessWidget {
@@ -44,7 +46,7 @@ class DayBox extends StatelessWidget {
             _buildDivider(),
             _buildDayDetails(context, dayOffset),
             _buildDivider(),
-            _buildHijriDate(dayOffset),
+            _buildHijriDate(context, dayOffset),
             _buildArrowIcon(
               isForward: languageCode != "ar",
               onPressed: onArrowPreviousPressed,
@@ -88,16 +90,25 @@ class DayBox extends StatelessWidget {
   }
 
   /// Builds the Hijri date display.
-  Widget _buildHijriDate(int dayOffset) {
+  Widget _buildHijriDate(BuildContext context, int dayOffset) {
     final hijriDate = timingUsecase.formatHijriDate(
       timingUsecase.getHijriDateWithDayOffset(dayOffset: dayOffset),
+      IslamMobLocalizations.of(context),
     );
     return Expanded(
-      child: CustomText(
-        title: hijriDate,
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        textAlign: TextAlign.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomText(
+            title: hijriDate,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+            // A long month name goes to a second line.
+            maxLines: 3,
+          ),
+          const HijriCalendarLabel(fontSize: 8, textAlign: TextAlign.center),
+        ],
       ),
     );
   }
@@ -125,11 +136,15 @@ class DayBox extends StatelessWidget {
             fontWeight: FontWeight.bold,
             textAlign: TextAlign.center,
           ),
-          CustomText(
-            title: dayName,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            textAlign: TextAlign.center,
+          // Shrinks on a narrow phone rather than being cut off.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: CustomText(
+              title: dayName,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),

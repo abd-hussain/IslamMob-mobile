@@ -730,7 +730,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get locationDataDisclosure =>
-      'LOCATION DATA COLLECTION AND USAGE: This app collects and uses your precise location data (GPS coordinates and address information) for the following purposes: 1) Calculating accurate Islamic prayer times based on your geographical position, 2) Determining the correct Qibla direction for prayers, 3) Providing location-specific Islamic calendar information. Your location data is stored locally on your device and is not shared with third parties. This data collection is essential for the app\'s core Islamic worship functionality.';
+      'IslamMob uses your precise location to calculate prayer times, and to know your country. To find your city and country names, your coordinates are sent to your phone\'s address service (usually Apple\'s or Google\'s). Your location and address are saved on your phone, and we don\'t send them to our servers. You can choose your place by hand instead, but Google\'s ads and statistics may learn your approximate location either way.';
 
   @override
   String get termstitle5 => '5. Intellectual Property';
@@ -830,7 +830,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get mawaqeetalsalahdetails =>
-      'This app needs access to your location to provide accurate Islamic prayer times and Qibla direction. We collect your GPS coordinates and address information, which is stored locally on your device for prayer calculations.';
+      'We use your location for prayer times, and send your coordinates to your phone\'s address service (usually Apple\'s or Google\'s) to find your city and country. You can choose your place by hand instead.';
 
   @override
   String get mawaqeetalsalahdetails2 =>
@@ -840,12 +840,11 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get allowgetlocation => 'Allow to get your location';
 
   @override
-  String get whyyoushouldallowlocation =>
-      'Why should you allow your site to be accessed?';
+  String get whyyoushouldallowlocation => 'Why do we ask for your location?';
 
   @override
   String get whyyoushouldallowlocationdetails =>
-      'Location access is required to: 1) Calculate accurate prayer times based on your geographical position, 2) Determine the correct Qibla direction for prayers, 3) Provide location-specific Islamic calendar information. Your location data is collected, stored locally, and used solely for these Islamic worship purposes.';
+      'We use your location for prayer times, and send your coordinates to your phone\'s address service (usually Apple\'s or Google\'s) to find your city and country. You can choose your place by hand instead.';
 
   @override
   String get nolocationPermissionButton => 'Activate from settings';
@@ -1165,6 +1164,21 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get date => 'Date';
 
   @override
+  String get ummAlQuraCalendar => 'Umm al-Qura calendar';
+
+  @override
+  String get hijriDatesFollowUmmAlQura =>
+      'Hijri dates follow the Umm al-Qura calendar';
+
+  @override
+  String get hijriNightNote =>
+      'As a rule in Islam, the night belongs to the day that follows it and begins at sunset. The date here changes at 12 midnight.';
+
+  @override
+  String get hijriMonthStartNote =>
+      'The start of the month here is calculated. The date to rely on is the one your country\'s official authority announces.';
+
+  @override
   String get hijriMonth1 => 'Muharram';
 
   @override
@@ -1366,7 +1380,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get allowLocationDetails =>
-      'This app collects and uses your precise location data (GPS coordinates and address information) to provide accurate Islamic prayer times and Qibla direction. Your location data is stored locally on your device and is essential for calculating prayer times based on your geographical position. This data is not shared with third parties and is used solely for Islamic worship purposes.';
+      'IslamMob uses your precise location to calculate prayer times, and to know your country. To find your city and country names, your coordinates are sent to your phone\'s address service (usually Apple\'s or Google\'s). Your location and address are saved on your phone, and we don\'t send them to our servers. You can choose your place by hand instead, but Google\'s ads and statistics may learn your approximate location either way.';
 
   @override
   String get changeLocationSettings => 'Change Location';
@@ -1392,7 +1406,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get selectLocationManuallyDetails =>
-      'since you don’t want to allow location, we will use the location that you will select in here, please note Adhan and dates be wrong and that\'s happen because you select that manually';
+      'We will calculate prayer times for the place you choose here. They may differ from your city\'s times, so compare them with the official religious authority you follow';
 
   @override
   String get choose => 'choose';
@@ -1951,36 +1965,29 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get location_privecy_title => 'Location Data Collection';
 
   @override
-  String get location_not_now => 'Not Now';
+  String get location_not_now => 'Choose by hand';
 
   @override
   String get location_why_location => 'Why we need your location:';
 
   @override
   String get location_desc_one =>
-      'Accurate Prayer Times: Islamic prayer times vary by location';
+      'Prayer times: they differ from place to place';
 
   @override
-  String get location_desc_two =>
-      'Qibla Direction: Finding the correct direction to Mecca';
-
-  @override
-  String get location_desc_three =>
-      'Islamic Calendar: Location-specific Islamic dates';
-
-  @override
-  String get privacy_protected => 'Your privacy is protected:';
+  String get privacy_protected => 'What happens to your location:';
 
   @override
   String get privacy_protected_desc_one =>
-      'Data stored locally on your device only';
+      'Your location and address are saved on your phone, and we don\'t send them to our servers';
 
   @override
-  String get privacy_protected_desc_two => 'No data shared with third parties';
+  String get privacy_protected_desc_two =>
+      'Your coordinates are sent to your phone\'s address service to find your city and country';
 
   @override
   String get privacy_protected_desc_three =>
-      'Used solely for Islamic worship purposes';
+      'Google\'s ads and statistics may learn your approximate location';
 
   @override
   String get allow_location => 'Allow Location';

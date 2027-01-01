@@ -1,0 +1,4 @@
+/* طلب الوصول إلى الموقع على iPhone */
+"NSLocationWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
+"NSLocationAlwaysUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
