@@ -1114,6 +1114,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get notificationSettingOther => 'Other Notifications Settings';
 
   @override
+  String get notificationsOffWarning =>
+      'Notifications are not allowed for this app, so you won\'t get the adhan or any reminders.';
+
+  @override
   String get notificationSettingTodayAll =>
       'Disable All Notifications For Today';
 

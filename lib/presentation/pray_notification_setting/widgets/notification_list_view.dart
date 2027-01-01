@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/presentation/pray_notification_setting/widgets/notifications_off_view.dart';
 import 'package:islam_app/presentation/pray_notification_setting/widgets/other_notification_view.dart';
 import 'package:islam_app/presentation/pray_notification_setting/widgets/pray_notification_view.dart';
 import 'package:islam_app/presentation/pray_notification_setting/widgets/quick_notification_view.dart';
@@ -38,6 +39,7 @@ class NotificationSettingsList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const NotificationsOffView(),
           const SizedBox(height: 10),
           _SectionTitle(text: localization.notificationSettingQuick),
           const QuickNotificationView(),

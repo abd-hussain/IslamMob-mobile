@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/sealed/local_notification.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
+import 'package:islam_app/domain/usecase/adhan_pause.dart';
 import 'package:islam_app/domain/usecase/setup_local_notification_when_app_open_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -36,19 +38,17 @@ class PrayNotificationSettingBloc
   FutureOr<void> _onInitialize(
     _InitialPrayNotificationSettings event,
     Emitter<PrayNotificationSettingState> emit,
-  ) {
+  ) async {
     final get = _getValue;
+    // A pause that is over shows as off, whether or not a plan has run since.
+    final now = PlaceClock.current.moment().toLocal();
+    final pausedToday = await AdhanPause.today.running(now);
+    final pausedWeek = await AdhanPause.week.running(now);
 
     emit(
       state.copyWith(
-        allNotificationForToday: get(
-          LocalNotificationConstant.disableAllForTodayDate,
-          "",
-        ),
-        allNotificationForWeekDay: get(
-          LocalNotificationConstant.disableAllForWeekDate,
-          "",
-        ),
+        allNotificationForToday: pausedToday,
+        allNotificationForWeekDay: pausedWeek,
         fajir: get(LocalNotificationConstant.disableFajr, true),
         duhir: get(LocalNotificationConstant.disableDuher, true),
         asr: get(LocalNotificationConstant.disableAsr, true),
