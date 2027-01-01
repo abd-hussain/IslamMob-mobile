@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 
@@ -28,8 +29,11 @@ class TimingUseCase {
   /// The current moment.
   final DateTime Function() _now;
 
-  /// [now] is the phone's own clock unless a test gives another.
-  TimingUseCase({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  /// [now] is the clock of the saved place unless a test gives another. A city
+  /// picked from the list can be on another date than the phone.
+  TimingUseCase({DateTime Function()? now}) : _now = now ?? _placeNow;
+
+  static DateTime _placeNow() => PlaceClock.current.now();
 
   /// Returns the appropriate image path based on the current time.
   String getCurrentImageForTime() {
@@ -67,7 +71,7 @@ class TimingUseCase {
     return '${date.hDay} $month ${date.hYear}';
   }
 
-  /// The calendar day [dayOffset] days from today.
+  /// The calendar day [dayOffset] days from today at the saved place.
   DateTime getDateWithDayOffset({required int dayOffset}) =>
       HijriUsecase.calendarDay(_now(), dayOffset: dayOffset);
 

@@ -49,6 +49,10 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
   }
 
   FutureOr<void> _setupLocation(event, Emitter<LocationState> emit) async {
-    await SetupUserSettingUseCase.setLocation(state.location!);
+    // A location allowed here clears an earlier hand pick.
+    await SetupUserSettingUseCase.setLocation(
+      state.location!,
+      pickedByHand: state.status is LocationProcessStateLocationManually,
+    );
   }
 }

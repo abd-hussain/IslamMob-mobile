@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 
 /// Use case for managing Hijri (Islamic) calendar operations and conversions.
@@ -17,6 +18,11 @@ import 'package:islam_app/l10n/gen/app_localizations.dart';
 /// applications. This use case handles all necessary conversions and
 /// provides localized month names for proper Islamic date representation.
 class HijriUsecase {
+  /// The first and last Hijri years the hijri package's Umm al-Qura table
+  /// holds. It throws for any other.
+  static const int firstYear = 1356;
+  static const int lastYear = 1500;
+
   /// The calendar day [dayOffset] days after [from], at noon. Counted on the
   /// calendar and not in hours, so a clock change cannot move it to another day.
   static DateTime calendarDay(DateTime from, {int dayOffset = 0}) =>
@@ -60,7 +66,9 @@ class HijriUsecase {
   /// print('Current Islamic month: $currentMonth'); // e.g., "Ramadan"
   /// ```
   static String getThisMonthHijriDateName() {
-    return getHijriDateForThisDate(DateTime.now()).getLongMonthName();
+    return getHijriDateForThisDate(
+      PlaceClock.current.now(),
+    ).getLongMonthName();
   }
 
   /// Converts a Gregorian date to its corresponding Hijri date.
@@ -110,7 +118,7 @@ class HijriUsecase {
   /// // Returns Hijri date for Ramadan in the current Islamic year
   /// ```
   static HijriCalendar getHijriDateFromMonthName(String monthName) {
-    final hijriDateNow = getHijriDateForThisDate(DateTime.now());
+    final hijriDateNow = getHijriDateForThisDate(PlaceClock.current.now());
     hijriDateNow.hMonth = getMonthNames().indexOf(monthName) + 1;
     return hijriDateNow;
   }

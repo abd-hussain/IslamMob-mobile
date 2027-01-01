@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+// The privacy page's layout.
 import 'package:islam_app/presentation/about_us/widgets/section_view.dart';
 import 'package:islam_app/presentation/home_tab/widgets/location_permission_view.dart';
 import 'package:islam_app/presentation/inboarding/widgets/sub_widgets/location_idle_view.dart';
@@ -30,6 +31,11 @@ Future<void> _show(WidgetTester tester, String language, Widget child) async {
   await tester.pump();
 }
 
+/// A setup step inside the scrolling page that setup puts it in.
+Widget _asInSetup(Widget step) => CustomScrollView(
+  slivers: [SliverFillRemaining(hasScrollBody: false, child: step)],
+);
+
 void _expectWhole(WidgetTester tester, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
   expect(paragraph.didExceedMaxLines, isFalse, reason: text);
@@ -44,11 +50,13 @@ void main() {
       await _show(
         tester,
         language,
-        SingleChildScrollView(
-          child: SectionView(
-            title: localizations.location_privecy_title,
-            descriptions: [localizations.locationDataDisclosure],
-          ),
+        LegalPage(
+          title: localizations.privacypolicy,
+          sections: [
+            LegalSection(localizations.location_privecy_title, [
+              localizations.locationDataDisclosure,
+            ]),
+          ],
         ),
       );
 
@@ -58,9 +66,10 @@ void main() {
     testWidgets('the first location step shows its text whole ($language)', (
       tester,
     ) async {
-      await _show(tester, language, const LocationIdleView());
+      await _show(tester, language, _asInSetup(const LocationIdleView()));
 
       _expectWhole(tester, localizations.mawaqeetalsalahdetails);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the refused location step shows its text whole ($language)', (
@@ -69,10 +78,11 @@ void main() {
       await _show(
         tester,
         language,
-        LocationNothavePermissionView(openManualSelection: () {}),
+        _asInSetup(LocationNothavePermissionView(openManualSelection: () {})),
       );
 
       _expectWhole(tester, localizations.whyyoushouldallowlocationdetails);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the Home location card shows its text whole ($language)', (

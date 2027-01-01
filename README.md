@@ -2,6 +2,18 @@
 
 All Muslim Application
 
+There are two apps, one for testing and one for everybody: see [docs/two-apps.md](docs/two-apps.md).
+
+## iPhone start tests
+
+Do both apps start on an iPhone, with their plugins and the nine adhan sounds? On a Mac with an iOS 26 simulator:
+
+```bash
+bash scripts/test_ios_start.sh
+```
+
+Add `dev` or `prod` to test one app only, or put `IOS_VERSION=27` in front to use another iOS. GitHub runs it on every push and pull request to `dev`. It does not test a real phone, and it does not ring an adhan.
+
 ## Languages
 
 The languages spoken by Muslims around the world vary significantly depending on the region and population. Here are some of the major languages used by Muslim communities:

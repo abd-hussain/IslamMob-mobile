@@ -64,6 +64,7 @@ class LocationDisclosureDialog extends StatelessWidget {
           Expanded(
             child: CustomText(
               title: localization.allowLocations,
+              maxLines: null,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: const Color(0xff008480),
@@ -91,6 +92,7 @@ class LocationDisclosureDialog extends StatelessWidget {
                 children: [
                   CustomText(
                     title: localization.location_privecy_title,
+                    maxLines: null,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: const Color(0xff008480),
@@ -100,7 +102,7 @@ class LocationDisclosureDialog extends StatelessWidget {
                     title: localization.locationDataDisclosure,
                     fontSize: 14,
                     color: const Color(0xff444444),
-                    maxLines: 100,
+                    maxLines: null,
                   ),
                 ],
               ),
@@ -109,6 +111,7 @@ class LocationDisclosureDialog extends StatelessWidget {
             // Additional context about Islamic functionality
             CustomText(
               title: localization.location_why_location,
+              maxLines: null,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: const Color(0xff444444),
@@ -118,10 +121,10 @@ class LocationDisclosureDialog extends StatelessWidget {
             const SizedBox(height: 16),
             CustomText(
               title: localization.privacy_protected,
+              maxLines: null,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: const Color(0xff444444),
-              maxLines: 4,
             ),
             const SizedBox(height: 8),
             _buildBulletPoint(localization.privacy_protected_desc_one),
@@ -163,10 +166,9 @@ class LocationDisclosureDialog extends StatelessWidget {
           Expanded(
             child: CustomText(
               title: text,
+              maxLines: null,
               fontSize: 14,
               color: const Color(0xff444444),
-              // A sentence that is cut off doesn't say what is collected.
-              maxLines: 100,
             ),
           ),
         ],

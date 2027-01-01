@@ -48,7 +48,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranSorahName2 => 'Al-Baqarah';
 
   @override
-  String get quranSorahName3 => 'Al-Imran';
+  String get quranSorahName3 => 'Ali \'Imran';
 
   @override
   String get quranSorahName4 => 'An-Nisa';
@@ -424,7 +424,63 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get quranpages => 'Pages';
 
   @override
-  String get quranprints => 'Quran Prints';
+  String get quranprints => 'Mushafs';
+
+  @override
+  String get quranPrintsReadingNow => 'You are reading this one';
+
+  @override
+  String get quranPrintsOnPhone => 'On your phone';
+
+  @override
+  String get quranPrintsToDownload => 'To download';
+
+  @override
+  String get quranPrintsContinue => 'Continue reading';
+
+  @override
+  String get quranPrintsYourCopy => 'Your Mushaf';
+
+  @override
+  String quranPrintsPlace(String surah, int page) {
+    return 'Surah $surah · Page $page';
+  }
+
+  @override
+  String quranPrintsPageOnly(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String quranPrintsSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String quranPrintsSample(String name) {
+    return 'Enlarge the sample page: $name';
+  }
+
+  @override
+  String get quranPrintsLoading => 'Loading the list of Mushafs';
+
+  @override
+  String get quranPrintsNoneYet => 'Download a Mushaf to start reading';
+
+  @override
+  String get quranPrintsOffline =>
+      'Connect to the internet to download more Mushafs';
+
+  @override
+  String get quranPrintsServerError =>
+      'We can\'t show the Mushafs now. Try again soon.';
+
+  @override
+  String get quranPrintsDownloadFailed =>
+      'Download failed. Check your internet connection.';
+
+  @override
+  String get quranPrintsTryAgain => 'Try again';
 
   @override
   String get close => 'Close';
@@ -545,11 +601,17 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get internetconnection => 'No Internet Connection';
 
   @override
-  String get titleofretry => 'retry';
+  String get titleofretry => 'Retry';
 
   @override
   String get intenetshouldbeenableforthispage =>
       'In Order to Use This Feature You Need To Connect To The Internet';
+
+  @override
+  String get lookLoading => 'Loading';
+
+  @override
+  String get lookSomethingWentWrong => 'Something went wrong';
 
   @override
   String get selectprint => 'Select Edition';
@@ -618,16 +680,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get about3 => '🌙 Islamic Calendar';
 
   @override
-  String get about4 => '🛕 Find Nearby Mosques';
-
-  @override
-  String get about5 => '🕌 Accurate Prayer Times';
+  String get about5 => '🕌 Prayer Times';
 
   @override
   String get about6 => '🔔 Reminders & Notifications';
-
-  @override
-  String get about7 => '📚 Islamic Articles & Resources';
 
   @override
   String get appmaindesc2 =>
@@ -706,7 +762,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get termsdesc7 =>
-      'Islam_Mob is provided \'as-is\' without warranties of any kind. We are not liable for any damages arising from the use or inability to use the app.';
+      'Islam_Mob is provided \'as-is\' without warranties of any kind.';
 
   @override
   String get termstitle8 => '8. Changes to Terms';
@@ -834,6 +890,9 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get shareapp => 'Share App';
+
+  @override
+  String get inviteAFriend => 'Invite a friend';
 
   @override
   String get prayCalculationSettings => 'Prayer Calculation Settings';
@@ -978,6 +1037,13 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get factoryReset => 'Factory Reset';
 
   @override
+  String get addedMinutesReset =>
+      'The minutes you added to the prayer times were set back to zero.';
+
+  @override
+  String get midnightNightNote => 'From Maghrib to Fajr';
+
+  @override
   String get deviceTime => 'Device Time';
 
   @override
@@ -989,9 +1055,6 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   @override
   String get highLatitudeDetails =>
       'Method of calculation in regions of high latitude';
-
-  @override
-  String get hightLatitudeCaluclationNone => 'None';
 
   @override
   String get hightLatitudeCaluclationAngleBasedMethod => 'Angle based method';
@@ -1156,10 +1219,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get qurancopytitle =>
-      'From this screen, you can download one or more copy of the Holy Quran to use it offline inside the application';
+      'From this screen, you can download one or more copies of the Holy Quran to use it offline inside the application';
 
   @override
-  String get skip => 'skip';
+  String get skip => 'Skip';
 
   @override
   String get openApp => 'Open App';
@@ -1321,6 +1384,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get changeLocationSettings => 'Change Location';
+
+  @override
+  String get locationUnknownNote =>
+      'Your location couldn\'t be found. These prayer times are for the last saved place.';
 
   @override
   String get onboardingSetupAccountMessage1 =>
@@ -1545,10 +1612,31 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get azkarAfterSalah => 'Azkar After Salah';
 
   @override
+  String get azkarSunnahTimeNote => 'السنّة أن تُقال بعد السلام مباشرة';
+
+  @override
+  String get azkarBeforeOrAfterSalamNote =>
+      'يُقال قبل السلام أو بعده، على خلاف بين العلماء';
+
+  @override
   String get alhajjTitle => 'Hajj';
 
   @override
   String get omrahTitle => 'Umrah';
+
+  @override
+  String get hajjOmrahNextStep => 'Next';
+
+  @override
+  String get hajjOmrahPreviousStep => 'Previous';
+
+  @override
+  String get hajjOmrahBackTo => 'Back to';
+
+  @override
+  String omrahStepPosition(int step, int total) {
+    return 'Umrah, $step of $total';
+  }
 
   @override
   String get hajjDescription =>

@@ -424,7 +424,61 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get quranpages => 'الصفحات';
 
   @override
-  String get quranprints => 'طبعات القرآن الكريم';
+  String get quranprints => 'المصاحف';
+
+  @override
+  String get quranPrintsReadingNow => 'تقرأ منه الآن';
+
+  @override
+  String get quranPrintsOnPhone => 'على هاتفك';
+
+  @override
+  String get quranPrintsToDownload => 'للتحميل';
+
+  @override
+  String get quranPrintsContinue => 'متابعة القراءة';
+
+  @override
+  String get quranPrintsYourCopy => 'مصحفك';
+
+  @override
+  String quranPrintsPlace(String surah, int page) {
+    return 'سورة $surah · صفحة $page';
+  }
+
+  @override
+  String quranPrintsPageOnly(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String quranPrintsSize(String size) {
+    return '$size ميغابايت';
+  }
+
+  @override
+  String quranPrintsSample(String name) {
+    return 'تكبير صورة الصفحة: $name';
+  }
+
+  @override
+  String get quranPrintsLoading => 'جاري تحميل قائمة المصاحف';
+
+  @override
+  String get quranPrintsNoneYet => 'لتتمكن من القراءة حمّل مصحفًا';
+
+  @override
+  String get quranPrintsOffline => 'لتحميل مصاحف أخرى اتصل بالإنترنت';
+
+  @override
+  String get quranPrintsServerError => 'تعذّر عرض المصاحف الآن. حاول بعد قليل.';
+
+  @override
+  String get quranPrintsDownloadFailed =>
+      'تعذّر التحميل. تحقق من الاتصال بالإنترنت.';
+
+  @override
+  String get quranPrintsTryAgain => 'إعادة المحاولة';
 
   @override
   String get close => 'إغلاق';
@@ -552,6 +606,12 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
       'لكي تتمكن من استخدام هذه الميزة، يجب عليك الاتصال بالإنترنت';
 
   @override
+  String get lookLoading => 'جارٍ التحميل';
+
+  @override
+  String get lookSomethingWentWrong => 'حدث خطأ ما';
+
+  @override
   String get selectprint => 'اختيار الطبعة';
 
   @override
@@ -618,16 +678,10 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get about3 => '🌙 التقويم الإسلامي';
 
   @override
-  String get about4 => '🛕 البحث عن المساجد القريبة';
-
-  @override
-  String get about5 => '🕌 أوقات الصلاة الدقيقة';
+  String get about5 => '🕌 أوقات الصلاة';
 
   @override
   String get about6 => '🔔 التذكيرات والإشعارات';
-
-  @override
-  String get about7 => '📚 مقالات ومصادر إسلامية';
 
   @override
   String get appmaindesc2 =>
@@ -704,7 +758,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get termsdesc7 =>
-      'يتم تقديم تطبيق إسلام موب \'كما هو\' دون أي ضمانات من أي نوع. نحن لسنا مسؤولين عن أي أضرار ناجمة عن استخدام التطبيق أو عدم القدرة على استخدامه.';
+      'يتم تقديم تطبيق إسلام موب \'كما هو\' دون أي ضمانات من أي نوع.';
 
   @override
   String get termstitle8 => '8. التغييرات على الشروط';
@@ -831,6 +885,9 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get shareapp => 'مشاركة التطبيق';
+
+  @override
+  String get inviteAFriend => 'دعوة صديق';
 
   @override
   String get prayCalculationSettings => 'حساب مواقيت الصلاة';
@@ -973,6 +1030,13 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get factoryReset => 'إعادة الضبط الأصلي';
 
   @override
+  String get addedMinutesReset =>
+      'أُعيدت الدقائق التي أضفتها إلى مواقيت الصلاة إلى الصفر.';
+
+  @override
+  String get midnightNightNote => 'من المغرب إلى الفجر';
+
+  @override
   String get deviceTime => 'وقت الجهاز';
 
   @override
@@ -983,9 +1047,6 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get highLatitudeDetails => 'طريقة الحساب في مناطق خطوط العرض المرتفعة';
-
-  @override
-  String get hightLatitudeCaluclationNone => 'لا أحد';
 
   @override
   String get hightLatitudeCaluclationAngleBasedMethod =>
@@ -1312,6 +1373,10 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get changeLocationSettings => 'تغيير الموقع';
 
   @override
+  String get locationUnknownNote =>
+      'تعذّر تحديد موقعك. المواقيت المعروضة لآخر مكان محفوظ.';
+
+  @override
   String get onboardingSetupAccountMessage1 => 'الحمد لله، أنت جاهز للبدء!';
 
   @override
@@ -1533,10 +1598,31 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get azkarAfterSalah => 'الأذكار بعد صلاة';
 
   @override
+  String get azkarSunnahTimeNote => 'السنّة أن تُقال بعد السلام مباشرة';
+
+  @override
+  String get azkarBeforeOrAfterSalamNote =>
+      'يُقال قبل السلام أو بعده، على خلاف بين العلماء';
+
+  @override
   String get alhajjTitle => 'الحج';
 
   @override
   String get omrahTitle => 'العمرة';
+
+  @override
+  String get hajjOmrahNextStep => 'التالي';
+
+  @override
+  String get hajjOmrahPreviousStep => 'السابق';
+
+  @override
+  String get hajjOmrahBackTo => 'العودة إلى';
+
+  @override
+  String omrahStepPosition(int step, int total) {
+    return 'العمرة، $step من $total';
+  }
 
   @override
   String get hajjDescription =>

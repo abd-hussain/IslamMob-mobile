@@ -182,7 +182,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranSorahName3.
   ///
   /// In en, this message translates to:
-  /// **'Al-Imran'**
+  /// **'Ali \'Imran'**
   String get quranSorahName3;
 
   /// No description provided for @quranSorahName4.
@@ -926,8 +926,98 @@ abstract class IslamMobLocalizations {
   /// No description provided for @quranprints.
   ///
   /// In en, this message translates to:
-  /// **'Quran Prints'**
+  /// **'Mushafs'**
   String get quranprints;
+
+  /// No description provided for @quranPrintsReadingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You are reading this one'**
+  String get quranPrintsReadingNow;
+
+  /// No description provided for @quranPrintsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On your phone'**
+  String get quranPrintsOnPhone;
+
+  /// No description provided for @quranPrintsToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'To download'**
+  String get quranPrintsToDownload;
+
+  /// No description provided for @quranPrintsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get quranPrintsContinue;
+
+  /// No description provided for @quranPrintsYourCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Mushaf'**
+  String get quranPrintsYourCopy;
+
+  /// No description provided for @quranPrintsPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {surah} · Page {page}'**
+  String quranPrintsPlace(String surah, int page);
+
+  /// No description provided for @quranPrintsPageOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String quranPrintsPageOnly(int page);
+
+  /// No description provided for @quranPrintsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String quranPrintsSize(String size);
+
+  /// No description provided for @quranPrintsSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge the sample page: {name}'**
+  String quranPrintsSample(String name);
+
+  /// No description provided for @quranPrintsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the list of Mushafs'**
+  String get quranPrintsLoading;
+
+  /// No description provided for @quranPrintsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a Mushaf to start reading'**
+  String get quranPrintsNoneYet;
+
+  /// No description provided for @quranPrintsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to download more Mushafs'**
+  String get quranPrintsOffline;
+
+  /// No description provided for @quranPrintsServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t show the Mushafs now. Try again soon.'**
+  String get quranPrintsServerError;
+
+  /// No description provided for @quranPrintsDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your internet connection.'**
+  String get quranPrintsDownloadFailed;
+
+  /// No description provided for @quranPrintsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quranPrintsTryAgain;
 
   /// No description provided for @close.
   ///
@@ -1166,7 +1256,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @titleofretry.
   ///
   /// In en, this message translates to:
-  /// **'retry'**
+  /// **'Retry'**
   String get titleofretry;
 
   /// No description provided for @intenetshouldbeenableforthispage.
@@ -1174,6 +1264,18 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'In Order to Use This Feature You Need To Connect To The Internet'**
   String get intenetshouldbeenableforthispage;
+
+  /// No description provided for @lookLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get lookLoading;
+
+  /// No description provided for @lookSomethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get lookSomethingWentWrong;
 
   /// No description provided for @selectprint.
   ///
@@ -1301,16 +1403,10 @@ abstract class IslamMobLocalizations {
   /// **'🌙 Islamic Calendar'**
   String get about3;
 
-  /// No description provided for @about4.
-  ///
-  /// In en, this message translates to:
-  /// **'🛕 Find Nearby Mosques'**
-  String get about4;
-
   /// No description provided for @about5.
   ///
   /// In en, this message translates to:
-  /// **'🕌 Accurate Prayer Times'**
+  /// **'🕌 Prayer Times'**
   String get about5;
 
   /// No description provided for @about6.
@@ -1318,12 +1414,6 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'🔔 Reminders & Notifications'**
   String get about6;
-
-  /// No description provided for @about7.
-  ///
-  /// In en, this message translates to:
-  /// **'📚 Islamic Articles & Resources'**
-  String get about7;
 
   /// No description provided for @appmaindesc2.
   ///
@@ -1454,7 +1544,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @termsdesc7.
   ///
   /// In en, this message translates to:
-  /// **'Islam_Mob is provided \'as-is\' without warranties of any kind. We are not liable for any damages arising from the use or inability to use the app.'**
+  /// **'Islam_Mob is provided \'as-is\' without warranties of any kind.'**
   String get termsdesc7;
 
   /// No description provided for @termstitle8.
@@ -1696,6 +1786,12 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Share App'**
   String get shareapp;
+
+  /// No description provided for @inviteAFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a friend'**
+  String get inviteAFriend;
 
   /// No description provided for @prayCalculationSettings.
   ///
@@ -1967,6 +2063,18 @@ abstract class IslamMobLocalizations {
   /// **'Factory Reset'**
   String get factoryReset;
 
+  /// No description provided for @addedMinutesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'The minutes you added to the prayer times were set back to zero.'**
+  String get addedMinutesReset;
+
+  /// No description provided for @midnightNightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From Maghrib to Fajr'**
+  String get midnightNightNote;
+
   /// No description provided for @deviceTime.
   ///
   /// In en, this message translates to:
@@ -1990,12 +2098,6 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Method of calculation in regions of high latitude'**
   String get highLatitudeDetails;
-
-  /// No description provided for @hightLatitudeCaluclationNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get hightLatitudeCaluclationNone;
 
   /// No description provided for @hightLatitudeCaluclationAngleBasedMethod.
   ///
@@ -2306,13 +2408,13 @@ abstract class IslamMobLocalizations {
   /// No description provided for @qurancopytitle.
   ///
   /// In en, this message translates to:
-  /// **'From this screen, you can download one or more copy of the Holy Quran to use it offline inside the application'**
+  /// **'From this screen, you can download one or more copies of the Holy Quran to use it offline inside the application'**
   String get qurancopytitle;
 
   /// No description provided for @skip.
   ///
   /// In en, this message translates to:
-  /// **'skip'**
+  /// **'Skip'**
   String get skip;
 
   /// No description provided for @openApp.
@@ -2608,6 +2710,12 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Change Location'**
   String get changeLocationSettings;
+
+  /// No description provided for @locationUnknownNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location couldn\'t be found. These prayer times are for the last saved place.'**
+  String get locationUnknownNote;
 
   /// No description provided for @onboardingSetupAccountMessage1.
   ///
@@ -3041,6 +3149,18 @@ abstract class IslamMobLocalizations {
   /// **'Azkar After Salah'**
   String get azkarAfterSalah;
 
+  /// Arabic until the Islamic Reviewer passes an English text.
+  ///
+  /// In en, this message translates to:
+  /// **'السنّة أن تُقال بعد السلام مباشرة'**
+  String get azkarSunnahTimeNote;
+
+  /// Arabic until the Islamic Reviewer passes an English text.
+  ///
+  /// In en, this message translates to:
+  /// **'يُقال قبل السلام أو بعده، على خلاف بين العلماء'**
+  String get azkarBeforeOrAfterSalamNote;
+
   /// No description provided for @alhajjTitle.
   ///
   /// In en, this message translates to:
@@ -3052,6 +3172,30 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'Umrah'**
   String get omrahTitle;
+
+  /// No description provided for @hajjOmrahNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get hajjOmrahNextStep;
+
+  /// No description provided for @hajjOmrahPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get hajjOmrahPreviousStep;
+
+  /// No description provided for @hajjOmrahBackTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to'**
+  String get hajjOmrahBackTo;
+
+  /// No description provided for @omrahStepPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Umrah, {step} of {total}'**
+  String omrahStepPosition(int step, int total);
 
   /// No description provided for @hajjDescription.
   ///

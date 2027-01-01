@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
@@ -17,8 +18,8 @@ const _nightNote =
 const _monthNote =
     'بداية الشهر هنا محسوبة، والمعتمد ما تعلنه الجهة الرسمية في بلدك';
 
-Widget _app(Widget child) => MaterialApp(
-  locale: const Locale('ar'),
+Widget _app(Widget child, {String language = 'ar'}) => MaterialApp(
+  locale: Locale(language),
   localizationsDelegates: IslamMobLocalizations.localizationsDelegates,
   supportedLocales: IslamMobLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -81,6 +82,35 @@ void main() {
     );
     expect(find.text(_monthNote), findsNothing);
   });
+
+  // The days have a fixed height, and the calendar's name and the longer month
+  // names take more lines in a narrow column.
+  for (final language in ['ar', 'en']) {
+    testWidgets('the prayer days fit their card in every Hijri month '
+        '($language)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var today = DateTime(2027);
+      locator.registerSingleton<TimingUseCase>(TimingUseCase(now: () => today));
+
+      for (final size in const [Size(320, 568), Size(390, 844)]) {
+        tester.view.physicalSize = size;
+        // The 26th of each month of 1448, which has two figures.
+        for (var month = 1; month <= 12; month++) {
+          today = HijriCalendar().hijriToGregorian(1448, month, 26);
+          await tester.pumpWidget(
+            _app(
+              SalahTimingView(key: ValueKey('$size $month')),
+              language: language,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull, reason: '$size month $month');
+        }
+      }
+    });
+  }
 
   testWidgets('Prayer times adds the month note when the day on screen is in '
       'a calculated month', (tester) async {

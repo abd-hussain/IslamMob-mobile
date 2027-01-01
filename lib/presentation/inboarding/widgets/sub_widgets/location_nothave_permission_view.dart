@@ -32,32 +32,25 @@ class LocationNothavePermissionView extends StatelessWidget {
 
     return Column(
       children: [
-        // Scrolls on a small phone or with large text, so the reason is never
-        // cut off. The buttons stay right under it.
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: CustomText(
-                    title: localization.whyyoushouldallowlocation,
-                    fontSize: 18,
-                    color: const Color(0xff292929),
-                    fontWeight: FontWeight.bold,
-                    textAlign: TextAlign.center,
-                    maxLines: 4,
-                  ),
-                ),
-                CustomText(
-                  title: localization.whyyoushouldallowlocationdetails,
-                  fontSize: 14,
-                  color: const Color(0xff292929),
-                  textAlign: TextAlign.center,
-                  maxLines: 100,
-                ),
-              ],
-            ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: CustomText(
+            title: localization.whyyoushouldallowlocation,
+            fontSize: 18,
+            color: const Color(0xff292929),
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CustomText(
+            title: localization.whyyoushouldallowlocationdetails,
+            fontSize: 14,
+            color: const Color(0xff292929),
+            textAlign: TextAlign.center,
+            maxLines: null,
           ),
         ),
         CustomButton(

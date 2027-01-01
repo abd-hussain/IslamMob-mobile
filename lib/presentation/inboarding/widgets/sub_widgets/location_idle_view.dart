@@ -15,7 +15,7 @@ import 'package:location_manager/location_manager.dart';
 /// for prayer time calculations. It provides:
 /// - Explanatory text about why location access is needed for prayer times
 /// - A button to trigger the location permission request
-/// - Internet connectivity checking before attempting location access
+/// - The list of countries instead, when there is no internet
 /// - Integration with LocationBloc for state management
 /// - Proper error handling for permission denial scenarios
 ///
@@ -35,34 +35,28 @@ class LocationIdleView extends StatelessWidget {
 
     return Column(
       children: [
-        // Scrolls on a small phone or with large text, so what is collected is
-        // never cut off.
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: CustomText(
-                    title: localization.mawaqeetalsalahdetails,
-                    fontSize: 18,
-                    color: const Color(0xff292929),
-                    fontWeight: FontWeight.bold,
-                    textAlign: TextAlign.center,
-                    maxLines: 100,
-                  ),
-                ),
-                CustomText(
-                  title: localization.mawaqeetalsalahdetails2,
-                  fontSize: 14,
-                  color: const Color(0xff292929),
-                  textAlign: TextAlign.center,
-                  maxLines: 4,
-                ),
-              ],
-            ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: CustomText(
+            title: localization.mawaqeetalsalahdetails,
+            fontSize: 18,
+            color: const Color(0xff292929),
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+            maxLines: null,
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CustomText(
+            title: localization.mawaqeetalsalahdetails2,
+            fontSize: 14,
+            color: const Color(0xff292929),
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
+        ),
+        const Expanded(child: SizedBox()),
         CustomButton(
           isEnabled: true,
           title: localization.allowgetlocation,
@@ -73,15 +67,21 @@ class LocationIdleView extends StatelessWidget {
               onAccept: () async {
                 Navigator.of(context).pop(); // Close the dialog
 
+                final locationBloc = context.read<LocationBloc>();
+
+                // Without internet the phone can't name the country, which
+                // picks the calculation method. The list works offline.
                 if (await NetworkUseCase.checkInternetConnection() == false) {
                   if (context.mounted) {
                     ShowToast.showInternetRequired(context);
                   }
+                  locationBloc.add(
+                    const LocationEvent.changeLocationStatus(
+                      status: LocationProcessStateLocationManually(),
+                    ),
+                  );
                   return;
                 }
-
-                // ignore: use_build_context_synchronously
-                final locationBloc = context.read<LocationBloc>();
 
                 // Set state to loading
                 locationBloc.add(

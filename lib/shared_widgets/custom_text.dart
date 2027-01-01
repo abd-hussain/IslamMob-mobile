@@ -24,8 +24,8 @@ class CustomText extends StatelessWidget {
   /// The color of the text.
   final Color color;
 
-  /// The maximum number of lines for the text.
-  final int maxLines;
+  /// The maximum number of lines for the text. Null shows all of it.
+  final int? maxLines;
 
   /// How text overflow should be handled.
   final TextOverflow overflow;
@@ -62,7 +62,8 @@ class CustomText extends StatelessWidget {
     return Text(
       title,
       maxLines: maxLines,
-      overflow: overflow,
+      // An ellipsis without a line limit would cut the text after one line.
+      overflow: maxLines == null ? null : overflow,
       textAlign: textAlign,
       style: GoogleFonts.questrial(
         fontSize: fontSize,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:islam_app/domain/constants/app_constant.dart';
 import 'package:islam_app/domain/model/hajj_omrah_data.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
+import 'package:islam_app/presentation/hajj_omrah/widgets/hajj_omrah_step_bar.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 
 /// A screen that displays detailed information about Hajj or Omrah guidance.
@@ -23,6 +25,8 @@ class HajjOmrahDetailsScreen extends StatelessWidget {
   /// This screen expects to receive the following arguments through route settings:
   /// - "data": A [HajjOmrahData] object containing the guidance content
   /// - "isRtlLanguage": A boolean indicating if RTL layout should be used
+  /// - "steps" (optional): the pages that follow one another, in order
+  /// - "isOmrah" (optional): whether those are the Umrah steps
   const HajjOmrahDetailsScreen({super.key});
 
   @override
@@ -34,6 +38,11 @@ class HajjOmrahDetailsScreen extends StatelessWidget {
     final List<String>? detailsTitle = isRtlLanguage
         ? data.details["ar"]
         : data.details["en"];
+    final steps =
+        (arguments["steps"] as List<HajjOmrahData>?) ?? <HajjOmrahData>[];
+    final isOmrah = (arguments["isOmrah"] as bool?) ?? false;
+    // -1 for a page that is not one of the steps.
+    final step = steps.indexWhere((item) => item.id == data.id);
     return Scaffold(
       backgroundColor: const Color(0xfffff2e9),
       appBar: AppBar(
@@ -45,9 +54,30 @@ class HajjOmrahDetailsScreen extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
+      bottomNavigationBar: step < 0
+          ? null
+          : HajjOmrahStepBar(
+              steps: steps,
+              index: step,
+              isOmrah: isOmrah,
+              isRtlLanguage: isRtlLanguage,
+            ),
       body: SingleChildScrollView(
         child: Column(
           children: [
+            // Hajj pages have no number: it depends on the type of Hajj.
+            if (isOmrah && step >= 0)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: CustomText(
+                  title: IslamMobLocalizations.of(
+                    context,
+                  ).omrahStepPosition(step + 1, steps.length),
+                  fontSize: 16,
+                  maxLines: null,
+                  color: const Color(0xff444444),
+                ),
+              ),
             Image.asset(data.mainImagePath, fit: BoxFit.cover),
             const SizedBox(height: 10),
             ListView.builder(
@@ -116,17 +146,18 @@ class HajjOmrahDetailsScreen extends StatelessWidget {
           title: text,
           fontSize: 18,
           fontWeight: getFontWeightIfItsTitleOrNot(index, detailsTitle),
-          maxLines: 50,
+          maxLines: null,
           color: const Color(0xff292929),
         ),
       );
     }
 
+    // No line limit: a ruling must never be cut off at large text sizes.
     return CustomText(
       title: text,
       fontSize: 18,
       fontWeight: getFontWeightIfItsTitleOrNot(index, detailsTitle),
-      maxLines: 50,
+      maxLines: null,
       color: const Color(0xff292929),
     );
   }

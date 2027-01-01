@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/local_notifications.dart';
 import 'package:islam_app/domain/sealed/local_notification.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/notify_adhan_notification_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:preferences/preferences.dart';
@@ -47,22 +49,58 @@ class SetupLocalNotificationWhenAppOpenUseCase {
   /// Ensures only one countdown notification is scheduled to avoid duplicates.
   bool nextCounttdownNotificationScheduled = false;
 
+  static Future<void>? _running;
+  static int _latestRequest = 0;
+  static BuildContext? _latestContext;
+
   /// Entry method: cancels existing notifications, then schedules new ones.
+  ///
+  /// Only one plan runs at a time, so an older one (for the old place) can
+  /// never write over a newer one. Requests made together, or while a plan is
+  /// running, become one.
   Future<void> call({required BuildContext context}) async {
+    final request = ++_latestRequest;
+    _latestContext = context;
+    // Home and the Prayer tab ask at the same moment: let both arrive, so one
+    // plan serves them.
+    await Future<void>.delayed(Duration.zero);
+    while (_running != null) {
+      await _running;
+    }
+
+    // Nothing is cancelled unless this request can also schedule again.
+    if (!context.mounted) return;
+    // A newer request does the same work, if its screen is still there.
+    if (request != _latestRequest && (_latestContext?.mounted ?? false)) return;
+
+    final done = Completer<void>();
+    _running = done.future;
+    try {
+      await _plan(context);
+    } finally {
+      _running = null;
+      done.complete();
+    }
+  }
+
+  Future<void> _plan(BuildContext context) async {
     // 1. Cancel all existing notifications
     await _localNotificationRepository.cancelAllNotifications();
 
     // 2. Try scheduling enough days to reach up to 62 prayer notifications
-    final now = DateTime.now();
+    // The place's today, which can be another date than the phone's.
+    final today = PlaceClock.current.now();
+    final phoneToday = PlaceClock.current.moment().toLocal();
     int scheduledPrayerNotifications = 0;
     int dayIndex = 0;
 
     while (scheduledPrayerNotifications < maxPrayerNotifications &&
         dayIndex < maxDayCount) {
-      final targetDate = now.add(Duration(days: dayIndex));
+      final targetDate = today.add(Duration(days: dayIndex));
 
       // Possibly skip day if user disabled notifications for "today," "3 days," or "week"
-      if (_shouldSkipDay(targetDate)) {
+      // The pause was saved with the phone's date.
+      if (_shouldSkipDay(phoneToday.add(Duration(days: dayIndex)))) {
         dayIndex++;
         continue;
       }
@@ -212,7 +250,8 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     }
 
     // 8. Friday-specific notifications if applicable (Al-Kahf, last-hour do3aa)
-    if (model.sunrise.weekday == DateTime.friday) {
+    if (PlaceClock.current.wallTimeAt(model.sunrise).weekday ==
+        DateTime.friday) {
       // ignore: use_build_context_synchronously
       scheduledCount += await _scheduleFridayNotifications(context, model);
     }
@@ -322,6 +361,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     required DateTime time,
     required NotificationTypeState type,
   }) async {
+    // The screen that asked was replaced: the new one plans everything again.
+    if (!context.mounted) return 0;
+
     if (time.isAfter(DateTime.now())) {
       await _localNotificationRepository.scheduleNotification(
         id: _notificationCount++,
@@ -336,7 +378,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
       }
 
       // Optionally handle countdown on Android
-      if (Platform.isAndroid && !nextCounttdownNotificationScheduled) {
+      if (Platform.isAndroid &&
+          context.mounted &&
+          !nextCounttdownNotificationScheduled) {
         if (type == const NotificationTypeStateFajir() ||
             type == const NotificationTypeStateZuhr() ||
             type == const NotificationTypeStateAsr() ||
@@ -349,7 +393,10 @@ class SetupLocalNotificationWhenAppOpenUseCase {
             // ignore: use_build_context_synchronously
             context: context,
             minites: minutes,
-            nextSalahTime: DateFormat('hh:mm a').format(time),
+            // As the screens show it.
+            nextSalahTime: DateFormat(
+              'hh:mm a',
+            ).format(PlaceClock.current.wallTimeAt(time)),
             type: type,
             soundFileName: _getSoundFileName(type),
           );

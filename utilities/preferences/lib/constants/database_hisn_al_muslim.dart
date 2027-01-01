@@ -10,4 +10,9 @@ class DatabaseFieldInHisnAlMuslimConstant {
   /// This field contains the list of Hisn Al-Muslim supplications that the user
   /// has marked as favorites for quick access and reference.
   static const String favoriteList = "favoriteList";
+
+  /// Database field name remembering that a favourite saved before the rain
+  /// chapter got its own number has been carried over.
+  static const String rainChapterFavoriteMoved =
+      "hisnRainChapterFavoriteMoved";
 }

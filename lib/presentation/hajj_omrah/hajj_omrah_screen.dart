@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/constants/argument_constant.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/hajj_omrah/bloc/hajj_omrah_bloc.dart';
+import 'package:islam_app/presentation/hajj_omrah/hajj_omrah_steps.dart';
 import 'package:islam_app/presentation/hajj_omrah/widgets/hajj_omrah_tile_view.dart';
 import 'package:islam_app/presentation/hajj_omrah/widgets/youtube_live_view.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
@@ -98,6 +99,20 @@ class HajjOmrahScreen extends StatelessWidget {
                     buildWhen: (previous, current) =>
                         previous.listOfItems != current.listOfItems,
                     builder: (context, state) {
+                      final isOmrah = screenType != "hajj";
+                      final steps = guideSteps(
+                        state.listOfItems,
+                        isOmrah ? omrahStepIds : hajjDayIds,
+                      );
+                      // Umrah is listed in the order it is performed.
+                      final items = isOmrah
+                          ? [
+                              ...steps,
+                              ...state.listOfItems.where(
+                                (item) => !steps.contains(item),
+                              ),
+                            ]
+                          : state.listOfItems;
                       return GridView.builder(
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
@@ -110,12 +125,14 @@ class HajjOmrahScreen extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           return HajjOmrahTileView(
-                            data: state.listOfItems[index],
+                            data: items[index],
                             isRtlLanguage: state.isRtlLanguage,
+                            steps: steps,
+                            isOmrah: isOmrah,
                           );
                         },
                         shrinkWrap: true,
-                        itemCount: state.listOfItems.length,
+                        itemCount: items.length,
                       );
                     },
                   ),

@@ -21,23 +21,22 @@ platform :android do
     android_set_version_code(version_code: version['version_code'])
 	end
 
-  desc "Deploy a new version to the Google Play"
+  desc "Send the bundle that Flutter built to Google Play"
   lane :deploy do
-    version = flutter_version()
+    flavor = ENV["FLAVOR"].to_s.empty? ? "prod" : ENV["FLAVOR"]
+    UI.user_error!("FLAVOR must be prod or dev, not #{flavor}") unless %w[prod dev].include?(flavor)
+    aab = File.expand_path("../../build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab", __dir__)
+    UI.user_error!("Not built yet: #{aab}") unless File.exist?(aab)
 
-    gradle(
-      task: "clean bundle",
-      properties: {
-        "versionCode" => version['version_code'],
-        "versionName" => version['version_name']
-      }
-    )
-
-    upload_to_play_store(
-      aab: "../build/app/outputs/bundle/release/app-release.aab",
-      track: "alpha", # production: Deploys to Production, beta: Deploys to Open testing, alpha: Deploys to Closed testing, internal: Deploys to Internal testing
-      release_status: 'draft', # Use draft for a draft app status
-      skip_upload_metadata: false
-    )
+    if flavor == "dev"
+      # Internal testing: on the testers' phones within minutes. Only people on the list in Google Play get it.
+      upload_to_play_store(
+        package_name: "com.islammob.app.dev", aab: aab, track: "internal", release_status: "completed",
+        skip_upload_metadata: true, skip_upload_changelogs: true, skip_upload_images: true, skip_upload_screenshots: true
+      )
+    else
+      # The app in the stores only gets a draft: the founder releases it by hand in Google Play.
+      upload_to_play_store(package_name: "com.islammob.app", aab: aab, track: "alpha", release_status: "draft", skip_upload_metadata: false)
+    end
   end
 end

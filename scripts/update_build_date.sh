@@ -15,7 +15,9 @@ fi
 
 # Generate date-based build number with minute precision (YYYYMMDDHHMM)
 # This format is Android-compatible and provides good precision
-BUILD_NUMBER=$(date +"%Y%m%d%H%M")
+# A build for the testers brings its own number (deploy.yml).
+BUILD_NUMBER=${BUILD_NUMBER:-$(date +"%Y%m%d%H%M")}
+[[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || { echo "Error: the build number must be 12 digits."; exit 1; }
 
 # Extract current version
 CURRENT_VERSION=$(grep "^version:" "$PUBSPEC_FILE" | sed 's/version: //')

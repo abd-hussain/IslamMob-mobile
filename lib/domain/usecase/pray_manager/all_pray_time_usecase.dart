@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/calender.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -70,6 +71,10 @@ class AllPrayTimeUsecase {
   /// Parameters:
   /// - [fromDate]: The start date of the range (inclusive)
   /// - [toDate]: The end date of the range (inclusive)
+  /// - [offsetOn]: The UTC difference of each day, where days can differ
+  ///   (summer time). Without it the repository's.
+  /// - [today]: The date at the place, for the today mark. Without it, the
+  ///   saved place's.
   ///
   /// Returns a [List<CalenderModel>] containing prayer times for each day in the range.
   ///
@@ -77,6 +82,8 @@ class AllPrayTimeUsecase {
   List<CalenderModel> getAllPrayTimeAsDateTimeForMonth({
     required DateTime fromDate,
     required DateTime toDate,
+    Duration Function(DateTime day)? offsetOn,
+    DateTime? today,
   }) {
     final List<CalenderModel> monthlyPrayerTimes = [];
 
@@ -92,8 +99,15 @@ class AllPrayTimeUsecase {
       !currentDate.isAfter(lastDay);
       currentDate = HijriUsecase.calendarDay(currentDate, dayOffset: 1)
     ) {
-      prayManager.specificDate = DateComponents.from(currentDate);
-      final prayerTimes = prayManager.getPrayerTimes();
+      final prayerTimes = PrayManagerRepository(
+        coordinates: prayManager.coordinates,
+        utcOffset: prayManager.utcOffset,
+        offsetOn: offsetOn ?? prayManager.offsetOn,
+        calculationMethod: prayManager.calculationMethod,
+        madhab: prayManager.madhab,
+        highLatitudeRule: prayManager.highLatitudeRule,
+        specificDate: DateComponents.from(currentDate),
+      ).getPrayerTimes();
 
       // The row's dates are those of its day, never of its Isha, which can
       // fall after midnight.
@@ -123,7 +137,7 @@ class AllPrayTimeUsecase {
           dayName: DateFormat('EEEE').format(currentDate),
           dateHijri: DateFormat('MM/dd').format(currentDate),
           dateMilady: "${hijriDate.hMonth}/${hijriDate.hDay}",
-          isToday: _isToday(currentDate),
+          isToday: _isSameDay(currentDate, today ?? PlaceClock.current.now()),
         ),
       );
     }
@@ -131,12 +145,10 @@ class AllPrayTimeUsecase {
     return monthlyPrayerTimes;
   }
 
-  bool _isToday(DateTime dateTime) {
-    final now = DateTime.now();
-    return dateTime.year == now.year &&
-        dateTime.month == now.month &&
-        dateTime.day == now.day;
-  }
+  bool _isSameDay(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
 
   Duration _fajirAddedMinutes() {
     final String selectedTimeFajirMin = locator<IslamPreferences>().getValue(

@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/domain/sealed/salah_time_state.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
@@ -137,25 +138,32 @@ void main() {
     testWidgets('the calendar names every month, and notes the three whose '
         'start matters ($language)', (tester) async {
       final localizations = lookupIslamMobLocalizations(Locale(language));
-      final names = HijriUsecase.getMonthNames();
 
+      // Opens on Rajab 1448, the seventh month.
+      await show(
+        tester,
+        BlocProvider(
+          create: (_) => CalenderBloc(
+            clock: PlaceClock(now: () => DateTime(2026, 12, 29, 10)),
+          )..add(const CalenderEvent.prepareSalahTiming()),
+          child: const Center(child: MonthSelectionView()),
+        ),
+        language: language,
+      );
+      Future<void> tapArrow(IconData arrow) async {
+        await tester.tap(find.byIcon(arrow));
+        await tester.pumpAndSettle();
+      }
+
+      // Back to Muharram, then forward through the year with the arrows.
+      for (var step = 0; step < 6; step++) {
+        await tapArrow(Icons.arrow_back_ios);
+      }
       for (var month = 1; month <= 12; month++) {
-        // Reached with an arrow, as on the screen.
-        final event = month == 1
-            ? CalenderEvent.previousMonth(names[1])
-            : CalenderEvent.nextMonth(names[month - 2]);
-        await show(
-          tester,
-          BlocProvider(
-            key: ValueKey(month),
-            create: (_) => CalenderBloc()..add(event),
-            child: const Center(child: MonthSelectionView()),
-          ),
-          language: language,
-        );
+        if (month > 1) await tapArrow(Icons.arrow_forward_ios);
 
         final name = HijriUsecase.localizedMonthName(localizations, month);
-        expectWhole(tester, name);
+        expectWhole(tester, '$name 1448');
         expectWhole(tester, calendarLabel);
         expect(
           find.text(monthNote),
@@ -227,17 +235,25 @@ void main() {
       final bloc = tester
           .element(find.byType(MonthSelectionView))
           .read<CalenderBloc>();
-      if (today.hYear == 1448) {
-        bloc.add(CalenderEvent.nextMonth(HijriUsecase.getMonthNames()[7]));
-        await tester.pump();
-        await tester.pump();
-        expect(
-          find.text(HijriUsecase.localizedMonthName(localizations, 9)),
-          findsOneWidget,
+      var months = (1448 - today.hYear) * 12 + (9 - today.hMonth);
+      while (months != 0) {
+        bloc.add(
+          months > 0
+              ? const CalenderEvent.nextMonth()
+              : const CalenderEvent.previousMonth(),
         );
-        for (final date in dates) {
-          expect(find.text(date), findsOneWidget);
-        }
+        months -= months.sign;
+        await tester.pump();
+      }
+      await tester.pump();
+      expect(
+        find.text(
+          '${HijriUsecase.localizedMonthName(localizations, 9)} 1448',
+        ),
+        findsOneWidget,
+      );
+      for (final date in dates) {
+        expect(find.text(date), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     });

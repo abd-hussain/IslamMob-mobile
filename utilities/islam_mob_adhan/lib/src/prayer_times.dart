@@ -188,11 +188,22 @@ class PrayerTimes {
 
     // High-latitude adjustments if Fajr time is invalid.
     final nightPortions = calculationParameters.nightPortions();
-    final nightLength =
-        sunrise.millisecondsSinceEpoch - sunset.millisecondsSinceEpoch;
-    final nightFraction = (nightLength * nightPortions.fajr).toInt();
+    final nightFraction =
+        (_nightLength(date, sunrise, sunset) * nightPortions.fajr).toInt();
 
     return sunrise.add(Duration(milliseconds: -nightFraction));
+  }
+
+  /// Milliseconds from this day's sunset to the next sunrise.
+  int _nightLength(DateTime date, DateTime sunrise, DateTime sunset) {
+    final tomorrow = date.add(const Duration(days: 1));
+    final solarTime = SolarTime(tomorrow, coordinates);
+    // Far north, the sun may set today and not rise tomorrow: today's sunrise
+    // then stands in for tomorrow's.
+    final nextSunrise = solarTime.sunrise.isFinite
+        ? _calculateSunrise(solarTime, tomorrow)
+        : sunrise.add(const Duration(days: 1));
+    return nextSunrise.difference(sunset).inMilliseconds;
   }
 
   /// Calculates the time for Maghrib prayer.
@@ -233,9 +244,8 @@ class PrayerTimes {
 
     // High-latitude adjustments if Isha time is invalid.
     final nightPortions = calculationParameters.nightPortions();
-    final nightLength =
-        sunrise.millisecondsSinceEpoch - sunset.millisecondsSinceEpoch;
-    final nightFraction = (nightLength * nightPortions.isha).toInt();
+    final nightFraction =
+        (_nightLength(date, sunrise, sunset) * nightPortions.isha).toInt();
 
     return sunset.add(Duration(milliseconds: nightFraction));
   }
@@ -314,7 +324,7 @@ class PrayerTimes {
     if (dhuhr.millisecondsSinceEpoch <= when) return Prayer.dhuhr;
     if (sunrise.millisecondsSinceEpoch <= when) return Prayer.sunrise;
     if (fajr.millisecondsSinceEpoch <= when) {
-      return Prayer.sunrise;
+      return Prayer.fajr;
     }
     return Prayer.fajr;
   }

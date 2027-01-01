@@ -48,7 +48,7 @@ class LocationHavePermissionView extends StatelessWidget {
             color: const Color(0xff292929),
             fontWeight: FontWeight.bold,
             textAlign: TextAlign.center,
-            maxLines: 4,
+            maxLines: null,
           ),
         ),
         CustomText(
@@ -57,6 +57,7 @@ class LocationHavePermissionView extends StatelessWidget {
           color: const Color(0xff292929),
           textAlign: TextAlign.center,
           fontWeight: FontWeight.bold,
+          maxLines: null,
         ),
         if (locationModel.subCity != "")
           CustomText(
@@ -65,7 +66,7 @@ class LocationHavePermissionView extends StatelessWidget {
             color: const Color(0xff292929),
             textAlign: TextAlign.center,
             fontWeight: FontWeight.bold,
-            maxLines: 2,
+            maxLines: null,
           )
         else
           const SizedBox.shrink(),
@@ -75,6 +76,7 @@ class LocationHavePermissionView extends StatelessWidget {
           color: const Color(0xff292929),
           textAlign: TextAlign.center,
           fontWeight: FontWeight.bold,
+          maxLines: null,
         ),
         CustomButton(
           isEnabled: true,

@@ -727,14 +727,14 @@ class PrayCountrySettingUsecase {
           const PrayHightLatitudeCaluclationState.none(),
     ),
     PrayCountrySetting(
-      countryCode: 'KV', // Kosovo
+      countryCode: 'XK', // Kosovo
       madhab: const MadhabState.shafi(),
       calculationMethod: const PrayCalculationMethodState.muslimWorldLeague(),
       hightLatitudeCaluclationState:
           const PrayHightLatitudeCaluclationState.none(),
     ),
     PrayCountrySetting(
-      countryCode: 'KV', // Kuwait
+      countryCode: 'KW', // Kuwait
       madhab: const MadhabState.shafi(),
       calculationMethod: const PrayCalculationMethodState.kuwait(),
       hightLatitudeCaluclationState:
@@ -804,8 +804,9 @@ class PrayCountrySettingUsecase {
           const PrayHightLatitudeCaluclationState.angleBasedMethod(),
     ),
     PrayCountrySetting(
-      countryCode: 'IM', // Italy
-      madhab: const MadhabState.hanafi(),
+      countryCode: 'IT', // Italy
+      // Shafi'i is what Italy got while this entry had the wrong code.
+      madhab: const MadhabState.shafi(),
       calculationMethod: const PrayCalculationMethodState.muslimWorldLeague(),
       hightLatitudeCaluclationState:
           const PrayHightLatitudeCaluclationState.angleBasedMethod(),
@@ -1012,6 +1013,13 @@ class PrayCountrySettingUsecase {
       calculationMethod: const PrayCalculationMethodState.muslimWorldLeague(),
       hightLatitudeCaluclationState:
           const PrayHightLatitudeCaluclationState.angleBasedMethod(),
+    ),
+    PrayCountrySetting(
+      countryCode: 'KM', // Comoros
+      madhab: const MadhabState.shafi(),
+      calculationMethod: const PrayCalculationMethodState.muslimWorldLeague(),
+      hightLatitudeCaluclationState:
+          const PrayHightLatitudeCaluclationState.none(),
     ),
     PrayCountrySetting(
       countryCode: 'DJ', // Djibouti
@@ -1260,7 +1268,7 @@ class PrayCountrySettingUsecase {
           const PrayHightLatitudeCaluclationState.none(),
     ),
     PrayCountrySetting(
-      countryCode: 'BI', // Afghanistan
+      countryCode: 'AF', // Afghanistan
       madhab: const MadhabState.shafi(),
       calculationMethod: const PrayCalculationMethodState.karachi(),
       hightLatitudeCaluclationState:

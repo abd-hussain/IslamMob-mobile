@@ -1,6 +1,6 @@
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/repository/pray_manager.dart';
-import 'package:islam_app/domain/usecase/pray_manager/all_pray_time_usecase.dart';
+import 'package:islam_app/domain/services/place_clock.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_calculation_db_parser.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_mob_adhan/adhan.dart';
@@ -63,6 +63,7 @@ class PraySettingUsecase {
     _prayManager = PrayManagerRepository(
       coordinates: _retrieveCoordinates(),
       utcOffset: utcOffset,
+      now: PlaceClock.current.now,
       calculationMethod: PrayDBParser.parseCalculationMethod(calculationMethod),
       madhab: PrayDBParser.parseMadhab(madhab),
       highLatitudeRule: PrayDBParser.parseHighLatitudeRule(highLatitudeRule),
@@ -83,15 +84,23 @@ class PraySettingUsecase {
     return Coordinates(latitude, longitude);
   }
 
-  /// Retrieves all prayer times for today using the configured settings.
+  /// Today's times for the settings being edited, without any added minutes.
   ///
-  /// This method creates an [AllPrayTimeUsecase] instance with the
-  /// initialized prayer manager and returns today's prayer times
-  /// as DateTime objects with user-configured adjustments applied.
-  ///
-  /// Returns a [PrayTimingDateTimeModel] containing all prayer times
-  /// for today calculated using the settings provided to this use case.
-  PrayTimingDateTimeModel getAllPrayTimeAsDateTimeForToday() {
-    return AllPrayTimeUsecase(_prayManager).getAllPrayTimeAsDateTimeForToday();
+  /// The settings screen adds the minutes shown on it, saved or not, so adding
+  /// the saved ones here too would count them twice.
+  PrayTimingDateTimeModel getPrayTimeWithoutAddedMinutes() {
+    final prayerTimes = _prayManager.getPrayerTimes();
+    final sunnahTimes = _prayManager.getSunnahTimes(prayerTimes);
+
+    return PrayTimingDateTimeModel(
+      fajir: prayerTimes.fajr,
+      sunrise: prayerTimes.sunrise,
+      dhuhr: prayerTimes.dhuhr,
+      asr: prayerTimes.asr,
+      maghrib: prayerTimes.maghrib,
+      isha: prayerTimes.isha,
+      middleOfTheNight: sunnahTimes.middleOfTheNight,
+      lastThirdOfTheNight: sunnahTimes.lastThirdOfTheNight,
+    );
   }
 }

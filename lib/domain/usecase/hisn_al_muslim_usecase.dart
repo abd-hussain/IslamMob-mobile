@@ -14,6 +14,9 @@ import 'package:preferences/preferences.dart';
 /// - Handle both text-based and counter-based supplications
 /// - Support multi-language content (Arabic and English)
 class HisnAlMuslimUseCase {
+  static const int _thunderChapterId = 65;
+  static const int _rainChapterId = 66;
+
   /// Loads and returns a list of all Hisn Al Muslim supplications.
   ///
   /// This method reads the Hisn Al Muslim JSON file from assets, parses it,
@@ -113,6 +116,7 @@ class HisnAlMuslimUseCase {
           .map((e) => _parseMultiLanguageString(e as Map<String, dynamic>))
           .toList(),
       readCount: (json['readCount'] as int?) ?? 1,
+      hasCounter: (json['hasCounter'] as bool?) ?? true,
     );
   }
 
@@ -132,7 +136,29 @@ class HisnAlMuslimUseCase {
       key: DatabaseFieldInHisnAlMuslimConstant.favoriteList,
       defaultValue: [],
     );
-    return data.map((e) => e as int).toList(); // Ensures List<int>
+    final List<int> favoriteIds = data.map((e) => e as int).toList();
+    _giveRainChapterItsOwnFavorite(favoriteIds);
+    return favoriteIds;
+  }
+
+  /// Up to version 2.1.0 the thunder and rain chapters were both number 65,
+  /// so saving one saved both. Rain is now 66: whoever had saved 65 keeps
+  /// both chapters. This runs once, before the list is first read or changed,
+  /// so it never brings back a chapter somebody removes later.
+  static void _giveRainChapterItsOwnFavorite(List<int> favoriteIds) {
+    final preferences = locator<IslamPreferences>();
+    const movedKey =
+        DatabaseFieldInHisnAlMuslimConstant.rainChapterFavoriteMoved;
+    if (preferences.getValue(key: movedKey, defaultValue: false)) return;
+
+    if (favoriteIds.contains(_thunderChapterId)) {
+      favoriteIds.add(_rainChapterId);
+      preferences.setValue(
+        key: DatabaseFieldInHisnAlMuslimConstant.favoriteList,
+        value: favoriteIds,
+      );
+    }
+    preferences.setValue(key: movedKey, value: true);
   }
 
   /// Adds or removes an item from the favorites list.
@@ -146,12 +172,7 @@ class HisnAlMuslimUseCase {
   /// Parameters:
   /// - [id]: The unique identifier of the supplication to toggle
   static void addRemoveNewItemToFavoriteList(int id) {
-    final data = locator<IslamPreferences>().getValue(
-      key: DatabaseFieldInHisnAlMuslimConstant.favoriteList,
-      defaultValue: [],
-    );
-
-    final List<int> favoriteIds = data.map((e) => e as int).toList();
+    final List<int> favoriteIds = _getFavoriteIds();
 
     if (favoriteIds.contains(id)) {
       favoriteIds.remove(id);

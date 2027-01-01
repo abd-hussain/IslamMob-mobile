@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter/painting.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/model/user_contacts.dart';
 import 'package:islam_app/domain/usecase/fetch_user_contacts_usecase.dart';
 import 'package:islam_app/domain/usecase/send_sms_messages_usecase.dart';
+import 'package:share_plus/share_plus.dart';
 
 part 'contacts_bloc.freezed.dart';
 part 'contacts_event.dart';
@@ -16,7 +18,7 @@ part 'contacts_state.dart';
 /// allows users to share Islamic content with their contacts via SMS. It manages:
 /// - **Contact fetching** with permission handling for device contacts
 /// - **Contact selection** for choosing recipients of Islamic content
-/// - **Content sharing** via SMS to selected contacts
+/// - **Content sharing** via SMS to selected contacts, or the share sheet
 /// - **Permission management** for accessing user's contact list
 ///
 /// The contacts functionality enables Muslims to share Islamic content,
@@ -87,11 +89,16 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
         .map((item) => item.mobileNumber)
         .toList();
 
-    if (mobileNumbers.isNotEmpty) {
-      await SendSmsMessagesUsecase.sendBulkSMS(
-        mobileNumbers: mobileNumbers,
-        message: event.message,
-      );
+    if (mobileNumbers.isNotEmpty &&
+        await SendSmsMessagesUsecase.sendBulkSMS(
+          mobileNumbers: mobileNumbers,
+          message: event.message,
+        )) {
+      return;
     }
+
+    // Nobody ticked, or no SMS app: the user picks the people from the share
+    // sheet. This needs no access to the contacts.
+    await Share.share(event.message, sharePositionOrigin: event.origin);
   }
 }

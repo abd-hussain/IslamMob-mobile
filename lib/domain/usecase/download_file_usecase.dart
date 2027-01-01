@@ -24,7 +24,12 @@ import 'package:path_provider/path_provider.dart';
 /// to download Islamic content for use without internet connectivity,
 /// which is particularly important for prayer times and Quran reading.
 class DownloadFileUsecase {
-  final Dio _dio = Dio();
+  final Dio _dio;
+
+  /// A download fails when nothing arrives for [stall]; the whole file may take
+  /// longer than that.
+  DownloadFileUsecase({Duration stall = const Duration(seconds: 30)})
+    : _dio = Dio(BaseOptions(connectTimeout: stall, receiveTimeout: stall));
 
   /// Starts downloading a file and provides progress and completion callbacks.
   Future<void> startDownloading({
@@ -33,20 +38,28 @@ class DownloadFileUsecase {
     required CancelToken cancelToken,
     required Function(int receivedBytes, int totalBytes) progressCallback,
     required Function(String filePath) finishCallback,
+    void Function()? errorCallback,
   }) async {
     final filePath = await _getFilePath(fileNameWithExtension);
+    // The file gets its name only when it is whole, so half a Mushaf never
+    // counts as downloaded, even if the app is closed in the middle.
+    final File part = File('$filePath.part');
 
     try {
       await _dio.download(
         fileUrl,
-        filePath,
+        part.path,
         cancelToken: cancelToken,
         onReceiveProgress: progressCallback,
       );
+      await part.rename(filePath);
       LoggerManagerBase.logInfo(message: 'Download Completed');
       finishCallback(filePath);
     } catch (e) {
       LoggerManagerBase.logErrorMessage(error: e, message: 'Download failed');
+      if (part.existsSync()) part.deleteSync();
+      // Cancelling is the user's own choice, not a failure.
+      if (!cancelToken.isCancelled) errorCallback?.call();
     }
   }
 
@@ -90,6 +103,14 @@ class DownloadFileUsecase {
   Future<bool> fileExists(String fileNameWithExtension) async {
     final String filePath = await _getFilePath(fileNameWithExtension);
     return File(filePath).existsSync();
+  }
+
+  /// The size of the file in bytes, or null when it isn't there.
+  Future<int?> fileSize(String fileNameWithExtension) async {
+    if (fileNameWithExtension.isEmpty) return null;
+
+    final File file = File(await _getFilePath(fileNameWithExtension));
+    return file.existsSync() ? file.lengthSync() : null;
   }
 
   /// Deletes a file with the given name if it exists.

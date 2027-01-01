@@ -60,9 +60,8 @@ class CalenderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CalenderBloc()
-        ..add(const CalenderEvent.prepareSalahTiming())
-        ..add(const CalenderEvent.fillMonthNameFirstTime()),
+      create: (_) =>
+          CalenderBloc()..add(const CalenderEvent.prepareSalahTiming()),
       child: Scaffold(
         backgroundColor: backgroundColor,
         appBar: CustomAppBar(
@@ -172,8 +171,7 @@ class CalenderScreen extends StatelessWidget {
         return CalenderCellView(
           title: _dayAndMonth(
             calender.dateMilady,
-            (month) =>
-                HijriUsecase.localizedMonthName(localizations, month),
+            (month) => HijriUsecase.localizedMonthName(localizations, month),
           ),
           title2: _dayAndMonth(
             calender.dateHijri,

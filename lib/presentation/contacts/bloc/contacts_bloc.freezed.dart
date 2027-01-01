@@ -125,12 +125,12 @@ return shareItem(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchContacts,TResult Function( UserContacts contact)?  updateSelectedContact,TResult Function( String message)?  shareItem,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchContacts,TResult Function( UserContacts contact)?  updateSelectedContact,TResult Function( String message,  Rect? origin)?  shareItem,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FetchContacts() when fetchContacts != null:
 return fetchContacts();case _UpdateSelectedContact() when updateSelectedContact != null:
 return updateSelectedContact(_that.contact);case _ShareItem() when shareItem != null:
-return shareItem(_that.message);case _:
+return shareItem(_that.message,_that.origin);case _:
   return orElse();
 
 }
@@ -148,12 +148,12 @@ return shareItem(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchContacts,required TResult Function( UserContacts contact)  updateSelectedContact,required TResult Function( String message)  shareItem,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchContacts,required TResult Function( UserContacts contact)  updateSelectedContact,required TResult Function( String message,  Rect? origin)  shareItem,}) {final _that = this;
 switch (_that) {
 case _FetchContacts():
 return fetchContacts();case _UpdateSelectedContact():
 return updateSelectedContact(_that.contact);case _ShareItem():
-return shareItem(_that.message);case _:
+return shareItem(_that.message,_that.origin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -170,12 +170,12 @@ return shareItem(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchContacts,TResult? Function( UserContacts contact)?  updateSelectedContact,TResult? Function( String message)?  shareItem,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchContacts,TResult? Function( UserContacts contact)?  updateSelectedContact,TResult? Function( String message,  Rect? origin)?  shareItem,}) {final _that = this;
 switch (_that) {
 case _FetchContacts() when fetchContacts != null:
 return fetchContacts();case _UpdateSelectedContact() when updateSelectedContact != null:
 return updateSelectedContact(_that.contact);case _ShareItem() when shareItem != null:
-return shareItem(_that.message);case _:
+return shareItem(_that.message,_that.origin);case _:
   return null;
 
 }
@@ -294,10 +294,11 @@ $UserContactsCopyWith<$Res> get contact {
 
 
 class _ShareItem implements ContactsEvent {
-  const _ShareItem({required this.message});
+  const _ShareItem({required this.message, this.origin});
   
 
  final  String message;
+ final  Rect? origin;
 
 /// Create a copy of ContactsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -309,16 +310,16 @@ _$ShareItemCopyWith<_ShareItem> get copyWith => __$ShareItemCopyWithImpl<_ShareI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShareItem&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShareItem&&(identical(other.message, message) || other.message == message)&&(identical(other.origin, origin) || other.origin == origin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,message,origin);
 
 @override
 String toString() {
-  return 'ContactsEvent.shareItem(message: $message)';
+  return 'ContactsEvent.shareItem(message: $message, origin: $origin)';
 }
 
 
@@ -329,7 +330,7 @@ abstract mixin class _$ShareItemCopyWith<$Res> implements $ContactsEventCopyWith
   factory _$ShareItemCopyWith(_ShareItem value, $Res Function(_ShareItem) _then) = __$ShareItemCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String message, Rect? origin
 });
 
 
@@ -346,10 +347,11 @@ class __$ShareItemCopyWithImpl<$Res>
 
 /// Create a copy of ContactsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? origin = freezed,}) {
   return _then(_ShareItem(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+as String,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as Rect?,
   ));
 }
 

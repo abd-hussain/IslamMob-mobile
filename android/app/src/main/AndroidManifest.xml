@@ -13,7 +13,9 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
   <uses-permission android:name="android.permission.READ_CONTACTS"/>
-  <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
+  <!-- Never used. While declared, permission_handler reports contacts as not
+       allowed. "remove" also keeps a library from adding it back. -->
+  <uses-permission android:name="android.permission.GET_ACCOUNTS" tools:node="remove"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.CAMERA" />
@@ -28,7 +30,7 @@
 
    <application
         android:usesCleartextTraffic="true"
-        android:label="Islam Mob"
+        android:label="${appName}"
         android:enableOnBackInvokedCallback="true"
         android:hasCode="true"
         android:requestLegacyExternalStorage="true"
@@ -86,7 +88,7 @@
             android:value="2" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-0120000896649737~9685432335"/>
+            android:value="${adMobAppId}"/>
 
         <meta-data 
             android:name="com.google.android.gms.version" 

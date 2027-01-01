@@ -1,73 +1,77 @@
 import 'package:flutter/material.dart';
-import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/presentation/about_us/widgets/about_page.dart';
 
-/// A reusable widget for displaying sectioned content with title and descriptions.
-///
-/// This widget provides a consistent layout for displaying information in
-/// sections, commonly used in legal documents, about pages, and informational
-/// content. It features:
-/// - **Bold section title** for clear topic identification
-/// - **Multiple description paragraphs** for detailed content
-/// - **Consistent spacing** and typography throughout
-/// - **Responsive text handling** with proper line limits
-///
-/// This widget is particularly useful for displaying Islamic content,
-/// legal information, app descriptions, and other structured text content
-/// that needs clear organization and readability.
-class SectionView extends StatelessWidget {
-  /// The title of the section displayed in bold.
+/// One section of a legal page: its title and its paragraphs.
+class LegalSection {
+  const LegalSection(this.title, this.paragraphs);
+
   final String title;
+  final List<String> paragraphs;
+}
 
-  /// List of description paragraphs for the section content.
-  final List<String> descriptions;
+/// A calm reading page: numbered sections with a line between them. No
+/// paragraph has a line limit, and the text grows with the phone's text size.
+class LegalPage extends StatelessWidget {
+  const LegalPage({super.key, required this.title, required this.sections});
 
-  /// Creates a [SectionView] widget with title and descriptions.
-  ///
-  /// Parameters:
-  /// - [title]: The section title displayed prominently at the top
-  /// - [descriptions]: List of description strings, each displayed as a paragraph
-  ///
-  /// The widget automatically handles spacing and formatting for consistent
-  /// presentation across different sections of content.
-  const SectionView({
-    super.key,
-    required this.title,
-    required this.descriptions,
-  });
+  final String title;
+  final List<LegalSection> sections;
 
-  /// Builds the section view with title and description content.
-  ///
-  /// This method creates a column layout with:
-  /// - Bold title text at the top
-  /// - Multiple description paragraphs with proper spacing
-  /// - Consistent typography and color scheme
-  /// - Appropriate bottom margin for section separation
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomText(
-          title: title,
-          fontSize: 16,
-          color: const Color(0xff444444),
-          fontWeight: FontWeight.bold,
+    return AboutPage(
+      title: title,
+      textLimit: 2,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (int index, LegalSection section) in sections.indexed)
+              _SectionView(section: section, divided: index > 0),
+          ],
         ),
-        const SizedBox(height: 4),
-        ...descriptions.map(
-          (desc) => Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: CustomText(
-              title: desc,
-              fontSize: 16,
-              color: const Color(0xff444444),
-              // These are the app's terms and privacy texts: a sentence that
-              // is cut off doesn't say what is collected.
-              maxLines: 100,
+      ),
+    );
+  }
+}
+
+class _SectionView extends StatelessWidget {
+  const _SectionView({required this.section, required this.divided});
+
+  final LegalSection section;
+
+  /// A line above, between this section and the one before.
+  final bool divided;
+
+  @override
+  Widget build(BuildContext context) {
+    final AboutColors look = AboutColors.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (divided) Divider(height: 33, thickness: 1, color: look.line),
+        Semantics(
+          header: true,
+          child: Text(
+            section.title,
+            style: AboutColors.text(
+              18,
+              look.accent,
+              weight: FontWeight.w700,
+              height: 1.5,
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        for (final String paragraph in section.paragraphs)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              paragraph,
+              style: AboutColors.text(16, look.ink, height: 1.7),
+            ),
+          ),
       ],
     );
   }

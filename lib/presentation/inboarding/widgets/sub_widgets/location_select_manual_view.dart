@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:islam_app/domain/model/choose_location.dart';
 import 'package:islam_app/domain/usecase/countries_location_manually_usecase.dart';
 import 'package:islam_app/domain/usecase/open_mobile_setting_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
@@ -12,12 +13,12 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 /// permission is denied. It also provides an option to open device settings
 /// to grant location permission.
 class LocationSelectManualView extends StatelessWidget {
+  /// Shown above the list. It scrolls away with it, so small phones and large
+  /// text still have room for the countries.
+  final Widget header;
+
   /// Callback function called when a location is manually selected.
-  ///
-  /// This function receives the selected country name, latitude, and longitude
-  /// coordinates when the user taps on a location from the list.
-  final Function(String countryName, double lat, double long)
-  onSelectManualLocation;
+  final void Function(ChooseLocation location) onSelectManualLocation;
 
   /// Creates a [LocationSelectManualView] widget.
   ///
@@ -25,6 +26,7 @@ class LocationSelectManualView extends StatelessWidget {
   /// when the user selects a location from the available options.
   const LocationSelectManualView({
     super.key,
+    required this.header,
     required this.onSelectManualLocation,
   });
 
@@ -39,31 +41,14 @@ class LocationSelectManualView extends StatelessWidget {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: CustomText(
-            title: localization.selectLocationManually,
-            fontSize: 18,
-            color: const Color(0xff292929),
-            fontWeight: FontWeight.bold,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-          ),
-        ),
-        CustomText(
-          title: localization.selectLocationManuallyDetails,
-          fontSize: 14,
-          color: const Color(0xff292929),
-          textAlign: TextAlign.center,
-          maxLines: 100,
-        ),
-        const SizedBox(height: 8),
         Expanded(
           child: ListView.builder(
-            itemCount: countriesCitiesLocationManually.length,
+            // The header is the first row.
+            itemCount: countriesCitiesLocationManually.length + 1,
             itemBuilder: (listContext, index) {
+              if (index == 0) return _buildHeader(localization);
               return SelectLocationTileView(
-                chooseLocation: countriesCitiesLocationManually[index],
+                chooseLocation: countriesCitiesLocationManually[index - 1],
                 onTap: onSelectManualLocation,
               );
             },
@@ -75,6 +60,37 @@ class LocationSelectManualView extends StatelessWidget {
             title: localization.nolocationPermissionButton,
             fontSize: 16,
             color: Colors.blue,
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeader(IslamMobLocalizations localization) {
+    return Column(
+      children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: CustomText(
+            title: localization.selectLocationManually,
+            fontSize: 18,
+            color: const Color(0xff292929),
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+            maxLines: null,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+          child: CustomText(
+            title: localization.selectLocationManuallyDetails,
+            fontSize: 14,
+            color: const Color(0xff292929),
+            textAlign: TextAlign.center,
+            maxLines: null,
           ),
         ),
       ],

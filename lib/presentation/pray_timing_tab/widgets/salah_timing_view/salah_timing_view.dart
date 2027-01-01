@@ -52,7 +52,9 @@ class _SalahTimingViewState extends State<SalahTimingView> {
     return BlocProvider(
       create: (context) => SalahTimingBloc(),
       child: SizedBox(
-        height: 460,
+        // Room for the calendar's name in the day box and the note under
+        // Midnight, on a phone 320 wide.
+        height: 500,
         child: Swiper(
           itemCount: 7,
           index: SalahTimingView.todayIndex,
@@ -190,7 +192,11 @@ class _SalahTimingViewState extends State<SalahTimingView> {
     IslamMobLocalizations localize,
   ) {
     return Expanded(
-      child: _buildInfoBox(title: localize.midnight, time: time),
+      child: _buildInfoBox(
+        title: localize.midnight,
+        time: time,
+        note: localize.midnightNightNote,
+      ),
     );
   }
 
@@ -204,7 +210,11 @@ class _SalahTimingViewState extends State<SalahTimingView> {
     );
   }
 
-  Widget _buildInfoBox({required String title, required DateTime time}) {
+  Widget _buildInfoBox({
+    required String title,
+    required DateTime time,
+    String? note,
+  }) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -246,6 +256,14 @@ class _SalahTimingViewState extends State<SalahTimingView> {
                 ),
               ],
             ),
+            if (note != null)
+              CustomText(
+                title: note,
+                fontSize: 10,
+                color: const Color(0xff444444),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+              ),
           ],
         ),
       ),

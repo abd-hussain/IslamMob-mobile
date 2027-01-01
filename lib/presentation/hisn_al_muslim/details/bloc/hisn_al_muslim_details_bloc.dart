@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -77,7 +78,11 @@ class HisnAlMuslimDetailsBloc
 
     final String textToShare = "${state.textToShare}\n\n $downloadLink";
 
-    await Share.share(textToShare, subject: event.title);
+    await Share.share(
+      textToShare,
+      subject: event.title,
+      sharePositionOrigin: event.origin,
+    );
   }
 
   bool _isRtlLanguage() {

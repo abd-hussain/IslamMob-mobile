@@ -22,32 +22,11 @@ class CalenderEvent with _$CalenderEvent {
   /// within the Islamic calendar context.
   const factory CalenderEvent.prepareSalahTiming() = _PrepareSalahTiming;
 
-  /// Event to initialize the month name display for the first time.
-  ///
-  /// This event sets up the initial Islamic month name display when the
-  /// calendar screen is first loaded, ensuring proper Hijri month
-  /// identification for user orientation within the Islamic calendar.
-  const factory CalenderEvent.fillMonthNameFirstTime() =
-      _FillMonthNameFirstTime;
+  /// Event to show the month after the one on screen, in the next year after
+  /// Dhu al-Hijjah.
+  const factory CalenderEvent.nextMonth() = _NextMonth;
 
-  /// Event to navigate to the next Islamic month in the calendar.
-  ///
-  /// This event handles forward navigation through the Hijri calendar,
-  /// updating both the month display and the associated prayer time data
-  /// for the new month.
-  ///
-  /// Parameters:
-  /// - [currentMonthName]: The name of the current Islamic month
-  const factory CalenderEvent.nextMonth(String currentMonthName) = _NextMonth;
-
-  /// Event to navigate to the previous Islamic month in the calendar.
-  ///
-  /// This event handles backward navigation through the Hijri calendar,
-  /// updating both the month display and the associated prayer time data
-  /// for the previous month.
-  ///
-  /// Parameters:
-  /// - [currentMonthName]: The name of the current Islamic month
-  const factory CalenderEvent.previousMonth(String currentMonthName) =
-      _PreviousMonth;
+  /// Event to show the month before the one on screen, in the year before for
+  /// Muharram.
+  const factory CalenderEvent.previousMonth() = _PreviousMonth;
 }
