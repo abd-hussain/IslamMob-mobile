@@ -13,7 +13,6 @@ import 'package:islam_app/presentation/calender/widgets/month_selection_view.dar
 import 'package:islam_app/presentation/home_tab/bloc/home_tab_bloc.dart';
 import 'package:islam_app/presentation/home_tab/widgets/next_salah_view/next_salah_view.dart';
 import 'package:islam_app/presentation/pray_timing_tab/widgets/salah_timing_view/widgets/day_box.dart';
-import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 import 'package:preferences/preferences.dart';
 
 import '../helpers/memory_preferences.dart';
@@ -22,6 +21,10 @@ const _nightNote =
     'الأصل أن الليلة تتبع اليوم الذي بعدها وتبدأ من غروب الشمس، أما التاريخ هنا فيتغيّر الساعة 12 ليلًا';
 const _monthNote =
     'بداية الشهر هنا محسوبة، والمعتمد ما تعلنه الجهة الرسمية في بلدك';
+const _nightNoteEn =
+    'As a rule in Islam, the night belongs to the day that follows it and begins at sunset. The date here changes at 12 midnight.';
+const _monthNoteEn =
+    "The start of the month here is calculated. The date to rely on is the one your country's official authority announces.";
 
 /// The test font is far wider than the app's, so the screen is wide: how the
 /// texts fit a phone is checked on the phone.
@@ -67,7 +70,6 @@ void main() {
 
   tearDown(() => locator.reset());
 
-  // The reviewer has not given the English notes yet, so English shows none.
   for (final (language, label, calendarLabel, today, nightNote, monthNote) in [
     (
       'ar',
@@ -82,8 +84,8 @@ void main() {
       'Umm al-Qura calendar',
       'Hijri dates follow the Umm al-Qura calendar',
       '20 Rajab 1448',
-      null,
-      null,
+      _nightNoteEn,
+      _monthNoteEn,
     ),
   ]) {
     testWidgets('Home writes the date and names its calendar ($language)', (
@@ -110,12 +112,7 @@ void main() {
 
       expectWhole(tester, today);
       expectWhole(tester, label);
-      if (nightNote != null) {
-        expectWhole(tester, nightNote);
-      } else {
-        expect(find.byType(HijriNightNote), findsOneWidget);
-        expect(tester.getSize(find.byType(HijriNightNote)).height, 0);
-      }
+      expectWhole(tester, nightNote);
 
       // Stops the countdown.
       await tester.pumpWidget(const SizedBox());
@@ -161,10 +158,8 @@ void main() {
         expectWhole(tester, name);
         expectWhole(tester, calendarLabel);
         expect(
-          find.text(_monthNote),
-          monthNote != null && const [9, 10, 12].contains(month)
-              ? findsOneWidget
-              : findsNothing,
+          find.text(monthNote),
+          const [9, 10, 12].contains(month) ? findsOneWidget : findsNothing,
           reason: name,
         );
       }

@@ -45,6 +45,19 @@ void main() {
         ),
         '1/9/1448',
       );
+      // Eid al-Fitr and Eid al-Adha 1448, as Umm al-Qura calculates them.
+      expect(
+        dayMonthYear(
+          HijriUsecase.getHijriDateForThisDate(DateTime(2027, 3, 9)),
+        ),
+        '1/10/1448',
+      );
+      expect(
+        dayMonthYear(
+          HijriUsecase.getHijriDateForThisDate(DateTime(2027, 5, 16)),
+        ),
+        '10/12/1448',
+      );
     });
 
     test('is the same from the first to the last minute of a day', () {

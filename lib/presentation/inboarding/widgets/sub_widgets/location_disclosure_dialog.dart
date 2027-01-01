@@ -7,11 +7,13 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 ///
 /// This dialog provides clear, prominent disclosure about location data collection
 /// and usage as required by Google Play Store policies. It explains:
-/// - What location data is collected (GPS coordinates and address information)
-/// - How it's used (prayer times and Qibla direction)
-/// - Where it's stored (locally on device)
-/// - That it's not shared with third parties
-/// - Why it's essential for the app's functionality
+/// - What the location is used for (prayer times and the country)
+/// - That the coordinates go to the phone's address service
+/// - That it's saved on the phone and not sent to our servers
+/// - That Google's ads and statistics may learn the approximate location
+///
+/// The texts are Marketing's, checked by the Islamic Reviewer. The Qibla is
+/// left out while it is hidden.
 ///
 /// This disclosure must be shown before requesting location permission to comply
 /// with Google Play Store's Prominent Disclosure & Consent Requirement.
@@ -98,7 +100,7 @@ class LocationDisclosureDialog extends StatelessWidget {
                     title: localization.locationDataDisclosure,
                     fontSize: 14,
                     color: const Color(0xff444444),
-                    maxLines: 20,
+                    maxLines: 100,
                   ),
                 ],
               ),
@@ -113,13 +115,13 @@ class LocationDisclosureDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _buildBulletPoint(localization.location_desc_one),
-            _buildBulletPoint(localization.location_desc_two),
             const SizedBox(height: 16),
             CustomText(
               title: localization.privacy_protected,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: const Color(0xff444444),
+              maxLines: 4,
             ),
             const SizedBox(height: 8),
             _buildBulletPoint(localization.privacy_protected_desc_one),
@@ -164,7 +166,7 @@ class LocationDisclosureDialog extends StatelessWidget {
               fontSize: 14,
               color: const Color(0xff444444),
               // A sentence that is cut off doesn't say what is collected.
-              maxLines: 4,
+              maxLines: 100,
             ),
           ),
         ],

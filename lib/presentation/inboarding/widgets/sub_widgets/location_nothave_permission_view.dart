@@ -54,7 +54,7 @@ class LocationNothavePermissionView extends StatelessWidget {
                   fontSize: 14,
                   color: const Color(0xff292929),
                   textAlign: TextAlign.center,
-                  maxLines: 30,
+                  maxLines: 100,
                 ),
               ],
             ),

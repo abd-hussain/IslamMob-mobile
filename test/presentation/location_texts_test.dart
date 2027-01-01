@@ -35,8 +35,17 @@ void main() {
     for (final key in _keys) {
       // Info.plist is what a phone in any other language shows.
       expect(english[key], _plistValue(key), reason: key);
-      expect(english[key], isNot(contains('mosque')), reason: key);
-      expect(arabic[key], contains('موقعك'), reason: key);
+      expect(
+        english[key],
+        'IslamMob uses your location to calculate prayer times, and to find '
+        'your city and country.',
+        reason: key,
+      );
+      expect(
+        arabic[key],
+        'يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.',
+        reason: key,
+      );
     }
   });
 
@@ -62,26 +71,41 @@ void main() {
         localizations.location_desc_one,
       ]) {
         expect(text.toLowerCase(), isNot(contains('accurate')));
-        // «بيانات موقعك الدقيقة», the precise location, stays.
+        // «موقعك الدقيق», the precise location, stays.
         expect(text, isNot(contains('الإسلامية الدقيقة')));
         expect(text, isNot(contains('الصلاة الدقيقة')));
       }
     });
 
-    test('no location text promises a calendar or the correct qibla '
-        '($language)', () {
+    // The Qibla is hidden, the date doesn't follow the country yet, and the
+    // coordinates do go to the phone's address service and to Google.
+    test('no location text promises what the app does not do ($language)', () {
       final localizations = lookupIslamMobLocalizations(Locale(language));
 
       for (final text in [
-        localizations.locationDataDisclosure,
+        localizations.mawaqeetalsalahdetails,
+        localizations.whyyoushouldallowlocation,
         localizations.whyyoushouldallowlocationdetails,
+        localizations.allowLocationDetails,
+        localizations.locationDataDisclosure,
         localizations.location_desc_one,
-        localizations.location_desc_two,
+        localizations.privacy_protected,
+        localizations.privacy_protected_desc_one,
+        localizations.privacy_protected_desc_two,
+        localizations.privacy_protected_desc_three,
       ]) {
-        expect(text, isNot(contains('التقويم')));
-        expect(text, isNot(contains('الصحيح')));
-        expect(text.toLowerCase(), isNot(contains('calendar')));
-        expect(text.toLowerCase(), isNot(contains('correct')));
+        for (final claim in [
+          'قبلة',
+          'التقويم',
+          'أطراف ثالثة',
+          'جهازك فقط',
+          'qibla',
+          'calendar',
+          'third parties',
+          'device only',
+        ]) {
+          expect(text.toLowerCase(), isNot(contains(claim)), reason: text);
+        }
       }
     });
 
@@ -106,7 +130,10 @@ void main() {
       for (final text in [
         localizations.locationDataDisclosure,
         localizations.location_desc_one,
-        localizations.location_desc_two,
+        localizations.privacy_protected,
+        localizations.privacy_protected_desc_one,
+        localizations.privacy_protected_desc_two,
+        localizations.privacy_protected_desc_three,
       ]) {
         expect(find.text(text), findsOneWidget);
         final paragraph = tester.renderObject<RenderParagraph>(find.text(text));

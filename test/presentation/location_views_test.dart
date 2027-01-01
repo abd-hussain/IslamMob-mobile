@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/about_us/widgets/section_view.dart';
+import 'package:islam_app/presentation/home_tab/widgets/location_permission_view.dart';
 import 'package:islam_app/presentation/inboarding/widgets/sub_widgets/location_idle_view.dart';
 import 'package:islam_app/presentation/inboarding/widgets/sub_widgets/location_nothave_permission_view.dart';
 
@@ -72,6 +73,18 @@ void main() {
       );
 
       _expectWhole(tester, localizations.whyyoushouldallowlocationdetails);
+    });
+
+    testWidgets('the Home location card shows its text whole ($language)', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        language,
+        const SingleChildScrollView(child: LocationPermissionView()),
+      );
+
+      _expectWhole(tester, localizations.allowLocationDetails);
     });
   }
 }

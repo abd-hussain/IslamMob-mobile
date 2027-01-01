@@ -49,7 +49,7 @@ class LocationIdleView extends StatelessWidget {
                     color: const Color(0xff292929),
                     fontWeight: FontWeight.bold,
                     textAlign: TextAlign.center,
-                    maxLines: 30,
+                    maxLines: 100,
                   ),
                 ),
                 CustomText(

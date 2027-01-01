@@ -40,8 +40,6 @@ class HijriCalendarLabel extends StatelessWidget {
 
 /// Says that the Islamic day starts at sunset, while the app's date changes at
 /// midnight. It goes where today's Hijri date is shown.
-///
-/// Shows nothing in a language that has no reviewed wording for it.
 class HijriNightNote extends StatelessWidget {
   final Color color;
 
@@ -57,8 +55,6 @@ class HijriNightNote extends StatelessWidget {
 /// Says that a month's first day is calculated, where the screen shows a month
 /// whose first day decides fasting, Eid or Hajj: Ramadan, Shawwal and Dhu
 /// al-Hijjah.
-///
-/// Shows nothing in a language that has no reviewed wording for it.
 class HijriMonthStartNote extends StatelessWidget {
   static const _months = {9, 10, 12};
 
@@ -101,7 +97,6 @@ class _HijriNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (text.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: CustomText(

@@ -1,4 +1,4 @@
 /* طلب الوصول إلى الموقع على iPhone */
-"NSLocationWhenInUseUsageDescription" = "يحتاج هذا التطبيق إلى الوصول إلى موقعك لتوفير مواقيت الصلاة الإسلامية واتجاه القبلة.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "يحتاج هذا التطبيق إلى الوصول إلى موقعك لتوفير مواقيت الصلاة الإسلامية واتجاه القبلة.";
-"NSLocationAlwaysUsageDescription" = "يحتاج هذا التطبيق إلى الوصول إلى موقعك لتوفير مواقيت الصلاة الإسلامية واتجاه القبلة.";
+"NSLocationWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
+"NSLocationAlwaysUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
