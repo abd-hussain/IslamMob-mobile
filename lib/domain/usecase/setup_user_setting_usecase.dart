@@ -240,6 +240,8 @@ class SetupUserSettingUseCase {
         for (final key in minuteKeys) key: "0",
         DatabaseFieldInBoardingStageConstant.finishInBoarding: false,
         DatabaseFieldInBoardingStageConstant.inBoardingStage: 0,
+        // Somebody who already had the app is not a friend's new install.
+        DatabaseFieldReferralConstant.closed: true,
       },
     );
     return hadMinutes;

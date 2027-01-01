@@ -8,6 +8,7 @@ export 'constants/database_location.dart';
 export 'constants/database_notification_sound.dart';
 export 'constants/database_pray_calculation.dart';
 export 'constants/database_quran_copy.dart';
+export 'constants/database_referral.dart';
 export 'constants/database_tasbeeh.dart';
 
 export 'src/islam_preferences.dart';

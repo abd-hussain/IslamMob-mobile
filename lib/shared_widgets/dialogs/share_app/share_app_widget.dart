@@ -4,9 +4,11 @@ import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:islam_app/domain/extensions/share_origin.dart';
 import 'package:islam_app/domain/usecase/invite_friend_usecase.dart';
+import 'package:islam_app/domain/usecase/referral_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/shared_widgets/my_invite_link.dart';
 
 /// A dialog widget that provides options for sharing the application.
 ///
@@ -17,12 +19,29 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 ///
 /// The dialog includes a title, descriptive message, illustration image,
 /// and styled action buttons for each sharing method.
-class ShareAppDialogWidget extends StatelessWidget {
+class ShareAppDialogWidget extends StatefulWidget {
   /// Creates a [ShareAppDialogWidget].
   ///
   /// The [key] parameter is optional and can be used to control how one widget
   /// replaces another widget in the tree.
-  const ShareAppDialogWidget({super.key});
+  const ShareAppDialogWidget({super.key, this.referral});
+
+  /// Where the user's own invite link comes from. Tests give their own.
+  final ReferralUseCase? referral;
+
+  @override
+  State<ShareAppDialogWidget> createState() => _ShareAppDialogWidgetState();
+}
+
+class _ShareAppDialogWidgetState extends State<ShareAppDialogWidget> {
+  /// Asked when the pop-up opens, so sharing hardly waits.
+  late final Future<ReferralInvite?> _invite;
+
+  @override
+  void initState() {
+    super.initState();
+    _invite = (widget.referral ?? ReferralUseCase()).myInvite();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +84,10 @@ class ShareAppDialogWidget extends StatelessWidget {
                     fontSize: 18,
                     color: const Color(0xff191C1F),
                   ),
+                  MyReferralLink(
+                    invite: _invite,
+                    padding: const EdgeInsets.only(top: 16),
+                  ),
                   const SizedBox(height: 16),
                   Material(
                     borderRadius: BorderRadius.circular(5),
@@ -101,6 +124,7 @@ class ShareAppDialogWidget extends StatelessWidget {
                           await InviteFriendUsecase.share(
                             subject: localize.shareMessageTitle,
                             origin: origin,
+                            invite: _invite,
                           );
                         },
                         child: Padding(

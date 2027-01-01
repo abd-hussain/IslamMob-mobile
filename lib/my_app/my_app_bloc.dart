@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:advertisments_manager/advertisments_manager.dart';
 import 'package:async/async.dart';
 import 'package:firebase_manager/firebase_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:internet_connection_checkup/internet_connection_checkup.dart';
+import 'package:islam_app/domain/usecase/referral_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -36,6 +39,10 @@ class MyAppBloc {
 
     // Run non-dependent operations in parallel
     await Future.wait([setupLocator()]);
+
+    // Before any screen saves anything, so a new install is told apart from an
+    // update. It notes that at once; nothing waits for the network.
+    unawaited(ReferralUseCase().onAppStart());
 
     _initializeTimeZones();
 

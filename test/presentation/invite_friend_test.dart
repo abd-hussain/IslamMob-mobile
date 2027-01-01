@@ -141,9 +141,12 @@ void main() {
     });
   }
 
-  test('inviting reads no contacts and talks to no server', () {
+  // The one server call is the invite link's, in `referral_usecase.dart`:
+  // `referral_usecase_test.dart` checks that it sends a random number only.
+  test('inviting reads no contacts and sends nothing about the person', () {
     for (final path in [
       'lib/domain/usecase/invite_friend_usecase.dart',
+      'lib/domain/usecase/referral_usecase.dart',
       'lib/presentation/settings_tab/widgets/invite_friend_option.dart',
     ]) {
       final imports = File(path)
@@ -155,7 +158,10 @@ void main() {
         'contacts',
         'permission',
         'firebase',
-        'http',
+        'location',
+        'device_info',
+        // Only the referral use case may open a connection.
+        if (!path.endsWith('referral_usecase.dart')) 'http',
         'dio',
         'network',
       ]) {
