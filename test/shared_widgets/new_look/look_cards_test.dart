@@ -153,11 +153,101 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(on, isTrue);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(
       tester.getSemantics(find.text('adhan')),
-      containsSemantics(hasToggledState: true, isToggled: true),
+      containsSemantics(
+        hasToggledState: true,
+        isToggled: true,
+        hasTapAction: true,
+        isEnabled: true,
+      ),
     );
+  });
+
+  for (final String language in ['ar', 'en']) {
+    testWidgets('the switch is the drawn one, on toward the end ($language)', (
+      tester,
+    ) async {
+      final Finder track = find.byKey(LookSwitchRow.trackKey);
+      final Finder knob = find.byKey(LookSwitchRow.knobKey);
+      Color color() =>
+          (tester.widget<AnimatedContainer>(track).decoration!
+                  as ShapeDecoration)
+              .color!;
+
+      for (final (bool on, Color expected) in [
+        (false, const Color(0xFF6B7C7E)),
+        (true, LookColors.light.primary),
+      ]) {
+        await tester.pumpWidget(
+          lookTestPage(
+            LookSwitchRow(title: 'adhan', value: on, onChanged: (_) {}),
+            language: language,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.getSize(track), const Size(54, 32));
+        expect(tester.getSize(knob), const Size.square(26));
+        expect(color(), expected);
+        final bool right =
+            tester.getCenter(knob).dx > tester.getCenter(track).dx;
+        expect(right, language == 'ar' ? !on : on);
+      }
+    });
+  }
+
+  testWidgets('a switch without an action is off duty', (tester) async {
+    await tester.pumpWidget(
+      lookTestPage(
+        const LookSwitchRow(title: 'adhan', value: true, onChanged: null),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.text('adhan')),
+      containsSemantics(isEnabled: false, hasTapAction: false),
+    );
+  });
+
+  testWidgets('rows are as drawn: 60 high, a 24 icon, and a line that starts '
+      'at the words', (tester) async {
+    await tester.pumpWidget(
+      lookTestPage(
+        const Align(
+          alignment: Alignment.topCenter,
+          child: LookRowGroup(
+            rows: [
+              LookRow(title: 'one', icon: Icons.schedule),
+              LookRow(title: 'two', icon: Icons.schedule),
+              LookRow(title: 'three'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(LookRow).first).height, LookSize.row);
+    expect(tester.getSize(find.byIcon(Icons.schedule).first).width, 24);
+    expect(
+      [
+        for (final Divider line in tester.widgetList<Divider>(
+          find.byType(Divider),
+        ))
+          (line.indent, line.endIndent),
+      ],
+      [(54.0, 16.0), (16.0, 16.0)],
+    );
+  });
+
+  testWidgets('a card has no border and no shadow', (tester) async {
+    await tester.pumpWidget(lookTestPage(const LookCard(child: Text('card'))));
+
+    final CardThemeData card = Theme.of(
+      tester.element(find.text('card')),
+    ).cardTheme;
+    expect(card.elevation, 0);
+    expect((card.shape! as RoundedRectangleBorder).side, BorderSide.none);
   });
 
   testWidgets('rows, switches and headings hold huge Arabic text on a small '

@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:islam_app/shared_widgets/new_look/look_tokens.dart';
 
 /// How much a button stands out.
 enum LookButtonKind {
-  /// The one main action of a screen or window.
+  /// The one main action of a screen or window: filled.
   primary,
 
-  /// Another action.
+  /// Another action: a teal outline.
   secondary,
 
-  /// A light action, such as cancel.
+  /// An action on a tinted fill.
+  soft,
+
+  /// A light action, such as cancel: words only.
   quiet,
 
   /// Deletes or resets something.
   danger,
 }
 
-/// The button of the new look. A long label gets more lines.
+/// The button of the new look, as wide as the place it is in. A long label gets
+/// more lines.
 class LookButton extends StatelessWidget {
   /// Creates a [LookButton]. A null [onPressed] disables it.
   const LookButton({
@@ -24,7 +29,7 @@ class LookButton extends StatelessWidget {
     required this.onPressed,
     this.kind = LookButtonKind.primary,
     this.icon,
-    this.expand = false,
+    this.expand = true,
   });
 
   /// The words on the button.
@@ -39,7 +44,7 @@ class LookButton extends StatelessWidget {
   /// Shown before the words.
   final IconData? icon;
 
-  /// Takes the whole width.
+  /// Takes the whole width. Make it false inside a [Row].
   final bool expand;
 
   @override
@@ -59,6 +64,16 @@ class LookButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: colors.error,
           foregroundColor: colors.onError,
+        ),
+        icon: leading,
+        label: text,
+      ),
+      LookButtonKind.soft => FilledButton.icon(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.secondaryContainer,
+          foregroundColor: colors.onSecondaryContainer,
+          minimumSize: const Size(64, LookSize.softButton),
         ),
         icon: leading,
         label: text,

@@ -118,7 +118,12 @@ class _LookState extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Widget content = Padding(
-      padding: const EdgeInsets.all(LookSpace.xl),
+      padding: const EdgeInsets.fromLTRB(
+        LookSpace.xl,
+        44,
+        LookSpace.xl,
+        58,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -127,22 +132,25 @@ class _LookState extends StatelessWidget {
             size: LookSize.stateIcon,
             color: theme.colorScheme.primary,
           ),
-          const SizedBox(height: LookSpace.l),
+          const SizedBox(height: 18),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.headlineMedium,
           ),
           if (message != null) ...[
             const SizedBox(height: LookSpace.s),
             Text(
               message!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: LookType.large,
+                height: 1.75,
+              ),
             ),
           ],
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: LookSpace.xl),
+            const SizedBox(height: 26),
             LookButton(label: actionLabel!, onPressed: onAction),
           ],
         ],

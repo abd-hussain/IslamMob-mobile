@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
 import 'package:islam_app/presentation/about_us/about_us_screen.dart';
 import 'package:islam_app/presentation/about_us/privacy_policy_screen.dart';
 import 'package:islam_app/presentation/about_us/terms_condition_screen.dart';
@@ -126,7 +125,7 @@ class RoutesConstants {
   /// Route for the notification sound selection screen.
   static const chooseSoundScreen = 'chooseSoundScreen';
 
-  /// Route for the development app's page of new look pieces.
+  /// Route for the page of new look pieces, in debug and development builds.
   static const lookGalleryScreen = 'lookGalleryScreen';
 }
 
@@ -179,7 +178,7 @@ final Map<String, Widget> routes = {
   RoutesConstants.hajjOmrahDetailsScreen: const HajjOmrahDetailsScreen(),
   RoutesConstants.estekaraScreen: const EstekaraScreen(),
   RoutesConstants.chooseSoundScreen: const ChooseSoundScreen(),
-  if (appFlavor == 'dev')
+  if (hasLookGallery())
     RoutesConstants.lookGalleryScreen: const LookGalleryPage(),
   RoutesConstants.prayTimesScreen: const ReloadOnPraySettingsChange(
     child: PrayTimingScreen(),

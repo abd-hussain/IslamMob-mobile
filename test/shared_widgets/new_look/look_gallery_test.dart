@@ -1,19 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/shared_widgets/new_look/look_gallery.dart';
 import 'package:islam_app/shared_widgets/new_look/new_look.dart';
 
 import 'look_test_app.dart';
 
 void main() {
-  testWidgets('only the development app has a way to the page', (tester) async {
+  testWidgets('the app in the stores has no way to the page', (tester) async {
     for (final String? flavor in [null, 'prod']) {
-      await tester.pumpWidget(lookTestPage(LookGalleryEntry(flavor: flavor)));
+      await tester.pumpWidget(
+        lookTestPage(LookGalleryEntry(debug: false, flavor: flavor)),
+      );
       expect(find.byType(LookButton), findsNothing);
+      expect(hasLookGallery(debug: false, flavor: flavor), isFalse);
     }
 
-    await tester.pumpWidget(lookTestPage(const LookGalleryEntry(flavor: 'dev')));
+    // The development app, also when built for release.
+    await tester.pumpWidget(
+      lookTestPage(const LookGalleryEntry(debug: false, flavor: 'dev')),
+    );
     expect(find.byType(LookButton), findsOneWidget);
+  });
+
+  testWidgets('a tap on the button opens the page in a debug build', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: IslamMobLocalizations.localizationsDelegates,
+        supportedLocales: IslamMobLocalizations.supportedLocales,
+        // As the app does it: a name looked up in the app's own routes.
+        onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          builder: (_) => routes[settings.name]!,
+        ),
+        initialRoute: 'start',
+        onGenerateInitialRoutes: (_) => [
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: LookGalleryEntry()),
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.byType(LookButton));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(LookGalleryPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the page switches to Arabic, dark and large text, and its '

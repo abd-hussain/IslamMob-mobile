@@ -1,30 +1,44 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/shared_widgets/new_look/new_look.dart';
 
-// Only in the development app. The words of its own controls are in English
-// and not translated; the samples are the app's own strings.
+// Only in debug builds and the development app. The words of its own controls
+// are in English and not translated; the samples are the app's own strings.
+
+/// Whether this build has the page: every debug build and the development app,
+/// never the app in the stores.
+bool hasLookGallery({bool debug = kDebugMode, String? flavor = appFlavor}) =>
+    debug || flavor == 'dev';
 
 /// The button that opens the page of pieces. It is nothing in the store app.
 class LookGalleryEntry extends StatelessWidget {
   /// Creates a [LookGalleryEntry].
-  const LookGalleryEntry({super.key, this.flavor = appFlavor});
+  const LookGalleryEntry({
+    super.key,
+    this.debug = kDebugMode,
+    this.flavor = appFlavor,
+  });
+
+  /// Whether this is a debug build.
+  final bool debug;
 
   /// The app this is built as.
   final String? flavor;
 
   @override
   Widget build(BuildContext context) {
-    if (flavor != 'dev') return const SizedBox.shrink();
+    if (!hasLookGallery(debug: debug, flavor: flavor)) {
+      return const SizedBox.shrink();
+    }
     return LookScope(
       child: Padding(
         padding: const EdgeInsets.all(LookSpace.s),
         child: LookButton(
           label: 'New look pieces (DEV)',
           kind: LookButtonKind.secondary,
-          expand: true,
           onPressed: () => Navigator.of(
             context,
             rootNavigator: true,
@@ -50,6 +64,7 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
   bool? _arabic;
   bool _dark = false;
   bool _largeText = false;
+  bool _teal = false;
   bool _switch = true;
   int _tab = 0;
 
@@ -76,6 +91,7 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
 
     return LookPage(
       title: 'New look pieces',
+      teal: _teal,
       bottomBar: LookTabBar(
         selectedIndex: _tab,
         onSelected: (index) => setState(() => _tab = index),
@@ -108,6 +124,11 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
                 title: 'Large text',
                 value: _largeText,
                 onChanged: (on) => setState(() => _largeText = on),
+              ),
+              LookSwitchRow(
+                title: 'Teal header',
+                value: _teal,
+                onChanged: (on) => setState(() => _teal = on),
               ),
             ],
           ),
@@ -155,13 +176,14 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
           for (final (String label, LookButtonKind kind) in [
             (localize.sure, LookButtonKind.primary),
             (localize.shareapp, LookButtonKind.secondary),
+            (localize.download, LookButtonKind.soft),
             (localize.cancel, LookButtonKind.quiet),
             (localize.quranSettingRemoveBookMark, LookButtonKind.danger),
           ]) ...[
-            LookButton(label: label, kind: kind, expand: true, onPressed: () {}),
+            LookButton(label: label, kind: kind, onPressed: () {}),
             const SizedBox(height: LookSpace.s),
           ],
-          LookButton(label: localize.download, onPressed: null, expand: true),
+          LookButton(label: localize.download, onPressed: null),
           const SizedBox(height: LookSpace.s),
           LookButton(
             label: localize.shareapp,
@@ -207,6 +229,16 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
             ('Sheet', () => _openSheet(context)),
             ('Progress', () => _openProgress(context)),
             (
+              'Message with a button',
+              () => showLookMessage(
+                context: context,
+                icon: Icons.wifi_off,
+                message: IslamMobLocalizations.of(context).internetconnection,
+                actionLabel: IslamMobLocalizations.of(context).titleofretry,
+                onAction: () {},
+              ),
+            ),
+            (
               'Short message',
               () => showLookMessage(
                 context: context,
@@ -217,7 +249,6 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
             LookButton(
               label: label,
               kind: LookButtonKind.secondary,
-              expand: true,
               onPressed: open,
             ),
             const SizedBox(height: LookSpace.s),
@@ -257,6 +288,7 @@ class _LookGalleryPageState extends State<LookGalleryPage> {
     await showLookSheet<void>(
       context: context,
       title: IslamMobLocalizations.of(context).changeSelectedLanguage,
+      message: IslamMobLocalizations.of(context).downloadpopupmessage,
       builder: (context) {
         final localize = IslamMobLocalizations.of(context);
         return LookRowGroup(

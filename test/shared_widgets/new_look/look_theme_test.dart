@@ -28,6 +28,55 @@ void main() {
     expect(families, contains(LookType.scripture.fontFamily));
   });
 
+  test('the colours are the drawn ones', () {
+    const ColorScheme light = LookColors.light;
+    expect(
+      [
+        light.primary,
+        light.primaryContainer,
+        light.surfaceContainerLow,
+        light.surface,
+        light.onPrimary,
+        light.onSurface,
+        light.onSurfaceVariant,
+        light.outlineVariant,
+        LookShades.light.teal,
+        LookShades.light.tealSoft,
+      ],
+      const [
+        Color(0xFF0B5C60),
+        Color(0xFFDDEBEB),
+        Color(0xFFF5F6F7),
+        Color(0xFFFFFFFF),
+        Color(0xFFFFFFFF),
+        Color(0xFF14292B),
+        Color(0xFF47595B),
+        Color(0xFFDCE3E4),
+        Color(0xFF0B5C60),
+        Color(0xFFCFE6E6),
+      ],
+    );
+    // In dark the teal of text and the teal of a header differ.
+    expect(LookColors.dark.primary, const Color(0xFF8FCFCF));
+    expect(LookShades.dark.teal, const Color(0xFF0A4447));
+  });
+
+  test('nothing is smaller than 16, and lines share their space evenly', () {
+    final TextTheme text = lookTheme(Brightness.light).textTheme;
+    for (final TextStyle? style in [
+      text.bodyLarge,
+      text.bodyMedium,
+      text.bodySmall,
+      text.titleSmall,
+      text.labelLarge,
+      text.labelMedium,
+      text.labelSmall,
+    ]) {
+      expect(style!.fontSize, greaterThanOrEqualTo(16));
+      expect(style.leadingDistribution, TextLeadingDistribution.even);
+    }
+  });
+
   for (final Brightness brightness in Brightness.values) {
     test('buttons, the title bar and windows write in the same font as the '
         'rest (${brightness.name})', () {
@@ -51,6 +100,7 @@ void main() {
       final ThemeData theme = lookTheme(brightness);
       final ColorScheme c = theme.colorScheme;
       final Color page = theme.scaffoldBackgroundColor;
+      final LookShades shades = theme.extension<LookShades>()!;
 
       final Map<String, (Color, Color)> pairs = {
         'text on a card': (c.onSurface, c.surface),
@@ -67,6 +117,13 @@ void main() {
           theme.appBarTheme.foregroundColor!,
           theme.appBarTheme.backgroundColor!,
         ),
+        'the teal header': (shades.onTeal, shades.teal),
+        'second words on teal': (shades.tealSoft, shades.teal),
+        'the button of a short message': (
+          shades.messageAccent,
+          c.inverseSurface,
+        ),
+        'teal words on a marked row': (c.primary, c.primaryContainer),
       };
 
       for (final MapEntry<String, (Color, Color)> pair in pairs.entries) {

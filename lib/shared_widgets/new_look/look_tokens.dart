@@ -1,61 +1,128 @@
 /// Every value of the new look: colours, type sizes, spacing and corners.
 /// Change a value here and every piece follows.
 ///
-/// The light colours are the website's "Quiet Teal" (IslamMob-website,
-/// css/site.css). The dark colours and the type sizes are not yet compared
-/// with the confirmed drawings.
+/// They are the designer's values from the confirmed drawings (the report
+/// `new-look-values.md`, 30 December 2026). Where drawings differ, Home wins,
+/// then Pop-ups. Home and Pop-ups have no dark drawing, so dark takes the
+/// dark Quran pages.
 library;
 
 import 'package:flutter/material.dart';
 
+const Color _teal = Color(0xFF0B5C60);
+const Color _tealSoft = Color(0xFFCFE6E6);
+const Color _tint = Color(0xFFDDEBEB);
+const Color _white = Color(0xFFFFFFFF);
+const Color _ink = Color(0xFF14292B);
+
+const Color _darkAccent = Color(0xFF8FCFCF);
+const Color _darkTint = Color(0xFF1D3537);
+const Color _darkInk = Color(0xFFE8EFEF);
+
+/// Behind sheets and windows: ink at 56%.
+const Color _scrim = Color(0x8F14292B);
+
 /// Colours, one set for light and one for dark. The app is light; dark is only
 /// for the screens that ask for it, such as dark Quran pages.
+///
+/// `primary` is the teal of text, icons and filled buttons. The teal of a
+/// header or the next prayer is [LookShades.teal]: the two differ in dark.
 abstract final class LookColors {
-  /// Light colours.
+  /// Light colours. `surface`, `onPrimary` and `onError` are white, as the
+  /// scheme already has them.
   static const light = ColorScheme.light(
-    primary: Color(0xFF0B5C60),
-    primaryContainer: Color(0xFFCFE6E6),
-    onPrimaryContainer: Color(0xFF14292B),
-    secondary: Color(0xFF0B5C60),
-    onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFDDEBEB),
-    onSecondaryContainer: Color(0xFF14292B),
-    onSurface: Color(0xFF14292B),
+    primary: _teal,
+    primaryContainer: _tint,
+    onPrimaryContainer: _ink,
+    secondary: _teal,
+    onSecondary: _white,
+    secondaryContainer: _tint,
+    onSecondaryContainer: _ink,
+    onSurface: _ink,
     onSurfaceVariant: Color(0xFF47595B),
     surfaceContainerLow: Color(0xFFF5F6F7),
     surfaceContainerHighest: Color(0xFFDCE3E4),
-    outline: Color(0xFF6B7F81),
+    outline: Color(0xFF6B7C7E),
     outlineVariant: Color(0xFFDCE3E4),
-    error: Color(0xFFB3261E),
-    inverseSurface: Color(0xFF14292B),
-    onInverseSurface: Color(0xFFFFFFFF),
+    error: Color(0xFF8E2C22),
+    inverseSurface: _ink,
+    onInverseSurface: _white,
+    scrim: _scrim,
   );
 
   /// Dark colours.
   static const dark = ColorScheme.dark(
-    primary: Color(0xFF7CCBCC),
-    onPrimary: Color(0xFF002D30),
-    primaryContainer: Color(0xFF1F4245),
-    onPrimaryContainer: Color(0xFFE6F1F1),
-    secondary: Color(0xFF7CCBCC),
-    onSecondary: Color(0xFF002D30),
-    secondaryContainer: Color(0xFF1C3133),
-    onSecondaryContainer: Color(0xFFE6F1F1),
-    surface: Color(0xFF182224),
-    onSurface: Color(0xFFE6F1F1),
-    onSurfaceVariant: Color(0xFFAFC1C2),
-    surfaceContainerLow: Color(0xFF0E1516),
-    surfaceContainerHighest: Color(0xFF2C3B3D),
+    primary: _darkAccent,
+    onPrimary: Color(0xFF0E1718),
+    primaryContainer: _darkTint,
+    onPrimaryContainer: _darkInk,
+    secondary: _darkAccent,
+    onSecondary: Color(0xFF0E1718),
+    secondaryContainer: _darkTint,
+    onSecondaryContainer: _darkInk,
+    surface: Color(0xFF142426),
+    onSurface: _darkInk,
+    onSurfaceVariant: Color(0xFFAFC0C1),
+    surfaceContainerLow: Color(0xFF0A1213),
+    surfaceContainerHighest: Color(0xFF2C4143),
     outline: Color(0xFF879B9D),
-    outlineVariant: Color(0xFF2C3B3D),
+    outlineVariant: Color(0xFF2C4143),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF690005),
-    inverseSurface: Color(0xFFE6F1F1),
-    onInverseSurface: Color(0xFF14292B),
+    inverseSurface: _darkTint,
+    onInverseSurface: _darkInk,
+    scrim: _scrim,
+  );
+}
+
+/// The colours a [ColorScheme] has no name for.
+@immutable
+class LookShades extends ThemeExtension<LookShades> {
+  const LookShades._({
+    required this.teal,
+    required this.messageAccent,
+    required this.switchOff,
+  });
+
+  /// Light.
+  static const light = LookShades._(
+    teal: _teal,
+    messageAccent: _tealSoft,
+    switchOff: Color(0xFF6B7C7E),
   );
 
-  /// The title bar in dark. In light it is [ColorScheme.primary].
-  static const darkTitleBar = Color(0xFF123538);
+  /// Dark.
+  static const dark = LookShades._(
+    teal: Color(0xFF0A4447),
+    messageAccent: _darkAccent,
+    switchOff: Color(0xFF6B7C7E),
+  );
+
+  /// The shades where [context] is. It needs a `LookScope` above.
+  static LookShades of(BuildContext context) =>
+      Theme.of(context).extension<LookShades>()!;
+
+  /// The fill of a header and of the next prayer.
+  final Color teal;
+
+  /// Text and icons on [teal].
+  Color get onTeal => _white;
+
+  /// Second-level text on [teal].
+  Color get tealSoft => _tealSoft;
+
+  /// The icon and the button of a short message.
+  final Color messageAccent;
+
+  /// The track of a switch that is off.
+  final Color switchOff;
+
+  @override
+  LookShades copyWith() => this;
+
+  @override
+  LookShades lerp(LookShades? other, double t) =>
+      other == null || t < 0.5 ? this : other;
 }
 
 /// Spacing between things.
@@ -81,17 +148,65 @@ abstract final class LookSpace {
 
 /// Sizes that are not spacing.
 abstract final class LookSize {
-  /// The corners of cards, buttons and windows.
+  /// The corners of cards, buttons, sheets and windows.
   static const double corner = 16;
 
-  /// The smallest height of anything you can tap.
+  /// The corners of chips and small buttons.
+  static const double smallCorner = 12;
+
+  /// The smallest height and width of anything you can tap.
   static const double touch = 48;
 
   /// The smallest height of a list row.
-  static const double row = 56;
+  static const double row = 60;
+
+  /// The icon of a row, and the space after it.
+  static const double rowIcon = 24;
+
+  /// Between a row's icon and its words.
+  static const double rowGap = 14;
+
+  /// The arrow at the end of a row.
+  static const double arrow = 20;
+
+  /// The smallest height of the main button.
+  static const double button = 54;
+
+  /// The smallest height of the other buttons.
+  static const double lightButton = 50;
+
+  /// The smallest height of a soft button.
+  static const double softButton = 52;
+
+  /// The smallest height of the title bar, under the status bar.
+  static const double bar = 56;
+
+  /// The same for the teal header.
+  static const double tealBar = 64;
+
+  /// The back arrow and the icons of the title bar.
+  static const double barIcon = 26;
+
+  /// The smallest height of a bottom tab.
+  static const double tab = 63;
+
+  /// The icon of a bottom tab.
+  static const double tabIcon = 25;
+
+  /// The teal mark on the open tab and on a sheet.
+  static const Size mark = Size(44, 5);
+
+  /// A switch's track, and its round knob.
+  static const Size switchTrack = Size(54, 32);
+
+  /// The knob of a switch.
+  static const double switchKnob = 26;
+
+  /// The smallest height of a short message.
+  static const double message = 58;
 
   /// The icon of an empty or error state.
-  static const double stateIcon = 56;
+  static const double stateIcon = 64;
 }
 
 /// How far text follows the phone's text size (the founder's decision,
@@ -107,37 +222,56 @@ abstract final class LookTextLimit {
 /// Type sizes, before the phone's text size is applied.
 ///
 /// The interface uses the phone's own font, in Arabic and in English, which
-/// needs no download. Religious text in Arabic uses [scripture].
+/// needs no download. Religious text in Arabic has three styles below.
 abstract final class LookType {
   /// A large time or countdown.
   static const double display = 40;
 
-  /// The heading of a state or a window.
-  static const double title = 22;
+  /// A large screen title, and the title of a full-page state.
+  static const double screenTitle = 28;
 
-  /// The title bar.
-  static const double bar = 20;
+  /// The title of a sheet or a window.
+  static const double title = 24;
 
-  /// The heading of a card.
-  static const double heading = 18;
+  /// The title bar, and the heading of a card.
+  static const double heading = 20;
 
-  /// Running text and rows.
+  /// The main button, and the text of a full-page state.
+  static const double large = 18;
+
+  /// Rows, the other buttons and the text of windows and messages.
+  static const double row = 17;
+
+  /// Running text, notes under a row and tab labels. Nothing is smaller.
   static const double body = 16;
-
-  /// Notes under a row.
-  static const double secondary = 14;
-
-  /// Tab labels and small print.
-  static const double caption = 12;
 
   /// The Uthman font, under its name in pubspec.yaml.
   static const scriptureFont = 'LookScripture';
 
-  /// Religious text in Arabic.
+  /// The dhikr of azkar after prayer and of tasbeeh, and nothing else: the
+  /// Uthman font.
   static const scripture = TextStyle(
     fontFamily: scriptureFont,
     fontSize: 24,
     height: 1.9,
+    letterSpacing: 0,
+  );
+
+  /// The dua of Hisn al-Muslim and istikhara, in the phone's own fonts.
+  static const dua = TextStyle(
+    fontFamily: 'Noto Naskh Arabic',
+    fontFamilyFallback: ['Geeza Pro'],
+    fontSize: 26,
+    height: 1.95,
+    letterSpacing: 0,
+  );
+
+  /// The ayat and the words to say of Hajj and Umrah.
+  static const ayah = TextStyle(
+    fontFamily: 'Geeza Pro',
+    fontFamilyFallback: ['Noto Naskh Arabic'],
+    fontSize: 24,
+    height: 2.2,
     letterSpacing: 0,
   );
 }

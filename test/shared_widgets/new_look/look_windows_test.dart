@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islam_app/shared_widgets/new_look/new_look.dart';
@@ -162,6 +164,83 @@ void main() {
     expect(find.text('second'), findsNothing);
   });
 
+  testWidgets('a short message may have an icon and a button, which closes it', (
+    tester,
+  ) async {
+    final BuildContext screen = await _oldScreen(tester, language: 'ar');
+    int actions = 0;
+    showLookMessage(
+      context: screen,
+      message: 'message',
+      icon: Icons.wifi_off,
+      actionLabel: 'again',
+      onAction: () => actions++,
+    );
+    await tester.pumpAndSettle();
+
+    // In Arabic: the icon on the right, the button on the left.
+    final double words = tester.getCenter(find.text('message')).dx;
+    expect(tester.getCenter(find.byIcon(Icons.wifi_off)).dx, greaterThan(words));
+    expect(tester.getCenter(find.text('again')).dx, lessThan(words));
+    final Size target = tester.getSize(find.byType(TextButton));
+    expect(target.width, greaterThanOrEqualTo(44));
+    expect(target.height, greaterThanOrEqualTo(44));
+
+    // Still there after a plain message would have left.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.text('again'));
+    await tester.pumpAndSettle();
+    expect(actions, 1);
+    expect(find.text('message'), findsNothing);
+  });
+
+  testWidgets('a short message without both has no button', (tester) async {
+    final BuildContext screen = await _oldScreen(tester);
+    showLookMessage(context: screen, message: 'message', actionLabel: 'again');
+    await tester.pumpAndSettle();
+
+    expect(find.text('again'), findsNothing);
+    expect(find.byType(Icon), findsNothing);
+    expect(
+      tester.getSize(find.byType(SnackBar)).height,
+      greaterThanOrEqualTo(LookSize.message),
+    );
+  });
+
+  testWidgets('a window is the screen less 16 on each side, and the sheet has '
+      'its words under the title, both over the same shade', (tester) async {
+    final BuildContext screen = await _oldScreen(tester);
+    const Color shade = Color(0x8F14292B);
+    bool shaded() => tester
+        .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+        .any((barrier) => barrier.color == shade);
+
+    unawaited(
+      showLookDialog(context: screen, title: 'title', confirmLabel: 'yes'),
+    );
+    await tester.pumpAndSettle();
+    expect(shaded(), isTrue);
+    // The button is 20 inside the window.
+    expect(tester.getSize(find.byType(FilledButton)).width, 800 - 32 - 40);
+    await tester.tap(find.text('yes'));
+    await tester.pumpAndSettle();
+
+    unawaited(
+      showLookSheet<void>(
+        context: screen,
+        title: 'title',
+        message: 'words',
+        builder: (_) => const Text('content'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(shaded(), isTrue);
+    final double title = tester.getRect(find.text('title')).bottom;
+    final double words = tester.getRect(find.text('words')).top;
+    expect(words, greaterThan(title));
+    expect(tester.getRect(find.text('content')).top, greaterThan(words));
+  });
+
   testWidgets('every window holds huge text on a small phone, and grows it to '
       '130% although opened from an old screen', (tester) async {
     useSmallPhoneWithHugeText(tester);
@@ -216,9 +295,16 @@ void main() {
     close();
     await tester.pumpAndSettle();
 
-    showLookMessage(context: screen, message: long);
+    showLookMessage(
+      context: screen,
+      message: long,
+      icon: Icons.wifi_off,
+      actionLabel: 'إعادة المحاولة',
+      onAction: () {},
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(scaleOf(long), 13);
+    expect(scaleOf('إعادة المحاولة'), 13);
   });
 }

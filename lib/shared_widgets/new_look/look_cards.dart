@@ -89,34 +89,26 @@ class LookRow extends StatelessWidget {
     final Widget row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: LookSize.row),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LookSpace.l,
-          vertical: LookSpace.m,
-        ),
+        padding: _rowPadding,
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, color: colors.primary),
-              const SizedBox(width: LookSpace.m),
+              Icon(icon, size: LookSize.rowIcon, color: colors.primary),
+              const SizedBox(width: LookSize.rowGap),
             ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: weight,
-                    ),
-                  ),
+                  Text(title, style: _rowTitle(theme, weight)),
                   if (subtitle != null)
                     Text(subtitle!, style: theme.textTheme.bodySmall),
                 ],
               ),
             ),
             if (value != null) ...[
-              const SizedBox(width: LookSpace.m),
+              const SizedBox(width: LookSize.rowGap),
               // As wide as its words, so it sits at the end of the row. A long
               // one wraps and leaves the title most of the room.
               ConstrainedBox(
@@ -126,19 +118,21 @@ class LookRow extends StatelessWidget {
                 child: Text(
                   value!,
                   textAlign: TextAlign.end,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: weight,
-                  ),
+                  style: _rowTitle(theme, weight),
                 ),
               ),
             ],
             if (trailing != null) ...[
-              const SizedBox(width: LookSpace.m),
+              const SizedBox(width: LookSize.rowGap),
               trailing!,
             ] else if (onTap != null) ...[
               const SizedBox(width: LookSpace.s),
               // Points the other way by itself in Arabic.
-              Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+              Icon(
+                Icons.chevron_right,
+                size: LookSize.arrow,
+                color: colors.onSurfaceVariant,
+              ),
             ],
           ],
         ),
@@ -159,7 +153,18 @@ class LookRow extends StatelessWidget {
   }
 }
 
-/// Rows in one card, with a line between them.
+const EdgeInsets _rowPadding = EdgeInsets.symmetric(
+  horizontal: LookSpace.l,
+  vertical: 10,
+);
+
+TextStyle? _rowTitle(ThemeData theme, [FontWeight? weight]) => theme
+    .textTheme
+    .bodyLarge
+    ?.copyWith(fontWeight: weight ?? FontWeight.w500, height: 1.5);
+
+/// Rows in one card, with a line between them. The line starts where the words
+/// of the row under it start.
 class LookRowGroup extends StatelessWidget {
   /// Creates a [LookRowGroup].
   const LookRowGroup({super.key, required this.rows});
@@ -175,7 +180,13 @@ class LookRowGroup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (int index, Widget row) in rows.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0)
+              Divider(
+                indent: row is LookRow && row.icon != null
+                    ? LookSpace.l + LookSize.rowIcon + LookSize.rowGap
+                    : LookSpace.l,
+                endIndent: LookSpace.l,
+              ),
             row,
           ],
         ],
@@ -195,6 +206,14 @@ class LookSwitchRow extends StatelessWidget {
     this.subtitle,
   });
 
+  /// The track of the switch.
+  @visibleForTesting
+  static const trackKey = ValueKey<String>('LookSwitchRow.track');
+
+  /// The round knob of the switch.
+  @visibleForTesting
+  static const knobKey = ValueKey<String>('LookSwitchRow.knob');
+
   /// The main words.
   final String title;
 
@@ -209,17 +228,79 @@ class LookSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    return Material(
-      color: Colors.transparent,
-      child: SwitchListTile(
-        title: Text(title, style: text.bodyLarge),
-        subtitle: subtitle == null
-            ? null
-            : Text(subtitle!, style: text.bodySmall),
-        value: value,
-        onChanged: onChanged,
-        contentPadding: const EdgeInsets.symmetric(horizontal: LookSpace.l),
+    final ThemeData theme = Theme.of(context);
+    final bool enabled = onChanged != null;
+
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        enabled: enabled,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: enabled ? () => onChanged!(!value) : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: LookSize.row),
+              child: Padding(
+                padding: _rowPadding,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(title, style: _rowTitle(theme)),
+                          if (subtitle != null)
+                            Text(subtitle!, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: LookSize.rowGap),
+                    _switch(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The knob is at the end when on: the left in Arabic.
+  Widget _switch(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final Color track = onChanged == null
+        ? colors.outlineVariant
+        : value
+        ? colors.primary
+        : LookShades.of(context).switchOff;
+    const Duration turn = Duration(milliseconds: 150);
+
+    return AnimatedContainer(
+      key: trackKey,
+      duration: turn,
+      width: LookSize.switchTrack.width,
+      height: LookSize.switchTrack.height,
+      padding: EdgeInsets.all(
+        (LookSize.switchTrack.height - LookSize.switchKnob) / 2,
+      ),
+      decoration: ShapeDecoration(color: track, shape: const StadiumBorder()),
+      child: AnimatedAlign(
+        duration: turn,
+        alignment: value
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Container(
+          key: knobKey,
+          width: LookSize.switchKnob,
+          height: LookSize.switchKnob,
+          decoration: BoxDecoration(
+            color: colors.onPrimary,
+            shape: BoxShape.circle,
+          ),
+        ),
       ),
     );
   }
