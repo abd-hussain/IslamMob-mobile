@@ -225,6 +225,58 @@ void main() {
       expect(bloc.state.list.first.dateHijri, '02/08');
       expect(bloc.state.list.first.isToday, isTrue);
     });
+
+    test('a row keeps its day when the calculated Isha is after midnight',
+        () async {
+      // London in June, with no minutes added: Isha is in the middle of the
+      // night, which is after 12 on a summer clock.
+      await _save({
+        DatabaseFieldLocationConstant.selectedCountryCode: 'GB',
+        DatabaseFieldLocationConstant.selectedLat: 51.5074,
+        DatabaseFieldLocationConstant.selectedLong: -0.1278,
+        DatabaseFieldPrayCalculationConstant.selectedCalculationMethod:
+            'PrayCalculationMethodState.muslimWorldLeague()',
+        DatabaseFieldPrayCalculationConstant.selectedHighLatitude:
+            'PrayHightLatitudeCaluclationState.middleOfTheNight()',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCHour: '1',
+        DatabaseFieldPrayCalculationConstant.selectedDifferenceWithUTCMin: '0',
+      });
+      // Muharram 1449, June 2027.
+      final bloc = await _open(
+        _clock(DateTime(2027, 6, 10, 10), offsetAt: _inLondon),
+      );
+      addTearDown(bloc.close);
+      final params = CalculationMethod.muslimWorldLeague.getParameters()
+        ..highLatitudeRule = HighLatitudeRule.middleOfTheNight;
+      final coordinates = Coordinates(51.5074, -0.1278);
+
+      _expectMonth(bloc);
+      for (final row in bloc.state.list) {
+        final day = _gregorian(row, 2027);
+        _expectTimes(
+          row,
+          day,
+          params,
+          coordinates,
+          const Duration(hours: 1),
+        );
+        final isha = PrayerTimes(
+          coordinates,
+          DateComponents.from(day),
+          params,
+          utcOffset: const Duration(hours: 1),
+        ).isha;
+        expect(
+          DateTime(isha.year, isha.month, isha.day),
+          DateTime(day.year, day.month, day.day + 1),
+          reason: 'Isha of $day is not after midnight',
+        );
+      }
+      expect(
+        bloc.state.list.where((row) => row.isToday).single.dateHijri,
+        '06/10',
+      );
+    });
   });
 
   group('clock changes', () {
