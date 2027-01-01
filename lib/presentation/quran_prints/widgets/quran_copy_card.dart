@@ -109,7 +109,7 @@ class QuranCopyCard extends StatelessWidget {
                             ? text.titleMedium?.copyWith(fontSize: 24)
                             : text.titleMedium,
                       ),
-                      for (final line in [place, description, facts])
+                      for (final line in [description, facts])
                         if (line.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(line, style: text.bodyMedium),
@@ -120,6 +120,17 @@ class QuranCopyCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
+            // Where the reader was, right above the button that goes back there.
+            if (place.isNotEmpty) ...[
+              Text(
+                place,
+                style: text.bodyLarge?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             if (filled)
               FilledButton(
                 style: FilledButton.styleFrom(

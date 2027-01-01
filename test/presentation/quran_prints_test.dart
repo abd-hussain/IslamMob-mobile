@@ -258,6 +258,39 @@ void main() {
     expect(_page, '5');
   });
 
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('the place stands right above «متابعة القراءة» ($locale)', (
+      tester,
+    ) async {
+      final localize = await open(tester, locale);
+      final place = find.text(
+        localize.quranPrintsPlace(localize.quranSorahName2, 5),
+      );
+      final facts = find.text('English · ${localize.quranPrintsSize('2.0')}');
+      final button = find.ancestor(
+        of: find.text(localize.quranPrintsContinue),
+        matching: find.byType(FilledButton),
+      );
+
+      final tops = [
+        for (final part in [find.text('About a'), facts, place, button])
+          tester.getTopLeft(part).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      // Nothing stands between the place and the button.
+      expect(
+        tester.getTopLeft(button).dy - tester.getBottomLeft(place).dy,
+        lessThanOrEqualTo(12),
+      );
+      final style = tester.widget<Text>(place).style!;
+      expect(style.fontWeight, FontWeight.w600);
+      expect(
+        style.fontSize,
+        greaterThan(tester.widget<Text>(facts).style!.fontSize!),
+      );
+    });
+  }
+
   testWidgets('before anything is read there is no place line', (tester) async {
     await locator<IslamPreferences>().setValue(
       key: DatabaseFieldQuranCopyConstant.quranKaremLastPageNumber,
@@ -371,11 +404,29 @@ void main() {
   });
 
   testWidgets('a server that fails is named, with a retry', (tester) async {
-    _Server.list = [];
+    // A visit that works keeps the details on the phone.
     final localize = await open(tester);
+    await _tap(tester, find.byType(BackButton));
+
+    _Server.list = [];
+    await _tap(tester, find.text('open'));
 
     expect(find.text(localize.quranPrintsServerError), findsOneWidget);
-    expect(find.text(localize.quranPrintsContinue), findsOneWidget);
+    // The copies on the phone stay on top; the reason stands where the
+    // downloads would be, under their heading.
+    final tops = [
+      for (final text in [
+        localize.quranPrintsReadingNow,
+        'Copy a',
+        localize.quranPrintsContinue,
+        'Copy b',
+        localize.quranPrintsToDownload,
+        localize.quranPrintsServerError,
+      ])
+        tester.getTopLeft(find.text(text)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(find.text('Copy c'), findsNothing);
 
     _Server.list = [_copy('a'), _copy('c')];
     await _tap(tester, find.text(localize.quranPrintsTryAgain));

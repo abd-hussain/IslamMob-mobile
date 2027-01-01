@@ -99,11 +99,6 @@ class QuranShelfView extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),
-        if (state.status == QuranListStatus.serverError)
-          _Problem(
-            message: localize.quranPrintsServerError,
-            onRetry: cubit.load,
-          ),
         if (current != null)
           _card(
             context,
@@ -128,16 +123,23 @@ class QuranShelfView extends StatelessWidget {
               onAction: () => _use(context, print),
             ),
         ],
-        // Without internet, the reason stands where the downloads would be.
-        if (state.status == QuranListStatus.offline) ...[
+        // Without internet or without the server, the reason stands where the
+        // downloads would be.
+        if (state.status == QuranListStatus.offline ||
+            state.status == QuranListStatus.serverError) ...[
           _Heading(localize.quranPrintsToDownload),
-          _Problem(
-            title: localize.internetconnection,
-            message: localize.quranPrintsOffline,
-            onRetry: cubit.load,
-          ),
+          if (state.status == QuranListStatus.offline)
+            _Problem(
+              title: localize.internetconnection,
+              message: localize.quranPrintsOffline,
+              onRetry: cubit.load,
+            )
+          else
+            _Problem(
+              message: localize.quranPrintsServerError,
+              onRetry: cubit.load,
+            ),
         ],
-        // Without the server there is nothing to download.
         if (state.status == QuranListStatus.ready &&
             shelf.toDownload.isNotEmpty) ...[
           _Heading(localize.quranPrintsToDownload),
