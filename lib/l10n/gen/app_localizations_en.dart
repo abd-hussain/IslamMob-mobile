@@ -601,11 +601,17 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get internetconnection => 'No Internet Connection';
 
   @override
-  String get titleofretry => 'retry';
+  String get titleofretry => 'Retry';
 
   @override
   String get intenetshouldbeenableforthispage =>
       'In Order to Use This Feature You Need To Connect To The Internet';
+
+  @override
+  String get lookLoading => 'Loading';
+
+  @override
+  String get lookSomethingWentWrong => 'Something went wrong';
 
   @override
   String get selectprint => 'Select Edition';

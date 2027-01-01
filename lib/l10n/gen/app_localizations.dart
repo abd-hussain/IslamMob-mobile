@@ -1256,7 +1256,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @titleofretry.
   ///
   /// In en, this message translates to:
-  /// **'retry'**
+  /// **'Retry'**
   String get titleofretry;
 
   /// No description provided for @intenetshouldbeenableforthispage.
@@ -1264,6 +1264,18 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'In Order to Use This Feature You Need To Connect To The Internet'**
   String get intenetshouldbeenableforthispage;
+
+  /// No description provided for @lookLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get lookLoading;
+
+  /// No description provided for @lookSomethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get lookSomethingWentWrong;
 
   /// No description provided for @selectprint.
   ///

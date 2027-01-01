@@ -115,6 +115,14 @@ melos:
 flutter:
   generate: true
   uses-material-design: true
+  fonts:
+    # The Arabic font of religious text in the new look. It has its own name,
+    # so no older screen changes.
+    - family: LookScripture
+      fonts:
+        - asset: assets/fonts/Uthman-Taha-Naskh-Regular.otf
+        - asset: assets/fonts/Uthman-Taha-Naskh-Bold.otf
+          weight: 700
   assets:
   - assets/images/
   - assets/images/logoz/
