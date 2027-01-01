@@ -96,6 +96,11 @@ class HisnAlMuslimCounterDetailsModel {
   /// should be repeated for maximum spiritual benefit.
   final int readCount;
 
+  /// Whether the screen counts taps for this entry. It does not for the duas
+  /// of the prayer, which are alternatives and are not said one after another,
+  /// nor for the author's opening line of the morning and evening chapters.
+  final bool hasCounter;
+
   /// The current count of how many times the user has recited this supplication.
   ///
   /// This is a mutable field that tracks the user's progress through
@@ -126,8 +131,14 @@ class HisnAlMuslimCounterDetailsModel {
     required this.description,
     required this.references,
     required this.readCount,
+    this.hasCounter = true,
     this.currentCount = 0,
   });
+
+  /// Whether the number of times is written on screen and in shared text.
+  /// Without a counter, "once" is not written: it would read as an order to
+  /// say every alternative once.
+  bool get showsCount => hasCounter || readCount > 1;
 
   /// Ensuring multi-language strings are properly defined
   void assertValid() {

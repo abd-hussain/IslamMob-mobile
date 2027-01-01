@@ -13,13 +13,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 MultiLanguageString _words(String name) =>
     MultiLanguageString(ar: 'ar $name', en: 'en $name');
 
-HisnAlMuslimCounterDetailsModel _counted(String name, int count) =>
-    HisnAlMuslimCounterDetailsModel(
-      descriptionTitle: _words('title $name'),
-      description: _words(name),
-      references: [_words('source $name')],
-      readCount: count,
-    );
+HisnAlMuslimCounterDetailsModel _counted(
+  String name,
+  int count, {
+  bool hasCounter = true,
+}) => HisnAlMuslimCounterDetailsModel(
+  descriptionTitle: _words('title $name'),
+  description: _words(name),
+  references: [_words('source $name')],
+  readCount: count,
+  hasCounter: hasCounter,
+);
 
 /// The share button sends the supplication the user is looking at, not a
 /// neighbouring page that was built beside it.
@@ -57,17 +61,14 @@ void main() {
     await locator.reset();
   });
 
-  testWidgets('shares the page on screen with its count and source', (
-    tester,
+  Future<void> open(
+    WidgetTester tester,
+    List<HisnAlMuslimCounterDetailsModel> pages,
   ) async {
     final item = HisnAlMuslimModel(
       id: 1,
       title: _words('chapter'),
-      details: HisnAlMuslimModelState.counter([
-        _counted('first', 1),
-        _counted('second', 3),
-        _counted('third', 7),
-      ]),
+      details: HisnAlMuslimModelState.counter(pages),
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -82,6 +83,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('shares the page on screen with its count and source', (
+    tester,
+  ) async {
+    await open(tester, [
+      _counted('first', 1),
+      _counted('second', 3),
+      _counted('third', 7),
+    ]);
     final button = find.byIcon(Icons.ios_share_rounded);
 
     await tester.tap(button);
@@ -101,5 +112,32 @@ void main() {
     );
     expect(shared.last, isNot(contains('third')));
     expect(shared.last, isNot(contains('first')));
+  });
+
+  testWidgets('a page without a counter has no circle and counts no tap', (
+    tester,
+  ) async {
+    final once = _counted('once', 1, hasCounter: false);
+    await open(tester, [once, _counted('thrice', 3, hasCounter: false)]);
+    final button = find.byIcon(Icons.ios_share_rounded);
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.textContaining('Repetition'), findsNothing);
+    await tester.tap(find.text('en once'));
+    await tester.pumpAndSettle();
+    expect(once.currentCount, 0);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(shared.last, isNot(contains('Repetition')));
+
+    // A number above one is still written, because the text asks for it.
+    await tester.drag(find.byType(PageView), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Repetition : (3)'), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(shared.last, contains('Repetition : (3)'));
   });
 }

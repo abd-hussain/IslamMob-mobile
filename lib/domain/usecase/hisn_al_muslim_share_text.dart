@@ -22,7 +22,8 @@ class HisnAlMuslimShareText {
       HisnAlMuslimModelStateCounter(:final list) => [
         text(list[page].descriptionTitle),
         text(list[page].description),
-        "$repetitionLabel : (${list[page].readCount})",
+        if (list[page].showsCount)
+          "$repetitionLabel : (${list[page].readCount})",
         ...list[page].references.map(text),
       ],
     };

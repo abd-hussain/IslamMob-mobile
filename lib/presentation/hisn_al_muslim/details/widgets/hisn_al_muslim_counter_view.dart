@@ -28,6 +28,12 @@ class HisnAlMuslimCounterView extends StatelessWidget {
   /// The current count of completed recitations.
   final int currentCount;
 
+  /// Whether the circle that counts taps is shown.
+  final bool hasCounter;
+
+  /// Whether the number of times is written.
+  final bool showsCount;
+
   /// Creates a [HisnAlMuslimCounterView] widget for supplication counting.
   ///
   /// Parameters:
@@ -41,6 +47,8 @@ class HisnAlMuslimCounterView extends StatelessWidget {
     required this.index,
     required this.totalLength,
     required this.currentCount,
+    this.hasCounter = true,
+    this.showsCount = true,
   });
 
   @override
@@ -61,7 +69,7 @@ class HisnAlMuslimCounterView extends StatelessWidget {
               ),
             ],
           ),
-          _buildProgressCircle(),
+          if (hasCounter) _buildProgressCircle(),
         ],
       ),
     );
@@ -78,13 +86,14 @@ class HisnAlMuslimCounterView extends StatelessWidget {
           color: const Color(0xff444444),
           fontWeight: FontWeight.bold,
         ),
-        CustomText(
-          title:
-              "${IslamMobLocalizations.of(context).repetition} : ($readCount)",
-          fontSize: 16,
-          color: const Color(0xff444444),
-          fontWeight: FontWeight.bold,
-        ),
+        if (showsCount)
+          CustomText(
+            title:
+                "${IslamMobLocalizations.of(context).repetition} : ($readCount)",
+            fontSize: 16,
+            color: const Color(0xff444444),
+            fontWeight: FontWeight.bold,
+          ),
       ],
     );
   }

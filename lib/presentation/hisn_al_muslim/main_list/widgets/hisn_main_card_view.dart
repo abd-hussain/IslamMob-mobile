@@ -89,7 +89,6 @@ class HisnMainCardView extends StatelessWidget {
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
-                    maxLines: 2,
                   ),
                 ),
                 IconButton(
