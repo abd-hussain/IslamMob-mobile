@@ -22,6 +22,7 @@
 10. After those 24 hours and before the release, then every week, open **Ad review center**:
     - Search: قرض، تمويل، فوائد، بنك، تأمين، كازينو، رهان، أبراج، تعارف، خمر، وشم, and "tattoo".
     - Look at the music and film ads.
+    - Then look through the other ads by their pictures, starting with any Google puts first\*. A bad picture may match none of these words.
     - Use **Block ad**, or **Block account** for a bad advertiser.
 
 ## What this can't promise
