@@ -44,4 +44,25 @@ class RunnerTests: XCTestCase {
                       "Missing \(sound).wav in the app bundle")
     }
   }
+
+  /// What the App Store lists and what an Arabic iPhone shows under the icon,
+  /// both read from the built app.
+  func testBuiltAppIsInArabicAndEnglish() throws {
+    let info = try XCTUnwrap(Bundle.main.infoDictionary)
+    let declared = try XCTUnwrap(info["CFBundleLocalizations"] as? [String])
+    XCTAssertTrue(declared.contains("ar"), "Info.plist doesn't declare Arabic")
+    XCTAssertTrue(declared.contains("en"), "Info.plist doesn't declare English")
+    XCTAssertEqual(
+      Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: ["ar-SA"]),
+      ["ar"])
+
+    // Each of the two apps keeps its own name: in English, and in Arabic.
+    let names = ["Islam Mob": "إسلام موب", "Islam Mob Dev": "إسلام موب Dev"]
+    let english = try XCTUnwrap(info["CFBundleDisplayName"] as? String)
+    let expected = try XCTUnwrap(names[english], "Unknown app name: \(english)")
+    let path = try XCTUnwrap(Bundle.main.path(
+      forResource: "InfoPlist", ofType: "strings", inDirectory: nil, forLocalization: "ar"))
+    let arabic = try XCTUnwrap(NSDictionary(contentsOfFile: path))
+    XCTAssertEqual(arabic["CFBundleDisplayName"] as? String, expected)
+  }
 }

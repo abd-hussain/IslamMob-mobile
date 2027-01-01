@@ -373,7 +373,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "# The development app has its own Firebase settings. The app in the stores keeps Runner/GoogleService-Info.plist.\nset -e\ncase \"$CONFIGURATION\" in\n  *-dev) cp \"$SRCROOT/config/dev/GoogleService-Info.plist\" \"$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/GoogleService-Info.plist\" ;;\nesac\n";
+			shellScript = "# The development app has its own Firebase settings. The app in the stores keeps Runner/GoogleService-Info.plist.\n# It also keeps its own name on an Arabic phone, where ar.lproj would otherwise give both apps the same one.\nset -e\ncase \"$CONFIGURATION\" in\n  *-dev)\n    cp \"$SRCROOT/config/dev/GoogleService-Info.plist\" \"$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/GoogleService-Info.plist\"\n    plutil -replace CFBundleDisplayName -string \"إسلام موب Dev\" \"$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/ar.lproj/InfoPlist.strings\"\n    ;;\nesac\n";
 		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
