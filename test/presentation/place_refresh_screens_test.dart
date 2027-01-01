@@ -203,10 +203,14 @@ void main() {
   for (final (language, note) in [
     (
       'en',
-      "Your location couldn't be found. These prayer times are for the last "
-          'saved place.',
+      "We couldn't find your current place. These times are for the last saved "
+          'place and may not suit where you are now',
     ),
-    ('ar', 'تعذّر تحديد موقعك. المواقيت المعروضة لآخر مكان محفوظ.'),
+    (
+      'ar',
+      'لم نتمكن من معرفة مكانك الحالي، فالمواقيت محسوبة لآخر مكان محفوظ، '
+          'وقد لا تناسب المكان الذي أنت فيه',
+    ),
   ]) {
     testWidgets('a note shows while the position is unknown ($language)', (
       tester,

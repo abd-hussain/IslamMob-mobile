@@ -450,7 +450,7 @@
     "allowLocations" : "Allow access to location",
     "allowLocationDetails" : "IslamMob uses your precise location to calculate prayer times, and to know your country. To find your city and country names, your coordinates are sent to your phone's address service (usually Apple's or Google's). Your location and address are saved on your phone, and we don't send them to our servers. You can choose your place by hand instead, but Google's ads and statistics may learn your approximate location either way.",
     "changeLocationSettings" : "Change Location",
-    "locationUnknownNote" : "Your location couldn't be found. These prayer times are for the last saved place.",
+    "locationUnknownNote" : "We couldn't find your current place. These times are for the last saved place and may not suit where you are now",
     "onboardingSetupAccountMessage1" : "Alhamdulillah, you’re ready to begin!",
     "onboardingSetupAccountMessage2" : "May Allah accept your efforts and grant you ease on this journey",
     "onboardingSetupAccountMessage3" : "Please keep us in your prayers. We promise to keep improving and serving you better",

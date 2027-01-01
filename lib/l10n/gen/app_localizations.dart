@@ -2720,7 +2720,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @locationUnknownNote.
   ///
   /// In en, this message translates to:
-  /// **'Your location couldn\'t be found. These prayer times are for the last saved place.'**
+  /// **'We couldn\'t find your current place. These times are for the last saved place and may not suit where you are now'**
   String get locationUnknownNote;
 
   /// No description provided for @onboardingSetupAccountMessage1.

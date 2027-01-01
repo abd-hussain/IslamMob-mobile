@@ -1378,7 +1378,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get locationUnknownNote =>
-      'تعذّر تحديد موقعك. المواقيت المعروضة لآخر مكان محفوظ.';
+      'لم نتمكن من معرفة مكانك الحالي، فالمواقيت محسوبة لآخر مكان محفوظ، وقد لا تناسب المكان الذي أنت فيه';
 
   @override
   String get onboardingSetupAccountMessage1 => 'الحمد لله، أنت جاهز للبدء!';
