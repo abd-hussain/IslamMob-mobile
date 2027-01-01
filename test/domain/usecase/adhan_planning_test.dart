@@ -24,16 +24,24 @@ bool _isOpenTheAppReminder(NotificationTypeState type) =>
     type is NotificationTypeReminderToOpenTheApp1 ||
     type is NotificationTypeReminderToOpenTheApp2;
 
+/// The moment the phone, on UTC+3, shows this time in 2027, whatever the time
+/// zone of the machine that runs the test.
+DateTime _onPhone(int month, int day, int hour, [int minute = 0]) =>
+    DateTime.utc(2027, month, day, hour - 3, minute);
+
+/// A pause turned on as March begins, as the app saves it: the phone's clock.
+final String _startOfMarch = DateTime(2027, 3, 1, 0, 30).toString();
+
 void main() {
   late FakeNotifications notifications;
 
-  /// The phone's clock. March 2027: Amman keeps one clock all year.
+  /// March 2027: Amman keeps one clock all year.
   late DateTime now;
 
   setUp(() {
     notifications = FakeNotifications();
     // A Monday, half an hour after midnight: the whole day is still ahead.
-    now = DateTime(2027, 3, 1, 0, 30);
+    now = _onPhone(3, 1, 0, 30);
   });
 
   tearDown(() async => locator.reset());
@@ -110,7 +118,7 @@ void main() {
       ];
 
       // The same plan a little later keeps every one that is still ahead.
-      now = DateTime(2027, 3, 3, 0, 30);
+      now = _onPhone(3, 3, 0, 30);
       await plan(tester);
       final later = notifications.scheduled.values.toSet();
 
@@ -130,12 +138,12 @@ void main() {
 
   group('"off for today"', () {
     testWidgets('is still there after planning twice', (tester) async {
-      await start({_todayPause: now.toString()});
+      await start({_todayPause: _startOfMarch});
 
       await plan(tester);
       await plan(tester);
 
-      expect(savedValue(_todayPause, ''), now.toString());
+      expect(savedValue(_todayPause, ''), _startOfMarch);
       expect(plannedDays(), isNot(contains(1)));
       expect(plannedDays(), contains(2));
     });
@@ -155,7 +163,7 @@ void main() {
     final thursday = DateTime(2027, 3, 4, 21);
 
     testWidgets('holds for seven days from its start', (tester) async {
-      now = thursday;
+      now = _onPhone(3, 4, 21);
       await start({_weekPause: thursday.toString()});
 
       await plan(tester);
@@ -167,7 +175,7 @@ void main() {
     });
 
     testWidgets('is still on at the end of the seventh day', (tester) async {
-      now = DateTime(2027, 3, 10, 23, 30);
+      now = _onPhone(3, 10, 23, 30);
       await start({_weekPause: thursday.toString()});
 
       await plan(tester);
@@ -178,7 +186,7 @@ void main() {
     });
 
     testWidgets('is over on the eighth day', (tester) async {
-      now = DateTime(2027, 3, 11, 0, 30);
+      now = _onPhone(3, 11, 0, 30);
       await start({_weekPause: thursday.toString()});
 
       await plan(tester);
@@ -201,12 +209,12 @@ void main() {
     }
 
     test('shows a running pause after the app planned', () async {
-      await start({_todayPause: now.toString(), _weekPause: now.toString()});
+      await start({_todayPause: _startOfMarch, _weekPause: _startOfMarch});
 
       final state = await shown();
 
-      expect(state.allNotificationForToday, now.toString());
-      expect(state.allNotificationForWeekDay, now.toString());
+      expect(state.allNotificationForToday, _startOfMarch);
+      expect(state.allNotificationForWeekDay, _startOfMarch);
     });
 
     test('shows a finished pause as off, before any plan', () async {

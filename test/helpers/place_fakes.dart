@@ -86,6 +86,9 @@ class FakeNotifications implements LocalNotificationRepository {
   final Map<int, NotificationTypeState> types = {};
   int cancels = 0;
 
+  /// The Android countdowns, which show at once.
+  final List<NotificationTypeState> countdowns = [];
+
   /// What the phone answers about the app's notification permission.
   bool allowed = true;
 
@@ -100,7 +103,20 @@ class FakeNotifications implements LocalNotificationRepository {
     cancels++;
     scheduled.clear();
     types.clear();
+    countdowns.clear();
     await hold?.future;
+  }
+
+  @override
+  Future<void> countdownNotificationForAndroid({
+    required BuildContext context,
+    required int minites,
+    required String nextSalahTime,
+    required NotificationTypeState type,
+    required int id,
+    required String soundFileName,
+  }) async {
+    countdowns.add(type);
   }
 
   @override
