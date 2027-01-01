@@ -1,8 +1,12 @@
 # Prayer times still to confirm
 
-The minutes below come from the prayer-time fix (commit `856ff9cc`). Merge this
-file with that fix or after it, never on its own: without the fix the app shows
-other times. The later one-minute prayer fix changes the Jerusalem rows.
+The test rows named further down are those of the newest prayer-time fix
+(commit `2069714c`, not approved yet). Merge this file with that fix or after it,
+never on its own: without the fix the app shows other times. The later
+one-minute prayer fix changes the Jerusalem rows.
+
+The minute tables below were not run again for that commit. The methods they use
+have not changed since they were made (read in the code).
 
 The app's own minutes where we have no official timetable, or only part of one.
 Compare them with the authority's timetable for the same city and date. They are
@@ -19,7 +23,10 @@ time. Produced by the app's code on 29 December 2026: they change if it does.
 | 2027-09-23 | 04:26 | 05:51 | 11:55 | 15:22 | 17:59 | 19:29 |
 | 2027-12-21 | 05:31 | 07:02 | 12:00 | 14:41 | 16:59 | 18:29 |
 
-## Bahrain: Manama (ministry's Islamiyat app)
+## Bahrain: Manama (ministry's timetable in the MyGov app)
+
+The Islamiyat app's services moved to MyGov:
+https://iga.gov.bh/article/in-line-with-the-government-apps-merger-plan-islamiyat-app-services-migrated-to-the-mygov-app
 
 | Date | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha |
 |---|---|---|---|---|---|---|
@@ -49,6 +56,44 @@ time. Produced by the app's code on 29 December 2026: they change if it does.
 | 2027-07-15 | 03:24 | 05:12 | 12:32 | 16:16 | 19:42 | 21:26 |
 | 2027-08-15 | 04:00 | 05:36 | 12:31 | 16:09 | 19:14 | 20:46 |
 
+## Tunisia: the 24 governorates (weather institute's table)
+
+https://www.meteo.tn/ar/heures-prieres
+
+The founder's choice: correct each governorate from the institute's table before
+Ramadan. In inland cities such as Kasserine, Maghrib may show up to 3 minutes
+early and Fajr 4 to 6 minutes late (a hand estimate, not run).
+
+No governorate is compared yet. A time is taken only from a table that shows its
+date and its governorate.
+
+| Governorate | Status |
+|---|---|
+| تونس | to compare |
+| أريانة | to compare |
+| بن عروس | to compare |
+| منوبة | to compare |
+| نابل | to compare |
+| زغوان | to compare |
+| بنزرت | to compare |
+| باجة | to compare |
+| جندوبة | to compare |
+| الكاف | to compare |
+| سليانة | to compare |
+| سوسة | to compare |
+| المنستير | to compare |
+| المهدية | to compare |
+| صفاقس | to compare |
+| القيروان | to compare |
+| القصرين | to compare |
+| سيدي بوزيد | to compare |
+| قابس | to compare |
+| مدنين | to compare |
+| تطاوين | to compare |
+| قفصة | to compare |
+| توزر | to compare |
+| قبلي | to compare |
+
 ## Saudi Arabia: the Ramadan eves (printed Umm al-Qura calendar)
 
 The app takes 1 Ramadan 1448 as 8 February 2027. Look at Isha.
@@ -73,7 +118,10 @@ Makkah:
 
 ## Palestine: Jerusalem, Ramadan 2027 (ministry's imsakiya)
 
-The ministry's rows for February 2026 had Fajr about 4 minutes before the app.
+Ministry rows quoted for February 2026 had Fajr about 4 minutes before the app.
+Quoted by Shms News, 18–20 February 2026: https://shms.ps/post/209165. The
+article names no city and is written from Gaza. That these rows are Jerusalem's
+is not verified.
 
 | Date | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha |
 |---|---|---|---|---|---|---|
@@ -86,11 +134,12 @@ The ministry's rows for February 2026 had Fajr about 4 minutes before the app.
 
 ## Tables in the tests with no link
 
-`test/domain/usecase/official_prayer_times_test.dart` marks these "source
-missing". The Islamic Reviewer opened sources for them on 29 December 2026, but
-no web address reached this file, so **none of these tables has a link yet**.
-"Not received" means exactly that. A name after "the test names" is what the
-test's comment says, not a publisher anyone has confirmed.
+These rows of `test/domain/usecase/official_prayer_times_test.dart` have no web
+address yet. The Islamic Reviewer's short note says when it opened sources for
+them, and for some what kind they are. Its full table of links has not reached
+this list. "Not received" means this list has not been given that detail. A name
+after "the test names" is what the test's comment says, not a publisher anyone
+has confirmed.
 
 - **Official:** the authority's own publication.
 - **Second-hand:** not the authority's own, but it names the authority or its
@@ -99,20 +148,21 @@ test's comment says, not a publisher anyone has confirmed.
 
 | Country, city (dates the test checks) | Publisher of the source | Kind | Dates the source covers | Link | Opened |
 |---|---|---|---|---|---|
-| Oman, Muscat (2026-12-01, 2026-12-28) | Not received; the test names the Ministry of Endowments and Religious Affairs | Official | Not received | Not received | 29 December 2026 |
+| Oman, Muscat (2026-12-01) | Not received; the test names the Ministry of Endowments and Religious Affairs | Official | Not received | Not received | 29 December 2026 |
 | Morocco, Rabat (2026-12-01, 2026-12-28) | Not received; the test names the Ministry of Habous and Islamic Affairs | Second-hand | Not received | Not received | 29 December 2026 |
-| United Arab Emirates, Dubai (2026-02-18, 2026-12-01, 2026-12-28) | Not received | No authority named | Not received | Not received | 29 December 2026 |
+| United Arab Emirates, Dubai (2026-12-01, 2026-12-28; the newest test no longer checks them) | Not received | No authority named | Not received | Not received | 29 December 2026 |
 | Kuwait, Kuwait City (2026-02-18, 2026-03-19) | Not received | Second-hand | Not received | Not received | 29 December 2026 |
 | Jordan, Amman (2026-12-28) | Assabile, which calculates its times | Not an official source | Includes 2026-12-28 | Not received | 29 December 2026 |
-| Jordan, Amman (not in the test) | Not received | Official | 2026-12-29 to 2026-12-31 | Not received | 29 December 2026 |
-| Egypt, Cairo (2026-12-28) | Dar al-Ifta | Official | Includes 2026-12-28 | Not received | 29 December 2026 |
+| Egypt, Cairo (2026-12-28) | Dar al-Ifta | Official | Includes 2026-12-28 | Not received; see the Cairo row below | 29 December 2026 |
 | Algeria, Maghrib in 7 cities (2026-02-19) | Not received; the test names the Ministry of Religious Affairs and Wakfs | Second-hand | Not received | Not received | 29 December 2026 |
 | Tunisia, Tunis, Ramadan table (2026-02-19, 2026-03-01, 2026-03-20) | Not received | Official, provisional | Includes 2026-03-20; «الإمساك» and «الإفطار» only | Not received | 29 December 2026 |
 | Tunisia, Tunis (2026-12-28) | Source missing | Source missing | Source missing | Source missing | Not opened |
 
 ## Tables and rules in the tests with a link
 
-Copied from the test's comments. The links were not opened again for this list.
+Copied from the test's comments and from the pages the Islamic Reviewer read. The
+links were not opened again for this list. The 31 December and 1 January details
+are taken from the test's comments only.
 
 | Country, city (what the test checks) | Publisher | Dates the source covers | Link | Opened |
 |---|---|---|---|---|
@@ -120,21 +170,71 @@ Copied from the test's comments. The links were not opened again for this list.
 | Palestine, Jerusalem (Maghrib on 2026-02-19 and 2026-02-20) | Shms News, quoting the ministry | 2026-02-18 to 2026-02-20 | https://shms.ps/post/209165 | Not recorded |
 | Kuwait, Kuwait City (2026-12-29) | Kuwait Civil Aviation, weather bulletin of 28 December 2026 | Includes 2026-12-29 | https://met.gov.kw/Forecasts/pdf/ID03PBLP010R12IA0.pdf | Not recorded |
 | Saudi Arabia (a rule, not a timetable: Isha two hours after Maghrib in Ramadan) | Ministry of Islamic Affairs, circular of 2021 | Ramadan | https://x.com/Saudi_Moia/status/1381693827858247680 | Not recorded |
+| Kuwait, Kuwait City (2026-12-30) | Kuwait Civil Aviation, weather bulletin of 29 December 2026 | Includes 2026-12-30 | https://met.gov.kw/Forecasts/pdf/ID03PBLP010R12IA0.pdf (same address as above) | Not recorded |
+| Oman, Muscat (2026-12-28) | Ministry of Endowments and Religious Affairs, city table | Includes 2026-12-28 | https://www.mara.gov.om/arabic/calendar_page1.asp | 29 December 2026 |
+| Oman, Muscat (2026-12-29) | The same ministry, daily table | Includes 2026-12-29 | https://www.mara.gov.om/arabic/calendar_page3.asp | 29 December 2026 |
+| United Arab Emirates, Dubai (2026-02-18) | Islamic Affairs and Charitable Activities Department, Dubai, Ramadan guide, pages 3 and 11 | Ramadan 1447 | https://iacad.gov.ae/assets/b4d53ecb/ramadan-in-dubai-2026-ad-1447-ah.aspx | 29 December 2026 |
+| Morocco, Rabat (2026-12-11, 2026-12-29) | The page names no publisher; the ministry's site did not open | Includes both dates | https://fm6oa.org/prieres/code/ | 29 December 2026 |
+| Jordan, Amman (2026-12-29, 2026-12-31) | Ministry of Awqaf (the page does not state the chosen city) | 2026-12-29 to 2026-12-31 | https://www.awqaf.gov.jo/ar/Pages/PrayerTime | 29 December 2026; the 31 December row again on 31 December 2026 |
+| Egypt, Cairo (2026-12-29) | Survey Authority, and Dar al-Ifta, which agree | Includes 2026-12-29 | https://www.esa.gov.eg/praytimes.aspx and https://www.dar-alifta.org/ar/prayer | 29 December 2026 |
+| Algeria, several cities (rows from 2026-06-21 to 2027-04-15) | Ministry of Religious Affairs and Wakfs, calendar | The year 1448 | https://marw.gov.dz/media/calendrier/1448/Alger.pdf and https://marw.gov.dz/media/calendrier/1448/Adrar.pdf | 29 December 2026 |
+| Tunisia, Tunis (2026-12-29, Dhuhr and Maghrib) | The weather institute | The current day only; the page shows no date or governorate | https://www.meteo.tn/ar/heures-prieres | 29 December 2026 |
+| Kuwait, Kuwait City (2026-12-31) | Kuwait Civil Aviation, weather bulletin (issue date not recorded) | Includes 2026-12-31 | https://met.gov.kw/Forecasts/pdf/ID03PBLP010R12IA0.pdf (same address as above) | 31 December 2026 |
+| Egypt, Cairo (2026-12-31) | Dar al-Ifta | Includes 2026-12-31 | https://www.dar-alifta.org/ar/prayer | 31 December 2026 |
+| Oman, Muscat (2026-12-31) | Ministry of Endowments and Religious Affairs, daily table | Includes 2026-12-31 | https://www.mara.gov.om/arabic/calendar_page3.asp | 31 December 2026 |
+| Morocco, Rabat (2026-12-31) | Not the ministry's page; it names no publisher | Includes 2026-12-31 | https://fm6oa.org/prieres/code/ | 31 December 2026 |
+| Kuwait, Kuwait City (2027-01-01, skipped by the test) | Kuwait Civil Aviation, weather bulletin issued 1 January 2027 | **Not verified** which day its times are for | https://met.gov.kw/Forecasts/pdf/ID03PBLP010R12IA0.pdf (same address as above) | 1 January 2027 |
+
+The Algerian calendar may not be copied without the ministry's permission: keep
+to a few rows.
+
+## United Arab Emirates: still to check
+
+- On 18 February 2026 the Dubai guide has Asr 15:50 and Maghrib 18:18. The
+  newest test expects 15:52 and 18:18 from the app: Asr two minutes after the
+  guide, Maghrib the same. The app keeps the Dubai minutes of version 2.1.0. The
+  guide's other Ramadan days are needed before they are moved.
+- December is not confirmed: no timetable of the authority has been opened.
+
+## Towns under Israel's country code
+
+Haifa, Nazareth, Umm al-Fahm, Jaffa and the other towns get the Palestinian
+times (the founder's choice). Which timetable their mosques follow is not
+verified.
+
+## Algeria: still to check
+
+- Algiers is a minute early on two of the rows read: Asr on 22 September 2026
+  and Fajr on 29 December 2026.
+- Oran's two extra Fajr minutes were compared on 8 February 2027 only.
+- The extra Maghrib minutes of Oran, Tamanrasset and In Guezzam were compared on
+  one day each. Other months, and other cities, are not checked.
 
 ## Still to obtain or check
 
 - **Not verified:** whether the times the tests expect match the authorities they
   name. Compare the test's rows when the timetables are available.
 - **Morocco, Rabat:** published tables differ on «الشروق» and «المغرب». Obtain the
-  ministry's dated timetable.
+  ministry's dated timetable. The test leaves «الشروق» out: its comment says the
+  app is about 4 minutes after the published tables.
 - **Tunisia:** the official «إمساكية رمضان» covers only «الإمساك» and «الإفطار».
   Obtain the complete official prayer timetable.
 - **Tunisia, 20 March 2026:** the day became «عيد الفطر». Keep the provisional
   row as a calendar comparison only. The test still counts it as official.
 - **Tunis, 28 December:** open the weather institute's page, choose تونس, and
   record the times with that day's date.
+- **Jerusalem, «المغرب»:** that the Shms News rows are Jerusalem's is not
+  verified. Keep them as an unconfirmed comparison.
+- **Amman, 28 December:** the test credits these times to the Ministry of Awqaf,
+  but they rest only on Assabile, which calculates its times.
 - **Egypt:** the Survey Authority, which the test names, shows only the current
-  day, so 28 December rests on Dar al-Ifta.
-- **United Arab Emirates:** the test's comment calls this table official. It
-  should not.
-- **Before January 2027:** save a dated copy of each monthly page.
+  day, so 28 December rests on Dar al-Ifta. Whether that was the Dar al-Ifta
+  address above is not recorded.
+- **Kuwait:** the bulletin address may be overwritten (the test says daily), so
+  it may no longer show the times used. Record the current bulletin and keep a
+  dated copy. No copy is saved yet.
+- **Kuwait, bulletin of 1 January 2027:** **Not verified** which day its times
+  are for. If 1 January, the app is a minute before them at «العصر» and «المغرب».
+  If 2 January, they match. Read the date beside the times.
+- **Monthly pages:** a dated copy of each was due before January 2027. None is
+  recorded as saved.
