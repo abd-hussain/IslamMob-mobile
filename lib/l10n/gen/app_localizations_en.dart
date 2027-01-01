@@ -1387,7 +1387,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get locationUnknownNote =>
-      'Your location couldn\'t be found. These prayer times are for the last saved place.';
+      'We couldn\'t find your current place. These times are for the last saved place and may not suit where you are now';
 
   @override
   String get onboardingSetupAccountMessage1 =>
