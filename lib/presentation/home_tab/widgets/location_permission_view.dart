@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:islam_app/domain/usecase/open_mobile_setting_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/shared_widgets/custom_button.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:location_manager/location_manager.dart';
 
 /// Widget for requesting location permission for accurate Islamic prayer times.
 ///
@@ -114,7 +114,7 @@ class LocationPermissionView extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
       title: localize.nolocationPermissionButton,
       onTap: () async {
-        await OpenMobileSettingUseCase.openAppSettings();
+        await LocationManagerBase().openSettingsForLocation();
       },
     );
   }

@@ -58,7 +58,6 @@ class LocationManager {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       LoggerManagerBase.logWarning(message: "Location services are disabled");
-      await Geolocator.openLocationSettings();
       return false;
     }
 
@@ -75,7 +74,6 @@ class LocationManager {
       LoggerManagerBase.logWarning(
         message: "Location permission permanently denied",
       );
-      await Geolocator.openAppSettings();
       return false;
     }
 

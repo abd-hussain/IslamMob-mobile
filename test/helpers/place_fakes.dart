@@ -58,9 +58,10 @@ class FakeLocation extends LocationManagerBase {
   Future<bool> hasPermission() async => permission;
 
   @override
-  Future<bool> checkLocationPermission() async {
+  Future<LocationAccess> requestLocationAccess() async {
     asked++;
-    return permission = grantWhenAsked;
+    permission = grantWhenAsked;
+    return permission ? LocationAccess.allowed : LocationAccess.refused;
   }
 
   @override
@@ -112,7 +113,7 @@ class FakeNotifications implements LocalNotificationRepository {
 /// The app's services with [saved] on disk.
 Future<void> registerPlaceServices({
   required Map<String, Object> saved,
-  required FakeLocation location,
+  required LocationManagerBase location,
   required FakeNotifications notifications,
   DateTime Function()? now,
   Duration Function(DateTime)? offsetAt,
