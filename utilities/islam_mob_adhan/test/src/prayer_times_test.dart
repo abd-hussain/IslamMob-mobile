@@ -270,8 +270,13 @@ void main() {
   test('Test Prayer Times in Wide Range Locations From JSON Data.', () async {
     initializeTimeZones();
 
-    final jsonDir = Directory('./test/data/prayer-times');
+    // Tests run from this package's folder or from the app's root.
+    final jsonDir = [
+      Directory('test/data/prayer-times'),
+      Directory('utilities/islam_mob_adhan/test/data/prayer-times'),
+    ].firstWhere((dir) => dir.existsSync());
     final files = jsonDir.listSync();
+    expect(files, isNotEmpty);
     for (final fileEntity in files) {
       final file = fileEntity;
       if (file.path.endsWith('.json') && file is File) {
