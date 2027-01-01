@@ -71,23 +71,19 @@ class AboutColors {
   );
 }
 
-/// A page with the new title bar. Its text follows the phone's text size up to
-/// [textLimit]: the app still locks the size for the older screens, so this
-/// reads it from the phone again.
+/// A page with the teal title bar, its title next to the arrow. Its text follows
+/// the phone's text size up to [textLimit]: the app still locks the size for the
+/// older screens, so this reads it from the phone again.
 class AboutPage extends StatefulWidget {
   const AboutPage({
     super.key,
     required this.title,
     required this.body,
-    this.tealBar = false,
     this.textLimit = 1.3,
   });
 
   final String title;
   final Widget body;
-
-  /// A teal title bar, which the coloured top of About continues.
-  final bool tealBar;
 
   /// 1.3 for titles and rows, 2 for reading text.
   final double textLimit;
@@ -116,12 +112,6 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final AboutColors look = AboutColors.of(context);
-    final Color words = widget.tealBar ? look.onTeal : look.ink;
-    final Color bar = widget.tealBar ? look.teal : look.page;
-    final icons = IconThemeData(
-      size: 26,
-      color: widget.tealBar ? look.onTeal : look.accent,
-    );
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(
@@ -139,17 +129,23 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
         child: Scaffold(
           backgroundColor: look.page,
           appBar: AppBar(
-            backgroundColor: bar,
-            foregroundColor: words,
-            iconTheme: icons,
+            backgroundColor: look.teal,
+            foregroundColor: look.onTeal,
+            iconTheme: IconThemeData(size: 26, color: look.onTeal),
             elevation: 0,
-            centerTitle: true,
+            // Right after the arrow, in both languages.
+            centerTitle: false,
+            titleSpacing: 0,
             // A title too long for the bar gets smaller, never cut.
             title: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 widget.title,
-                style: AboutColors.text(20, words, weight: FontWeight.w700),
+                style: AboutColors.text(
+                  20,
+                  look.onTeal,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
           ),

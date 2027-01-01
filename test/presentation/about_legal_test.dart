@@ -158,6 +158,8 @@ void main() {
           for (final text in [
             strings.appName,
             strings.appshortdesc,
+            strings.privacypolicy,
+            strings.termsandconditions,
             strings.appmaindesc,
             strings.about1,
             strings.about2,
@@ -166,8 +168,6 @@ void main() {
             strings.about6,
             strings.appmaindesc2,
             strings.inviteAFriend,
-            strings.privacypolicy,
-            strings.termsandconditions,
             '${strings.version} 9.8.7',
             strings.rightsreserved,
           ]) {
@@ -220,6 +220,132 @@ void main() {
       }
     }
 
+    testWidgets('About is in the drawn order ($language)', (tester) async {
+      // Tall enough to lay out the whole page at once.
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, RoutesConstants.aboutUsScreen, language);
+
+      final tops = [
+        for (final text in [
+          strings.appName,
+          strings.privacypolicy,
+          strings.termsandconditions,
+          strings.appmaindesc,
+          strings.appmaindesc2,
+          strings.inviteAFriend,
+          '${strings.version} 9.8.7',
+          strings.rightsreserved,
+        ])
+          tester.getTopLeft(find.text(text)).dy,
+      ];
+      for (var i = 1; i < tops.length; i++) {
+        expect(tops[i], greaterThan(tops[i - 1]), reason: 'item $i');
+      }
+    });
+
+    // The test font is far wider than a phone's, so large text is tried on a
+    // 375 wide phone rather than the smallest one.
+    for (final (double textScale, Size screen) in [
+      (1.0, const Size(320, 568)),
+      (3.0, const Size(375, 667)),
+    ]) {
+      testWidgets(
+        'both legal rows show without scrolling ($language, x$textScale)',
+        (tester) async {
+          smallPhone(tester, textScale: textScale);
+          tester.view.physicalSize = screen * 2;
+          await open(tester, RoutesConstants.aboutUsScreen, language);
+
+          for (final text in [
+            strings.privacypolicy,
+            strings.termsandconditions,
+          ]) {
+            final row = find.widgetWithText(AboutRow, text);
+            expect(
+              tester.getRect(row).bottom,
+              lessThanOrEqualTo(screen.height),
+            );
+          }
+        },
+      );
+    }
+
+    testWidgets('the icon stands beside the name, at the start ($language)', (
+      tester,
+    ) async {
+      smallPhone(tester);
+      await open(tester, RoutesConstants.aboutUsScreen, language);
+
+      final mark = tester.getRect(find.byType(AboutMark));
+      final name = tester.getRect(find.text(strings.appName));
+      final desc = tester.getRect(find.text(strings.appshortdesc));
+      expect(mark.center.dy, greaterThan(name.top));
+      expect(mark.center.dy, lessThan(desc.bottom));
+      if (language == 'ar') {
+        expect(mark.right, 320 - 20);
+        expect(name.right, lessThan(mark.left));
+        expect(desc.right, name.right);
+      } else {
+        expect(mark.left, 20);
+        expect(name.left, greaterThan(mark.right));
+        expect(desc.left, name.left);
+      }
+
+      // The teal top is the whole width and has square corners.
+      final top = find.ancestor(
+        of: find.byType(AboutMark),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox && widget.color == AboutColors.light.teal,
+        ),
+      );
+      expect(tester.getRect(top).width, 320);
+      expect(
+        find.ancestor(
+          of: find.byType(AboutMark),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is ClipRRect || widget is DecoratedBox,
+          ),
+        ),
+        findsNothing,
+      );
+    });
+
+    for (final (String route, String Function() title) in [
+      (RoutesConstants.aboutUsScreen, () => strings.aboutus),
+      (RoutesConstants.privacyPolicyScreen, () => strings.privacypolicy),
+      (RoutesConstants.termsConditionScreen, () => strings.termsandconditions),
+    ]) {
+      testWidgets('teal bar, title next to the arrow: $route ($language)', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester, route, language);
+
+        final bar = tester.widget<AppBar>(find.byType(AppBar));
+        expect(bar.backgroundColor, AboutColors.light.teal);
+
+        final words = find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text(title()),
+        );
+        expect(
+          tester.widget<Text>(words).style!.color,
+          AboutColors.light.onTeal,
+        );
+        final arrow = tester.getRect(find.byType(BackButton));
+        final text = tester.getRect(words);
+        final double gap = language == 'ar'
+            ? arrow.left - text.right
+            : text.left - arrow.right;
+        expect(gap, inInclusiveRange(0, 16));
+      });
+    }
+
     testWidgets('reading text grows to 200%, About to 130% ($language)', (
       tester,
     ) async {
@@ -233,6 +359,7 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await open(tester, RoutesConstants.aboutUsScreen, language);
+      await tester.scrollUntilVisible(find.text(strings.appmaindesc), 200);
       expect(
         paragraph(tester, strings.appmaindesc).textScaler.scale(10),
         closeTo(13, 0.01),

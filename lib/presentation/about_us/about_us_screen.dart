@@ -8,8 +8,8 @@ import 'package:islam_app/presentation/about_us/widgets/about_mark.dart';
 import 'package:islam_app/presentation/about_us/widgets/about_page.dart';
 import 'package:islam_app/presentation/settings_tab/widgets/invite_friend_option.dart';
 
-/// «من نحن»: what the app is, inviting a friend, the privacy policy, the
-/// terms and the version. It has no ads.
+/// «من نحن»: the privacy policy and the terms, what the app is, inviting a
+/// friend and the version. It has no ads.
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({super.key});
 
@@ -20,7 +20,6 @@ class AboutUsScreen extends StatelessWidget {
 
     return AboutPage(
       title: localize.aboutus,
-      tealBar: true,
       body: CustomScrollView(
         slivers: [
           const SliverToBoxAdapter(child: _Header()),
@@ -28,6 +27,9 @@ class AboutUsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             sliver: SliverList.list(
               children: [
+                // First, so both show without scrolling.
+                const _LegalRows(),
+                const SizedBox(height: 12),
                 const _Description(),
                 const SizedBox(height: 12),
                 InviteFriendOption(
@@ -35,8 +37,6 @@ class AboutUsScreen extends StatelessWidget {
                     child: AboutRow(icon: icon, title: title, onTap: onTap),
                   ),
                 ),
-                const SizedBox(height: 12),
-                const _LegalRows(),
               ],
             ),
           ),
@@ -54,7 +54,7 @@ class AboutUsScreen extends StatelessWidget {
   }
 }
 
-/// The coloured top: the logo and the name.
+/// The coloured top: the logo, with the name beside it.
 class _Header extends StatelessWidget {
   const _Header();
 
@@ -63,31 +63,34 @@ class _Header extends StatelessWidget {
     final localize = IslamMobLocalizations.of(context);
     final AboutColors look = AboutColors.of(context);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: look.teal,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
+    return ColoredBox(
+      color: look.teal,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 22),
+        child: Row(
           children: [
-            AboutMark(color: look.onTeal),
-            const SizedBox(height: 12),
-            Text(
-              localize.appName,
-              textAlign: TextAlign.center,
-              style: AboutColors.text(
-                28,
-                look.onTeal,
-                weight: FontWeight.w700,
-                height: 1.5,
+            AboutMark(color: look.onTeal, width: 92),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    localize.appName,
+                    style: AboutColors.text(
+                      28,
+                      look.onTeal,
+                      weight: FontWeight.w700,
+                      height: 1.5,
+                    ),
+                  ),
+                  Text(
+                    localize.appshortdesc,
+                    style: AboutColors.text(18, look.tealSoft, height: 1.5),
+                  ),
+                ],
               ),
-            ),
-            Text(
-              localize.appshortdesc,
-              textAlign: TextAlign.center,
-              style: AboutColors.text(16, look.tealSoft, height: 1.5),
             ),
           ],
         ),
@@ -142,7 +145,7 @@ class _LegalRows extends StatelessWidget {
       child: Column(
         children: [
           AboutRow(
-            icon: Icons.privacy_tip_outlined,
+            icon: Icons.lock_outline,
             title: localize.privacypolicy,
             onTap: () =>
                 navigator.pushNamed(RoutesConstants.privacyPolicyScreen),
