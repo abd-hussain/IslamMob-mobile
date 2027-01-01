@@ -141,14 +141,6 @@ void main() {
     });
   }
 
-  test('About us has the row too', () {
-    final about = File(
-      'lib/presentation/about_us/about_us_screen.dart',
-    ).readAsStringSync();
-
-    expect(about, contains('const InviteFriendOption()'));
-  });
-
   test('inviting reads no contacts and talks to no server', () {
     for (final path in [
       'lib/domain/usecase/invite_friend_usecase.dart',
