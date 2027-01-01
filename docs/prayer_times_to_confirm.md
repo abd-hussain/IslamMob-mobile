@@ -1,7 +1,7 @@
 # Prayer times still to confirm
 
 The test rows named further down are those of the newest prayer-time fix
-(commit `2069714c`, not approved yet). Merge this file with that fix or after it,
+(commit `ce17a5b0`, not approved yet). Merge this file with that fix or after it,
 never on its own: without the fix the app shows other times. The later
 one-minute prayer fix changes the Jerusalem rows.
 
@@ -132,14 +132,12 @@ is not verified.
 | 2027-03-01 | 04:44 | 06:04 | 11:52 | 15:09 | 17:44 | 18:58 |
 | 2027-03-08 | 04:36 | 05:56 | 11:50 | 15:11 | 17:49 | 19:03 |
 
-## Tables in the tests with no link
+## Tables in the tests: sources given on 29 December 2026
 
-These rows of `test/domain/usecase/official_prayer_times_test.dart` have no web
-address yet. The Islamic Reviewer's short note says when it opened sources for
-them, and for some what kind they are. Its full table of links has not reached
-this list. "Not received" means this list has not been given that detail. A name
-after "the test names" is what the test's comment says, not a publisher anyone
-has confirmed.
+The Islamic Reviewer gave these sources for rows of
+`test/domain/usecase/official_prayer_times_test.dart` that had no web address.
+The links were not opened again for this list, so what they show now is not
+checked. "Not received" means this list has not been given that detail.
 
 - **Official:** the authority's own publication.
 - **Second-hand:** not the authority's own, but it names the authority or its
@@ -148,15 +146,16 @@ has confirmed.
 
 | Country, city (dates the test checks) | Publisher of the source | Kind | Dates the source covers | Link | Opened |
 |---|---|---|---|---|---|
-| Oman, Muscat (2026-12-01) | Not received; the test names the Ministry of Endowments and Religious Affairs | Official | Not received | Not received | 29 December 2026 |
-| Morocco, Rabat (2026-12-01, 2026-12-28) | Not received; the test names the Ministry of Habous and Islamic Affairs | Second-hand | Not received | Not received | 29 December 2026 |
-| United Arab Emirates, Dubai (2026-12-01, 2026-12-28; the newest test no longer checks them) | Not received | No authority named | Not received | Not received | 29 December 2026 |
-| Kuwait, Kuwait City (2026-02-18, 2026-03-19) | Not received | Second-hand | Not received | Not received | 29 December 2026 |
-| Jordan, Amman (2026-12-28) | Assabile, which calculates its times | Not an official source | Includes 2026-12-28 | Not received | 29 December 2026 |
-| Egypt, Cairo (2026-12-28) | Dar al-Ifta | Official | Includes 2026-12-28 | Not received; see the Cairo row below | 29 December 2026 |
-| Algeria, Maghrib in 7 cities (2026-02-19) | Not received; the test names the Ministry of Religious Affairs and Wakfs | Second-hand | Not received | Not received | 29 December 2026 |
-| Tunisia, Tunis, Ramadan table (2026-02-19, 2026-03-01, 2026-03-20) | Not received | Official, provisional | Includes 2026-03-20; «الإمساك» and «الإفطار» only | Not received | 29 December 2026 |
-| Tunisia, Tunis (2026-12-28) | Source missing | Source missing | Source missing | Source missing | Not opened |
+| Oman, Muscat (2026-12-01) | Ministry of Endowments and Religious Affairs | Official | December 2026 | https://www.mara.gov.om/calendar_page2.asp?month=12&year=2026 | 29 December 2026 |
+| Morocco, Rabat (2026-12-01, 2026-12-28) | Annuaire Gratuit | Second-hand | December 2026 | https://www.annuaire-gratuit.ma/horaires-prieres-rabat-sale-v69.html | 29 December 2026 |
+| United Arab Emirates, Dubai (2026-12-01, 2026-12-28; the newest test no longer checks them) | Khaleej Times | No authority named | December 2026; the times are **Not verified** | https://khaleejtimes.com/prayer-time-uae/dubai | 29 December 2026 |
+| Kuwait, Kuwait City (2026-02-18, 2026-03-19) | Kuwait Platform | Second-hand | 18 February to 19 March 2026 | https://kuwaitplatform.com/services/3598/ | 29 December 2026 |
+| Jordan, Amman (2026-12-28) | Assabile, which calculates its times | Not an official source | December 2026 | https://ar.assabile.com/prayer-times/jordan/amman | 29 December 2026 |
+| Egypt, Cairo (2026-12-28) | Dar al-Ifta | Official | December 2026 | https://www.dar-alifta.org/ar/prayer | 29 December 2026 |
+| Algeria, Maghrib in 7 cities (2026-02-19) | Algérie Maintenant | Second-hand | 19 February 2026 | https://algeriemaintenant.dz/2026/02/%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA-4/ | 29 December 2026 |
+| Algeria, El Tarf (2026-02-19) | Awras | Second-hand | Not received | https://www.awras.com/?p=483774 | 29 December 2026 |
+| Tunisia, Tunis, Ramadan table (2026-02-19, 2026-03-01, 2026-03-20) | Meteorology Institute | Official, provisional | 19 February to 20 March 2026; «الإمساك» and «الإفطار» only | https://www.meteo.tn/sites/default/files/2026-02/imsakia%20tunis%201447%20%20%281%29.pdf | 29 December 2026 |
+| Tunisia, Tunis (2026-12-28) | **Not verified** (source missing) | **Not verified** | **Not verified** | **Not verified** | Not opened |
 
 ## Tables and rules in the tests with a link
 
@@ -184,6 +183,7 @@ are taken from the test's comments only.
 | Oman, Muscat (2026-12-31) | Ministry of Endowments and Religious Affairs, daily table | Includes 2026-12-31 | https://www.mara.gov.om/arabic/calendar_page3.asp | 31 December 2026 |
 | Morocco, Rabat (2026-12-31) | Not the ministry's page; it names no publisher | Includes 2026-12-31 | https://fm6oa.org/prieres/code/ | 31 December 2026 |
 | Kuwait, Kuwait City (2027-01-01, skipped by the test) | Kuwait Civil Aviation, weather bulletin issued 1 January 2027 | **Not verified** which day its times are for | https://met.gov.kw/Forecasts/pdf/ID03PBLP010R12IA0.pdf (same address as above) | 1 January 2027 |
+| Jordan, Amman (2027-01-01) | Ministry of Awqaf | Includes 2027-01-01 | http://www.awqaf.gov.jo/Pages/viewpage.aspx?pageID=212&ID=5 (the test also names https://www.awqaf.gov.jo/ar/Pages/PrayerTime) | 1 January 2027 |
 
 The Algerian calendar may not be copied without the ministry's permission: keep
 to a few rows.
@@ -194,7 +194,7 @@ to a few rows.
   newest test expects 15:52 and 18:18 from the app: Asr two minutes after the
   guide, Maghrib the same. The app keeps the Dubai minutes of version 2.1.0. The
   guide's other Ramadan days are needed before they are moved.
-- December is not confirmed: no timetable of the authority has been opened.
+- December is **Not verified**: no timetable of the authority has been opened.
 
 ## Towns under Israel's country code
 
@@ -221,15 +221,15 @@ verified.
   Obtain the complete official prayer timetable.
 - **Tunisia, 20 March 2026:** the day became «عيد الفطر». Keep the provisional
   row as a calendar comparison only. The test still counts it as official.
-- **Tunis, 28 December:** open the weather institute's page, choose تونس, and
+- **Tunis, 28 December:** **Not verified.** The test expects «الظهر» at 12:27;
+  another source has 12:28. Open the weather institute's page, choose تونس, and
   record the times with that day's date.
 - **Jerusalem, «المغرب»:** that the Shms News rows are Jerusalem's is not
   verified. Keep them as an unconfirmed comparison.
 - **Amman, 28 December:** the test credits these times to the Ministry of Awqaf,
   but they rest only on Assabile, which calculates its times.
 - **Egypt:** the Survey Authority, which the test names, shows only the current
-  day, so 28 December rests on Dar al-Ifta. Whether that was the Dar al-Ifta
-  address above is not recorded.
+  day, so 28 December rests on Dar al-Ifta.
 - **Kuwait:** the bulletin address may be overwritten (the test says daily), so
   it may no longer show the times used. Record the current bulletin and keep a
   dated copy. No copy is saved yet.
