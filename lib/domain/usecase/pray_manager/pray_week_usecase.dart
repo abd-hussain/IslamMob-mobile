@@ -1,5 +1,6 @@
 import 'package:islam_app/domain/model/pray_timing.dart';
 import 'package:islam_app/domain/services/place_clock.dart';
+import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_mob_adhan/adhan.dart';
 
@@ -29,8 +30,10 @@ class PrayWeekUsecase {
     final List<PrayTimingDateTimeModel> prayerTimings = [];
 
     for (int offset = -3; offset <= 4; offset++) {
-      final DateTime date = PlaceClock.current.now().add(
-        Duration(days: offset),
+      // The same calendar day as the date shown above these times.
+      final DateTime date = HijriUsecase.calendarDay(
+        PlaceClock.current.now(),
+        dayOffset: offset,
       );
       prayUsecase = PrayUsecase(
         specificDate: DateComponents(date.year, date.month, date.day),

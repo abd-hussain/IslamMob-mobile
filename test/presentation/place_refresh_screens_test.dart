@@ -17,6 +17,7 @@ import 'package:islam_app/domain/usecase/get_user_setting_usecase.dart';
 import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
 import 'package:islam_app/domain/usecase/setup_local_notification_when_app_open_usecase.dart';
+import 'package:islam_app/domain/usecase/timing_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -523,7 +524,10 @@ void main() {
       final weekday = date.startsWith('11')
           ? localize.thursday
           : localize.wednesday;
-      final hijri = HijriCalendar.fromDate(hijriDay).toFormat('dd/MM/yyyy');
+      final hijri = TimingUseCase().formatHijriDate(
+        HijriCalendar.fromDate(hijriDay),
+        localize,
+      );
 
       for (final tab in const <Widget>[
         _HomeHeader(),

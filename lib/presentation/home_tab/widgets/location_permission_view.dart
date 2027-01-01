@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:islam_app/domain/usecase/open_mobile_setting_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/shared_widgets/custom_button.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:location_manager/location_manager.dart';
 
 /// Widget for requesting location permission for accurate Islamic prayer times.
 ///
@@ -82,11 +82,15 @@ class LocationPermissionView extends StatelessWidget {
       children: [
         const Icon(Icons.location_pin),
         const SizedBox(width: 4),
-        CustomText(
-          title: localize.allowLocations,
-          fontSize: 16,
-          color: const Color(0xff444444),
-          fontWeight: FontWeight.bold,
+        // Wraps with large text instead of running off the card.
+        Expanded(
+          child: CustomText(
+            title: localize.allowLocations,
+            fontSize: 16,
+            color: const Color(0xff444444),
+            fontWeight: FontWeight.bold,
+            maxLines: 4,
+          ),
         ),
       ],
     );
@@ -100,7 +104,8 @@ class LocationPermissionView extends StatelessWidget {
       title: localize.allowLocationDetails,
       fontSize: 14,
       color: const Color(0xff444444),
-      maxLines: 10,
+      // A sentence that is cut off doesn't say what is collected.
+      maxLines: 100,
       fontWeight: FontWeight.bold,
     );
   }
@@ -114,7 +119,7 @@ class LocationPermissionView extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
       title: localize.nolocationPermissionButton,
       onTap: () async {
-        await OpenMobileSettingUseCase.openAppSettings();
+        await LocationManagerBase().openSettingsForLocation();
       },
     );
   }

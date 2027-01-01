@@ -4,9 +4,21 @@ on:
   pull_request:
     branches:
       - dev
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    # A push to dev already runs these in deploy.yml.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Code
@@ -24,3 +36,24 @@ jobs:
         flutter pub get
         flutter gen-l10n
         make test
+
+  # Does the iPhone app start, with its plugins and adhan sounds? Both apps, dev and the store one.
+  ios-start:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Flutter Env
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.35.3
+        channel: stable
+        cache: true
+
+    - name: Run iPhone start tests
+      run: |
+        flutter pub get
+        flutter gen-l10n
+        bash scripts/test_ios_start.sh

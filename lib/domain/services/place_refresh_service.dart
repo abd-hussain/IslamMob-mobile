@@ -51,9 +51,9 @@ class PlaceRefreshService {
 
   /// Whether the location may be read, for the notice on Home.
   ///
-  /// Only the first call may ask for it (and, when it was refused for good,
-  /// open the phone's settings). Later calls only look, so a screen that is
-  /// built again never sends the user away.
+  /// Only the first call may show the phone's permission question. Later calls
+  /// only look, so a screen that is built again never asks again. No call opens
+  /// the phone's settings.
   Future<bool> checkPermission() async {
     // Used up by the first call, whatever its answer.
     final mayAsk = _mayAsk;
@@ -61,7 +61,8 @@ class PlaceRefreshService {
     try {
       final had = await _location.hasPermission();
       if (had || !mayAsk) return had;
-      final granted = await _location.checkLocationPermission();
+      final granted =
+          await _location.requestLocationAccess() == LocationAccess.allowed;
       if (granted) unawaited(refresh());
       return granted;
     } catch (e) {

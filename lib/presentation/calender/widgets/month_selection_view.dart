@@ -4,6 +4,7 @@ import 'package:islam_app/domain/usecase/hijri_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/presentation/calender/bloc/calender_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
+import 'package:islam_app/shared_widgets/hijri_calendar_label.dart';
 
 /// Widget for selecting and navigating between Islamic calendar months.
 ///
@@ -51,14 +52,26 @@ class MonthSelectionView extends StatelessWidget {
               ),
               SizedBox(
                 width: 150,
-                child: CustomText(
-                  title: month.isEmpty ? '' : '$month ${state.year}',
-                  fontSize: 14,
-                  color: _color,
-                  fontWeight: FontWeight.bold,
-                  textAlign: TextAlign.center,
-                  // A long month name goes to a second line.
-                  maxLines: 2,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomText(
+                      title: month.isEmpty ? '' : '$month ${state.year}',
+                      fontSize: 14,
+                      color: _color,
+                      fontWeight: FontWeight.bold,
+                      textAlign: TextAlign.center,
+                      // A long month name and its year go to more lines.
+                      maxLines: 3,
+                    ),
+                    const HijriCalendarLabel(
+                      fontSize: 10,
+                      color: _color,
+                      textAlign: TextAlign.center,
+                      datesOnly: true,
+                    ),
+                    HijriMonthStartNote.forMonth(state.month, color: _color),
+                  ],
                 ),
               ),
               IconButton(
