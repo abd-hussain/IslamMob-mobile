@@ -37,6 +37,12 @@
         tools:replace="android:hasCode"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Android 16 ignores the app's portrait lock on tablets and unfolded
+             phones. This keeps them upright, as before. Android 17 stops
+             honouring it: docs/checks/android_16.md. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
