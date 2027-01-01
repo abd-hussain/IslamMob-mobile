@@ -361,7 +361,7 @@ void main() {
   });
 
   // The place's date can differ from the phone's, which the pause was saved
-  // with.
+  // with. The phone's date of each delivery decides.
   testWidgets('"off for today" holds for a picked city in another zone', (
     tester,
   ) async {
@@ -369,9 +369,13 @@ void main() {
     now = DateTime.utc(2027, 12, 1, 20);
     await start({
       ..._picked(_jakarta, hours: '7'),
-      LocalNotificationConstant.disableAllForTodayDate: now
-          .toLocal()
-          .toIso8601String(),
+      // 23:00 on 1 December, as the phone on UTC+3 shows it.
+      LocalNotificationConstant.disableAllForTodayDate: DateTime(
+        2027,
+        12,
+        1,
+        23,
+      ).toIso8601String(),
     });
     late BuildContext context;
     await tester.pumpWidget(
@@ -399,9 +403,13 @@ void main() {
       ).getAllPrayTimeAsDateTimeForToday().dhuhr,
       7,
     );
-    // The paused day is Jakarta's 2 December; the one after it is planned.
-    expect(notifications.scheduled.values, isNot(contains(dhuhr(2))));
-    expect(notifications.scheduled.values, contains(dhuhr(3)));
+    // Jakarta's Dhuhr of 2 December rings on the phone's 2nd, so it is not
+    // paused. Nothing rings on the phone's 1st.
+    expect(notifications.scheduled.values, contains(dhuhr(2)));
+    expect([
+      for (final time in notifications.scheduled.values)
+        time.toUtc().add(const Duration(hours: 3)).day,
+    ], isNot(contains(1)));
   });
 
   group('minutes the user added', () {

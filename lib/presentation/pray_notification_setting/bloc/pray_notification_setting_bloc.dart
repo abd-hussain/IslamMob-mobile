@@ -41,7 +41,8 @@ class PrayNotificationSettingBloc
   ) async {
     final get = _getValue;
     // A pause that is over shows as off, whether or not a plan has run since.
-    final now = PlaceClock.current.moment().toLocal();
+    final clock = PlaceClock.current;
+    final now = clock.phoneTimeAt(clock.moment());
     final pausedToday = await AdhanPause.today.running(now);
     final pausedWeek = await AdhanPause.week.running(now);
 

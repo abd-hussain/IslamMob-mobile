@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:islam_app/domain/model/pray_timing.dart';
@@ -12,8 +12,13 @@ import 'package:islam_app/domain/usecase/notify_adhan_notification_usecase.dart'
 import 'package:islam_app/my_app/locator.dart';
 import 'package:preferences/preferences.dart';
 
-/// One prayer-related notification that is due.
-typedef _Reminder = ({DateTime time, NotificationTypeState type});
+/// One prayer-related notification that is due. `warnsOf` is set on a "15
+/// minutes before" warning only: the time of the adhan it announces.
+typedef _Reminder = ({
+  DateTime time,
+  NotificationTypeState type,
+  DateTime? warnsOf,
+});
 
 /// This UseCase schedules up to 64 local notifications, which is all an iPhone
 /// keeps:
@@ -23,7 +28,10 @@ typedef _Reminder = ({DateTime time, NotificationTypeState type});
 ///   - Last-third-of-the-night (1/day)
 ///   - Friday-specific (2 total if it happens on that day)
 ///   - Repeated over as many days as needed until we reach 62 or hit max days
+///   - Where the 62 end between a warning and its adhan, the adhan is kept
 /// - 2 final reminders, scheduled after the last prayer notification.
+///
+/// Nothing is due on a date of the phone that a pause covers.
 ///
 class SetupLocalNotificationWhenAppOpenUseCase {
   final _localNotificationRepository = locator<LocalNotificationRepository>();
@@ -53,6 +61,10 @@ class SetupLocalNotificationWhenAppOpenUseCase {
   ///
   /// Ensures only one countdown notification is scheduled to avoid duplicates.
   bool nextCounttdownNotificationScheduled = false;
+
+  /// The saved starts of the pauses that are still running, or "".
+  String _pausedToday = '';
+  String _pausedWeek = '';
 
   static Future<void>? _running;
   static int _latestRequest = 0;
@@ -100,10 +112,12 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     // The place's today, which can be another date than the phone's.
     final today = PlaceClock.current.now();
     final now = PlaceClock.current.moment();
-    // The pause was saved with the phone's date.
-    final phoneToday = now.toLocal();
-    final pausedToday = await AdhanPause.today.running(phoneToday);
-    final pausedWeek = await AdhanPause.week.running(phoneToday);
+    _pausedToday = await AdhanPause.today.running(
+      PlaceClock.current.phoneTimeAt(now),
+    );
+    _pausedWeek = await AdhanPause.week.running(
+      PlaceClock.current.phoneTimeAt(now),
+    );
 
     final due = <_Reminder>[];
     for (
@@ -111,16 +125,6 @@ class SetupLocalNotificationWhenAppOpenUseCase {
       dayIndex < maxDayCount && due.length < maxPrayerNotifications;
       dayIndex++
     ) {
-      final phoneDate = DateTime(
-        phoneToday.year,
-        phoneToday.month,
-        phoneToday.day + dayIndex,
-      );
-      if (AdhanPause.today.covers(pausedToday, phoneDate) ||
-          AdhanPause.week.covers(pausedWeek, phoneDate)) {
-        continue;
-      }
-
       // Get prayer timing for this specific day
       final prayTimingForDay = _notifyAdhanNotificationUsecase
           .getPrayTimingForSpesificDates(
@@ -129,9 +133,10 @@ class SetupLocalNotificationWhenAppOpenUseCase {
       if (prayTimingForDay.isEmpty) continue;
 
       due.addAll(
-        _dailyNotifications(
-          prayTimingForDay.first,
-        ).where((reminder) => reminder.time.isAfter(now)),
+        _dailyNotifications(prayTimingForDay.first).where(
+          (reminder) =>
+              reminder.time.isAfter(now) && !_isPaused(reminder.time),
+        ),
       );
     }
 
@@ -139,7 +144,14 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     // the next adhans and the two "open the app" reminders are never the ones
     // an iPhone drops.
     due.sort((a, b) => a.time.compareTo(b.time));
-    for (final reminder in due.take(maxPrayerNotifications)) {
+    final planned = due.take(maxPrayerNotifications).toList();
+    // A warning never takes the place of its own adhan: where the limit falls
+    // between the two, the adhan gets the warning's place.
+    for (final reminder in due.skip(maxPrayerNotifications)) {
+      final warning = planned.indexWhere((it) => it.warnsOf == reminder.time);
+      if (warning != -1) planned[warning] = reminder;
+    }
+    for (final reminder in planned) {
       await _scheduleSingleTimeNotification(
         // ignore: use_build_context_synchronously
         context: context,
@@ -200,8 +212,9 @@ class SetupLocalNotificationWhenAppOpenUseCase {
         (
           time: time.subtract(const Duration(minutes: 15)),
           type: const NotificationTypeState.before15Minutes(),
+          warnsOf: time,
         ),
-      (time: time, type: type),
+      (time: time, type: type, warnsOf: null),
     ];
 
     final isFriday =
@@ -211,7 +224,11 @@ class SetupLocalNotificationWhenAppOpenUseCase {
       if (_isFajirNotificationAllowed())
         ...prayer(model.fajir, const NotificationTypeState.fajir()),
       if (_isSunriseNotificationAllowed())
-        (time: model.sunrise, type: const NotificationTypeState.sunrise()),
+        (
+          time: model.sunrise,
+          type: const NotificationTypeState.sunrise(),
+          warnsOf: null,
+        ),
       if (_isZhurNotificationAllowed())
         ...prayer(model.dhuhr, const NotificationTypeState.zuhr()),
       if (_isAsrNotificationAllowed())
@@ -224,6 +241,7 @@ class SetupLocalNotificationWhenAppOpenUseCase {
         (
           time: model.lastThirdOfTheNight,
           type: const NotificationTypeState.midnight(),
+          warnsOf: null,
         ),
       // Friday: Al-Kahf 30 minutes after sunrise, and the hour for do3aa
       // halfway between Asr and Maghrib.
@@ -231,11 +249,13 @@ class SetupLocalNotificationWhenAppOpenUseCase {
         (
           time: model.sunrise.add(const Duration(minutes: 30)),
           type: const NotificationTypeState.jom3aSoratAlKahfReminder(),
+          warnsOf: null,
         ),
       if (isFriday && _isJom3aDoaaNotificationAllowed())
         (
           time: _getAverageDate(model.asr, model.maghrib),
           type: const NotificationTypeState.jom3aLastHourForDoaa(),
+          warnsOf: null,
         ),
     ];
   }
@@ -252,23 +272,31 @@ class SetupLocalNotificationWhenAppOpenUseCase {
     required DateTime referenceDate,
   }) async {
     // Example: 5 and 10 hours after the last scheduled prayer notification
-    await _scheduleSingleTimeNotification(
-      context: context,
-      time: referenceDate.add(const Duration(hours: 5)),
-      type: const NotificationTypeState.reminderToOpenTheApp1(),
-    );
-
-    await _scheduleSingleTimeNotification(
-      // ignore: use_build_context_synchronously
-      context: context,
-      time: referenceDate.add(const Duration(hours: 10)),
-      type: const NotificationTypeState.reminderToOpenTheApp2(),
-    );
+    for (final (hours, type) in const [
+      (5, NotificationTypeState.reminderToOpenTheApp1()),
+      (10, NotificationTypeState.reminderToOpenTheApp2()),
+    ]) {
+      final time = referenceDate.add(Duration(hours: hours));
+      if (_isPaused(time)) continue;
+      await _scheduleSingleTimeNotification(
+        // ignore: use_build_context_synchronously
+        context: context,
+        time: time,
+        type: type,
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
   //                            SHARED HELPERS
   // ---------------------------------------------------------------------------
+
+  /// Whether a pause covers the date the phone has at [moment].
+  bool _isPaused(DateTime moment) {
+    final phone = PlaceClock.current.phoneTimeAt(moment);
+    return AdhanPause.today.covers(_pausedToday, phone) ||
+        AdhanPause.week.covers(_pausedWeek, phone);
+  }
 
   /// Schedules a single notification if [time] is in the future.
   Future<void> _scheduleSingleTimeNotification({
@@ -292,10 +320,12 @@ class SetupLocalNotificationWhenAppOpenUseCase {
         _lastScheduledTime = time;
       }
 
-      // Optionally handle countdown on Android
-      if (Platform.isAndroid &&
+      // Optionally handle countdown on Android. It shows at once, so not while
+      // the phone's date today is paused.
+      if (defaultTargetPlatform == TargetPlatform.android &&
           context.mounted &&
-          !nextCounttdownNotificationScheduled) {
+          !nextCounttdownNotificationScheduled &&
+          !_isPaused(PlaceClock.current.moment())) {
         if (type == const NotificationTypeStateFajir() ||
             type == const NotificationTypeStateZuhr() ||
             type == const NotificationTypeStateAsr() ||

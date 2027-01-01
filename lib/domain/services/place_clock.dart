@@ -277,6 +277,10 @@ class PlaceClock {
   /// The real moment now.
   DateTime moment() => _now();
 
+  /// What the phone's own clock shows at [moment], wherever the place is.
+  DateTime phoneTimeAt(DateTime moment) =>
+      moment.toUtc().add(_offsetAt(moment));
+
   /// The wall time of the place now. Its date is the place's "today".
   DateTime now() => wallTimeAt(_now());
 
