@@ -65,11 +65,13 @@ void main() {
     await done;
   }
 
-  /// The days of March that have a prayer notification.
+  /// The days of March, on Amman's clock, that have a prayer notification.
+  /// Not the machine's clock: GitHub runs on UTC, where an adhan just after
+  /// midnight in Amman still falls on the day before.
   Set<int> plannedDays() => {
     for (final entry in notifications.scheduled.entries)
       if (!_isOpenTheAppReminder(notifications.types[entry.key]!))
-        entry.value.toLocal().day,
+        entry.value.toUtc().add(const Duration(hours: 3)).day,
   };
 
   group('what an iPhone keeps', () {
