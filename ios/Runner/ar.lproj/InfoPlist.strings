@@ -5,3 +5,7 @@
 "NSLocationWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
 "NSLocationAlwaysUsageDescription" = "يستخدم إسلام موب موقعك لحساب مواقيت الصلاة ومعرفة مدينتك وبلدك.";
+
+/* الكاميرا والصور: صور تُرفق بالشكوى أو الاقتراح */
+"NSCameraUsageDescription" = "يستخدم إسلام موب الكاميرا لالتقاط صور ترفقها بالرسالة التي ترسلها إلينا.";
+"NSPhotoLibraryUsageDescription" = "يستخدم إسلام موب الصور التي تختارها لإرفاقها بالرسالة التي ترسلها إلينا.";

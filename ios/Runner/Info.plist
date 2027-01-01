@@ -66,7 +66,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Please allow access to camera in order to register your profile pictures</string>
+	<string>IslamMob uses the camera to take pictures that you attach to the message you send us.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>We need to access your contact list to allow you invite your friends</string>
 	<key>NSMicrophoneUsageDescription</key>
@@ -74,7 +74,7 @@
 	<key>NSMotionUsageDescription</key>
 	<string>IslamMob uses your device's motion data to accurately detect orientation and assist with Qibla direction features.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Please allow access to gallery in order to register your profile pictures</string>
+	<string>IslamMob uses the photos you choose to attach them to the message you send us.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>IslamMob uses Reminders so you can schedule prayer-time alerts and other important Islamic events, ensuring you never miss a prayer.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

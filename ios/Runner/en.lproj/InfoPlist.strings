@@ -4,3 +4,7 @@
 "NSLocationWhenInUseUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";
 "NSLocationAlwaysUsageDescription" = "IslamMob uses your location to calculate prayer times, and to find your city and country.";
+
+/* Camera and photos: pictures attached to a report or suggestion. Keep them the same as in Info.plist. */
+"NSCameraUsageDescription" = "IslamMob uses the camera to take pictures that you attach to the message you send us.";
+"NSPhotoLibraryUsageDescription" = "IslamMob uses the photos you choose to attach them to the message you send us.";
