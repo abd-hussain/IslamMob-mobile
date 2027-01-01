@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -44,6 +45,10 @@ class ReferralUseCase {
   /// A code that could not be sent is tried again for this long.
   static const Duration _keepTrying = Duration(days: 30);
 
+  /// A new install takes a friend's code for this long after its first start:
+  /// the link service may answer late, after the first setup has ended.
+  static const Duration _codeWindow = Duration(days: 7);
+
   static final RegExp _codeShape = RegExp(
     r'^[23456789BCDFGHJKMNPQRSTVWXYZ]{8}$',
   );
@@ -64,9 +69,12 @@ class ReferralUseCase {
           DatabaseFieldInBoardingStageConstant.inBoardingStage,
           DatabaseFieldConstant.userLanguageCode,
         ].any(_preferences.isKeyExist);
-        await _preferences.setValue(
-          key: DatabaseFieldReferralConstant.isNewInstall,
-          value: !hadSettings,
+        await _preferences.saveMultiValue(
+          data: {
+            DatabaseFieldReferralConstant.isNewInstall: !hadSettings,
+            DatabaseFieldReferralConstant.firstStart:
+                _now().millisecondsSinceEpoch,
+          },
         );
       }
       await _sendFriendCode();
@@ -78,7 +86,9 @@ class ReferralUseCase {
   /// Takes what a friend's invite link handed to the app: the code, or a link
   /// with `?c=` and the code.
   ///
-  /// It counts only on a new install whose first setup is not finished.
+  /// It counts only on a new install, in the week after its first start. Call
+  /// it only for the link that brought the install, never for a link tapped
+  /// when the app was already on the phone.
   Future<void> codeArrived(String codeOrLink) async {
     try {
       final String? code = _codeIn(codeOrLink);
@@ -96,16 +106,18 @@ class ReferralUseCase {
     }
   }
 
-  /// The user's own invitation: asked from the server, else the one saved from
-  /// last time, else null. Never takes longer than five seconds.
+  /// The user's own invitation. The saved one is given at once, and the server
+  /// is asked in the background, for next time. Only with nothing saved yet is
+  /// the server waited for, five seconds at the most. Null when there is none.
   Future<ReferralInvite?> myInvite() async {
     if (_base == null) return null;
-    try {
-      final ReferralInvite? fresh = await _askForInvite().timeout(_timeLimit);
-      if (fresh != null) return fresh;
-    } catch (_) {
-      // No answer: the saved one below.
-    }
+    final ReferralInvite? saved = _savedInvite();
+    if (saved == null) return _freshInvite();
+    unawaited(_freshInvite());
+    return saved;
+  }
+
+  ReferralInvite? _savedInvite() {
     try {
       final String code = _read(DatabaseFieldReferralConstant.ownCode);
       if (code.isEmpty) return null;
@@ -113,6 +125,15 @@ class ReferralUseCase {
         _read(DatabaseFieldReferralConstant.ownLink),
       );
       return ReferralInvite(code: code, link: link);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Asks the server and saves its answer. Null without a good answer.
+  Future<ReferralInvite?> _freshInvite() async {
+    try {
+      return await _askForInvite().timeout(_timeLimit);
     } catch (_) {
       return null;
     }
@@ -159,10 +180,15 @@ class ReferralUseCase {
         key: DatabaseFieldReferralConstant.isNewInstall,
         defaultValue: false,
       ) &&
-      !_preferences.getValue(
-        key: DatabaseFieldInBoardingStageConstant.finishInBoarding,
-        defaultValue: false,
-      ) &&
+      _now().difference(
+            DateTime.fromMillisecondsSinceEpoch(
+              _preferences.getValue(
+                key: DatabaseFieldReferralConstant.firstStart,
+                defaultValue: 0,
+              ),
+            ),
+          ) <=
+          _codeWindow &&
       !_preferences.getValue(
         key: DatabaseFieldReferralConstant.closed,
         defaultValue: false,

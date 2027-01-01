@@ -69,6 +69,7 @@ void main() {
 
       final first = await referral().myInvite();
       await referral().myInvite();
+      await pumpEventQueue();
 
       expect(first!.code, _code);
       expect(first.link, _link);
@@ -101,6 +102,7 @@ void main() {
 
       await SetupUserSettingUseCase.restartSetup();
       await referral().myInvite();
+      await pumpEventQueue();
 
       expect(server.body(1), server.body(0));
     });
@@ -141,12 +143,39 @@ void main() {
       await referral().myInvite();
 
       server.link = null;
+      await referral().myInvite();
+      await pumpEventQueue();
+
+      server.status = null;
       final invite = await referral().myInvite();
       expect(invite!.code, _code);
       expect(invite.link, isNull);
+    });
 
+    test('with a slow server, the saved link is given at once', () async {
+      await phoneWith({});
+      await referral().myInvite();
+
+      final answer = Completer<http.Response>();
+      final slow = ReferralUseCase(
+        serverUrl: _server,
+        client: MockClient((_) => answer.future),
+      );
+      var answered = false;
+      unawaited(answer.future.then((_) => answered = true));
+
+      expect((await slow.myInvite())!.link, _link);
+      expect(answered, isFalse);
+
+      // The late answer is saved for the next time.
+      const newLink = 'https://new.example/?c=$_code';
+      answer.complete(
+        http.Response(jsonEncode({'code': _code, 'link': newLink}), 200),
+      );
+      await pumpEventQueue();
       server.status = null;
-      expect((await referral().myInvite())!.link, isNull);
+
+      expect((await referral().myInvite())!.link, newLink);
     });
 
     for (final Object link in [
@@ -241,21 +270,37 @@ void main() {
       });
     }
 
-    test('somebody who finished the first setup is not counted', () async {
+    test('a late code counts after the first setup has ended', () async {
       final preferences = await phoneWith({});
       await referral().onAppStart();
       await preferences.setValue(
         key: DatabaseFieldInBoardingStageConstant.finishInBoarding,
         value: true,
       );
+      // The app was closed, and the code came at a start some days later.
+      today = today.add(const Duration(days: 7));
+      await referral().onAppStart();
 
       await referral().codeArrived(_link);
 
-      expect(server.requests, isEmpty);
+      expect(server.body(0)['code'], _code);
     });
 
-    test('nor after "Factory Reset" or "Change Location"', () async {
+    test('also after "Factory Reset" or "Change Location"', () async {
       await phoneWith({});
+      await referral().onAppStart();
+      await SetupUserSettingUseCase.restartSetup();
+
+      await referral().codeArrived(_link);
+
+      expect(server.body(0)['code'], _code);
+    });
+
+    test('a week after the first start, no code is taken', () async {
+      await phoneWith({});
+      await referral().onAppStart();
+      today = today.add(const Duration(days: 7, minutes: 1));
+      // Neither a later start nor "Factory Reset" opens the week again.
       await referral().onAppStart();
       await SetupUserSettingUseCase.restartSetup();
 

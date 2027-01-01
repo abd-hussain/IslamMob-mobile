@@ -35,8 +35,8 @@ class InviteFriendUsecase {
   /// Opens the share sheet. [subject] is used by apps that have one, such as
   /// email. [origin] is where the tapped button is: see `ShareOrigin`.
   ///
-  /// [invite] is the link asked for when the screen opened. Without it, it is
-  /// asked for now, which takes five seconds at the most.
+  /// [invite] is the link asked for by the screen. Without it, it is asked for
+  /// now. A saved link comes at once: see [ReferralUseCase.myInvite].
   static Future<void> share({
     required String subject,
     Rect? origin,

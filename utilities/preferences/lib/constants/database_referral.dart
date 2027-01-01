@@ -14,6 +14,9 @@ class DatabaseFieldReferralConstant {
   /// an update from an earlier version.
   static const String isNewInstall = "referralIsNewInstall";
 
+  /// When that first start was, in milliseconds.
+  static const String firstStart = "referralFirstStart";
+
   /// A friend's code that still has to be sent.
   static const String friendCode = "referralFriendCode";
 

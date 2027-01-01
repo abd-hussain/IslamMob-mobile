@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:islam_app/domain/constants/app_constant.dart';
 import 'package:islam_app/domain/usecase/invite_friend_usecase.dart';
 import 'package:islam_app/domain/usecase/referral_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/contacts/contacts_screen.dart';
+import 'package:islam_app/presentation/settings_tab/widgets/invite_friend_option.dart';
 import 'package:islam_app/shared_widgets/dialogs/share_app/share_app_widget.dart';
+import 'package:preferences/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const String _link = 'https://invite.example/?c=K7M2QX9F';
 const ReferralInvite _invite = ReferralInvite(code: 'K7M2QX9F', link: _link);
@@ -117,6 +123,40 @@ void main() {
     await Future.wait([first, second]);
 
     expect(shared.single, InviteFriendUsecase.message(_invite));
+  });
+
+  testWidgets('the Settings row asks for the link before the tap, and a slow '
+      'server does not delay the share', (tester) async {
+    await locator.reset();
+    addTearDown(locator.reset);
+    SharedPreferences.setMockInitialValues({});
+    locator.registerSingleton<IslamPreferences>(
+      await IslamPreferencesImpl.create(),
+    );
+    var requests = 0;
+    final referral = ReferralUseCase(
+      serverUrl: 'https://server.example',
+      // The first answer takes two seconds, and no other one ever comes.
+      client: MockClient((_) async {
+        if (requests++ > 0) await Completer<void>().future;
+        await Future<void>.delayed(const Duration(seconds: 2));
+        return http.Response('{"code":"K7M2QX9F","link":"$_link"}', 201);
+      }),
+    );
+
+    final strings = await open(
+      tester,
+      Scaffold(body: InviteFriendOption(referral: referral)),
+    );
+    expect(requests, 1);
+    await tester.pump(const Duration(seconds: 2));
+
+    await tester.tap(find.text(strings.inviteAFriend));
+    await tester.pump();
+
+    expect(shared.single, InviteFriendUsecase.message(_invite));
+    // Lets the background request give up.
+    await tester.pump(const Duration(seconds: 6));
   });
 
   for (final language in ['ar', 'en']) {
