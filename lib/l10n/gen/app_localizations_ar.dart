@@ -678,16 +678,10 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get about3 => '🌙 التقويم الإسلامي';
 
   @override
-  String get about4 => '🛕 البحث عن المساجد القريبة';
-
-  @override
-  String get about5 => '🕌 أوقات الصلاة الدقيقة';
+  String get about5 => '🕌 أوقات الصلاة';
 
   @override
   String get about6 => '🔔 التذكيرات والإشعارات';
-
-  @override
-  String get about7 => '📚 مقالات ومصادر إسلامية';
 
   @override
   String get appmaindesc2 =>
@@ -764,7 +758,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
 
   @override
   String get termsdesc7 =>
-      'يتم تقديم تطبيق إسلام موب \'كما هو\' دون أي ضمانات من أي نوع. نحن لسنا مسؤولين عن أي أضرار ناجمة عن استخدام التطبيق أو عدم القدرة على استخدامه.';
+      'يتم تقديم تطبيق إسلام موب \'كما هو\' دون أي ضمانات من أي نوع.';
 
   @override
   String get termstitle8 => '8. التغييرات على الشروط';

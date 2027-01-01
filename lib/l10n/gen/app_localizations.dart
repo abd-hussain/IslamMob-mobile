@@ -1403,16 +1403,10 @@ abstract class IslamMobLocalizations {
   /// **'🌙 Islamic Calendar'**
   String get about3;
 
-  /// No description provided for @about4.
-  ///
-  /// In en, this message translates to:
-  /// **'🛕 Find Nearby Mosques'**
-  String get about4;
-
   /// No description provided for @about5.
   ///
   /// In en, this message translates to:
-  /// **'🕌 Accurate Prayer Times'**
+  /// **'🕌 Prayer Times'**
   String get about5;
 
   /// No description provided for @about6.
@@ -1420,12 +1414,6 @@ abstract class IslamMobLocalizations {
   /// In en, this message translates to:
   /// **'🔔 Reminders & Notifications'**
   String get about6;
-
-  /// No description provided for @about7.
-  ///
-  /// In en, this message translates to:
-  /// **'📚 Islamic Articles & Resources'**
-  String get about7;
 
   /// No description provided for @appmaindesc2.
   ///
@@ -1556,7 +1544,7 @@ abstract class IslamMobLocalizations {
   /// No description provided for @termsdesc7.
   ///
   /// In en, this message translates to:
-  /// **'Islam_Mob is provided \'as-is\' without warranties of any kind. We are not liable for any damages arising from the use or inability to use the app.'**
+  /// **'Islam_Mob is provided \'as-is\' without warranties of any kind.'**
   String get termsdesc7;
 
   /// No description provided for @termstitle8.

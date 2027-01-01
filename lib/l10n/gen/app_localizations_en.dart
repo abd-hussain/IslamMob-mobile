@@ -680,16 +680,10 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
   String get about3 => '🌙 Islamic Calendar';
 
   @override
-  String get about4 => '🛕 Find Nearby Mosques';
-
-  @override
-  String get about5 => '🕌 Accurate Prayer Times';
+  String get about5 => '🕌 Prayer Times';
 
   @override
   String get about6 => '🔔 Reminders & Notifications';
-
-  @override
-  String get about7 => '📚 Islamic Articles & Resources';
 
   @override
   String get appmaindesc2 =>
@@ -768,7 +762,7 @@ class IslamMobLocalizationsEn extends IslamMobLocalizations {
 
   @override
   String get termsdesc7 =>
-      'Islam_Mob is provided \'as-is\' without warranties of any kind. We are not liable for any damages arising from the use or inability to use the app.';
+      'Islam_Mob is provided \'as-is\' without warranties of any kind.';
 
   @override
   String get termstitle8 => '8. Changes to Terms';
