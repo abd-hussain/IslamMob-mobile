@@ -1,6 +1,6 @@
 # Block forbidden ads in AdMob (founder only)
 
-**Must be done before the next store release.** The new app should ask only for "G" (everyone) ads. That code is not finished yet, and alone it may not block gambling or alcohol. Checked against Google's help, 29 December 2026. \* = name not verified.
+**Must be done before the next store release.** The new version of the app asks only for "G" (everyone) ads. That alone may not block gambling or alcohol, so do the steps below. Checked against Google's help, 29 December 2026. \* = name not verified.
 
 ## Block
 
