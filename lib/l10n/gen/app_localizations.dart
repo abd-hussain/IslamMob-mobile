@@ -2195,6 +2195,12 @@ abstract class IslamMobLocalizations {
   /// **'Other Notifications Settings'**
   String get notificationSettingOther;
 
+  /// No description provided for @notificationsOffWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are not allowed for this app, so you won\'t get the adhan or any reminders.'**
+  String get notificationsOffWarning;
+
   /// No description provided for @notificationSettingTodayAll.
   ///
   /// In en, this message translates to:

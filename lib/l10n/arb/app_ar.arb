@@ -379,6 +379,7 @@
     "notificationSettingQuick" : "إعدادات الإشعارات السريعة",
     "notificationSettingPray" : "إعدادات إشعارات الصلاة",
     "notificationSettingOther" : "إعدادات الإشعارات الأخرى",
+    "notificationsOffWarning" : "الإشعارات غير مسموح بها لهذا التطبيق، لذلك لن يصلك الأذان ولا التنبيهات.",
     "notificationSettingTodayAll" : "تعطيل جميع الإشعارات لهذا اليوم",
     "notificationSettingThreedayAll" : "تعطيل جميع الإشعارات لمدة ثلاثة أيام",
     "notificationSettingWeekAll" : "تعطيل جميع الإشعارات لمدة أسبوع",

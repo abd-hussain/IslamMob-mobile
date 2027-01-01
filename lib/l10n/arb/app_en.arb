@@ -363,6 +363,7 @@
     "notificationSettingQuick" : "Quick Notifications Settings",
     "notificationSettingPray" : "Pray Notifications Settings",
     "notificationSettingOther" : "Other Notifications Settings",
+    "notificationsOffWarning" : "Notifications are not allowed for this app, so you won't get the adhan or any reminders.",
     "notificationSettingTodayAll" : "Disable All Notifications For Today",
     "notificationSettingThreedayAll" : "Disable All Notifications For Three Today",
     "notificationSettingWeekAll" : "Disable All Notifications For One Week",

@@ -83,15 +83,23 @@ class FakeLocation extends LocationManagerBase {
 /// Keeps what the phone would have scheduled.
 class FakeNotifications implements LocalNotificationRepository {
   final Map<int, DateTime> scheduled = {};
+  final Map<int, NotificationTypeState> types = {};
   int cancels = 0;
+
+  /// What the phone answers about the app's notification permission.
+  bool allowed = true;
 
   /// While set and not completed, a plan stays busy cancelling.
   Completer<void>? hold;
 
   @override
+  Future<bool> areNotificationsAllowed() async => allowed;
+
+  @override
   Future<void> cancelAllNotifications() async {
     cancels++;
     scheduled.clear();
+    types.clear();
     await hold?.future;
   }
 
@@ -104,6 +112,7 @@ class FakeNotifications implements LocalNotificationRepository {
     required String soundFileName,
   }) async {
     scheduled[id] = scheduledTime;
+    types[id] = type;
   }
 
   @override

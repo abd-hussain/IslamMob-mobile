@@ -60,6 +60,29 @@ class LocalNotificationRepository {
     }
   }
 
+  /// Whether the phone lets the app show notifications. Only looks, never asks
+  /// the user. True when the phone can't say, so no false warning is shown.
+  Future<bool> areNotificationsAllowed() async {
+    try {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        return await android.areNotificationsEnabled() ?? true;
+      }
+      final iOS = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      final options = await iOS?.checkPermissions();
+      return options?.isEnabled ?? true;
+    } catch (e) {
+      debugPrint('Error reading the notification permission: $e');
+      return true;
+    }
+  }
+
   /// Handles notification responses for both foreground and background events.
   @pragma('vm:entry-point')
   static Future<void> _notificationTapBackground(

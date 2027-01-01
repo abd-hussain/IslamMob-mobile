@@ -4,8 +4,10 @@ import 'package:islam_app/domain/services/place_refresh_service.dart';
 import 'package:islam_app/domain/services/pray_settings_changes.dart';
 import 'package:islam_app/domain/usecase/country_pray_settings_usecase.dart';
 import 'package:islam_app/domain/usecase/pray_manager/pray_usecase.dart';
+import 'package:islam_app/domain/usecase/setup_user_setting_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:islam_app/presentation/inboarding/bloc/location/location_bloc.dart';
+import 'package:islam_app/presentation/inboarding/bloc/setup_account/setup_account_bloc.dart';
 import 'package:islam_mob_adhan/adhan.dart';
 import 'package:location_manager/location_manager.dart';
 import 'package:preferences/preferences.dart';
@@ -483,6 +485,58 @@ void main() {
 
       await moveTo(ammanPosition, 'JO');
       expect(savedValue(_method, ''), _jordan);
+    });
+
+    // QA, 29 December 2026: Amman kept Umm al-Qura after a move from Makkah.
+    test('Makkah to Amman gives the times of a setup in Amman', () async {
+      Future<void> setUpAt(
+        ({double latitude, double longitude}) position,
+        String code,
+      ) async {
+        await SetupUserSettingUseCase.setLocation(
+          LocationModel(
+            countryCode: code,
+            country: code,
+            city: code,
+            subCity: '',
+            street: '',
+            latitude: position.latitude,
+            longitude: position.longitude,
+            thoroughfare: '',
+          ),
+        );
+        await SetupAccountBloc().accountSetUp;
+      }
+
+      List<Object?> shown() {
+        final times = PrayUsecase().getAllPrayTimeAsDateTimeForToday();
+        return [
+          savedValue(_method, ''),
+          savedValue(_madhab, ''),
+          savedValue(_latitudeRule, ''),
+          times.fajir,
+          times.sunrise,
+          times.dhuhr,
+          times.asr,
+          times.maghrib,
+          times.isha,
+        ];
+      }
+
+      await startWith({});
+      await setUpAt(ammanPosition, 'JO');
+      final setUpInAmman = shown();
+      await locator.reset();
+
+      await startWith({});
+      await setUpAt(makkahPosition, 'SA');
+      expect(savedValue(_method, ''), _ummAlQura);
+      location.here = makkahPosition;
+      await refresh();
+
+      await moveTo(ammanPosition, 'JO');
+
+      expect(shown(), setUpInAmman);
     });
 
     test('a country without settings keeps them, the next applies', () async {

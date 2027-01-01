@@ -1100,6 +1100,10 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   String get notificationSettingOther => 'إعدادات الإشعارات الأخرى';
 
   @override
+  String get notificationsOffWarning =>
+      'الإشعارات غير مسموح بها لهذا التطبيق، لذلك لن يصلك الأذان ولا التنبيهات.';
+
+  @override
   String get notificationSettingTodayAll => 'تعطيل جميع الإشعارات لهذا اليوم';
 
   @override
