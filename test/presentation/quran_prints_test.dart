@@ -75,6 +75,7 @@ class _Files extends DownloadFileUsecase {
     required Function(int receivedBytes, int totalBytes) progressCallback,
     required Function(String filePath) finishCallback,
     void Function()? errorCallback,
+    int? sizeBytes,
   }) async {
     started++;
     token = cancelToken;

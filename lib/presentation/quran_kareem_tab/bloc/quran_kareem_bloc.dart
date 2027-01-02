@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:islam_app/domain/usecase/load_file_from_document_usecase.dart';
+import 'package:islam_app/domain/usecase/mushaf_file.dart';
 import 'package:islam_app/domain/usecase/quran_referances_usecase.dart';
 import 'package:islam_app/my_app/locator.dart';
 import 'package:pdfx/pdfx.dart';
@@ -87,7 +88,8 @@ class QuranKareemBloc extends Bloc<QuranKareemEvent, QuranKareemState> {
     }
     final file = File(filePath);
 
-    if (file.existsSync()) {
+    // Half a download, as version 2.1.0 could leave, is never opened.
+    if (MushafFile.isWhole(file)) {
       debugPrint("file exists at: ${file.path}");
       final int intPageNumber = int.parse(pageNumber);
 
@@ -99,7 +101,7 @@ class QuranKareemBloc extends Bloc<QuranKareemEvent, QuranKareemState> {
       add(QuranKareemEvent.updateReadPDFFile(file.path));
       add(QuranKareemEvent.updatePageCount(intPageNumber));
     } else {
-      debugPrint("file does NOT exist at: ${file.path}");
+      debugPrint("no whole file at: ${file.path}");
     }
   }
 
