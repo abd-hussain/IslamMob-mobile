@@ -1,6 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:islam_app/domain/repository/local_notifications.dart';
 import 'package:islam_app/domain/usecase/open_mobile_setting_usecase.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
+import 'package:islam_app/my_app/locator.dart';
+import 'package:islam_app/presentation/inboarding/bloc/notification/notifications_bloc.dart';
 import 'package:islam_app/shared_widgets/custom_button.dart';
 import 'package:islam_app/shared_widgets/custom_text.dart';
 
@@ -8,7 +14,9 @@ import 'package:islam_app/shared_widgets/custom_text.dart';
 ///
 /// This widget shows information about why notification permissions should be allowed
 /// and provides options to either open app settings or skip the permission request.
-class NotificationNothavePermissionView extends StatelessWidget {
+/// On every return to the app it looks again, and moves on to the success view
+/// once notifications are on.
+class NotificationNothavePermissionView extends StatefulWidget {
   /// Callback function to be executed when the skip button is pressed.
   final Function() skipButton;
 
@@ -20,6 +28,38 @@ class NotificationNothavePermissionView extends StatelessWidget {
     super.key,
     required this.skipButton,
   });
+
+  @override
+  State<NotificationNothavePermissionView> createState() =>
+      _NotificationNothavePermissionViewState();
+}
+
+class _NotificationNothavePermissionViewState
+    extends State<NotificationNothavePermissionView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_look()));
+  }
+
+  Future<void> _look() async {
+    final allowed = await locator<LocalNotificationRepository>()
+        .areNotificationsAllowed();
+    if (!mounted || !allowed) return;
+    context.read<NotificationsBloc>().add(
+      const NotificationsEvent.changeNotificationStatus(
+        status: NotificationsProcessStateHavePermission(),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +97,7 @@ class NotificationNothavePermissionView extends StatelessWidget {
           title: localization.notNowNotifications,
           titleColor: const Color(0xff292929),
           color: Colors.grey,
-          onTap: skipButton,
+          onTap: widget.skipButton,
         ),
       ],
     );

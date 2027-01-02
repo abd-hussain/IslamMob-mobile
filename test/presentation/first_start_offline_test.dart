@@ -22,6 +22,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _Notifications extends LocalNotificationRepository {
   @override
   Future<void> initialize() async {}
+
+  @override
+  Future<bool> areNotificationsAllowed() async => true;
 }
 
 String _stored(String key) =>
