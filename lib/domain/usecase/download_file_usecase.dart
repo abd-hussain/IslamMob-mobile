@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:islam_app/domain/usecase/mushaf_file.dart';
 import 'package:logger_manager/logger_manager.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -26,12 +27,19 @@ import 'package:path_provider/path_provider.dart';
 class DownloadFileUsecase {
   final Dio _dio;
 
+  /// Whether a downloaded file opens. Tests replace it.
+  final Future<bool> Function(String path) _opens;
+
   /// A download fails when nothing arrives for [stall]; the whole file may take
   /// longer than that.
-  DownloadFileUsecase({Duration stall = const Duration(seconds: 30)})
-    : _dio = Dio(BaseOptions(connectTimeout: stall, receiveTimeout: stall));
+  DownloadFileUsecase({
+    Duration stall = const Duration(seconds: 30),
+    Future<bool> Function(String path) opens = MushafFile.opensAsPdf,
+  }) : _opens = opens,
+       _dio = Dio(BaseOptions(connectTimeout: stall, receiveTimeout: stall));
 
-  /// Starts downloading a file and provides progress and completion callbacks.
+  /// Starts downloading a Mushaf and provides progress and completion
+  /// callbacks. [sizeBytes] is the file's size, when the list gives it.
   Future<void> startDownloading({
     required String fileNameWithExtension,
     required String fileUrl,
@@ -39,11 +47,13 @@ class DownloadFileUsecase {
     required Function(int receivedBytes, int totalBytes) progressCallback,
     required Function(String filePath) finishCallback,
     void Function()? errorCallback,
+    int? sizeBytes,
   }) async {
     final filePath = await _getFilePath(fileNameWithExtension);
-    // The file gets its name only when it is whole, so half a Mushaf never
-    // counts as downloaded, even if the app is closed in the middle.
-    final File part = File('$filePath.part');
+    // The file gets its name only after it has passed, so half a Mushaf never
+    // counts as downloaded, even if the app is closed in the middle. A part
+    // left behind like that is written over by the next try.
+    final File part = File(MushafFile.partOf(filePath));
 
     try {
       await _dio.download(
@@ -52,7 +62,15 @@ class DownloadFileUsecase {
         cancelToken: cancelToken,
         onReceiveProgress: progressCallback,
       );
-      await part.rename(filePath);
+      final bool passed = await MushafFile.keep(
+        part,
+        filePath,
+        sizeBytes: sizeBytes,
+        opens: _opens,
+      );
+      if (!passed) {
+        throw const FileSystemException('The downloaded file is not complete');
+      }
       LoggerManagerBase.logInfo(message: 'Download Completed');
       finishCallback(filePath);
     } catch (e) {
@@ -99,18 +117,16 @@ class DownloadFileUsecase {
     return "${newDirectory.path}$filename";
   }
 
-  /// Checks if a file with the given name exists.
-  Future<bool> fileExists(String fileNameWithExtension) async {
-    final String filePath = await _getFilePath(fileNameWithExtension);
-    return File(filePath).existsSync();
-  }
+  /// Checks if a whole Mushaf with the given name is on the phone.
+  Future<bool> fileExists(String fileNameWithExtension) async =>
+      await fileSize(fileNameWithExtension) != null;
 
-  /// The size of the file in bytes, or null when it isn't there.
+  /// The size in bytes of the Mushaf, or null when there is no whole one.
   Future<int?> fileSize(String fileNameWithExtension) async {
     if (fileNameWithExtension.isEmpty) return null;
 
     final File file = File(await _getFilePath(fileNameWithExtension));
-    return file.existsSync() ? file.lengthSync() : null;
+    return MushafFile.isWhole(file) ? file.lengthSync() : null;
   }
 
   /// Deletes a file with the given name if it exists.

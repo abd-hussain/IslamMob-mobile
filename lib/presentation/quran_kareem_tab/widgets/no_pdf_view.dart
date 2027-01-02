@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:islam_app/domain/usecase/load_file_from_document_usecase.dart';
+import 'package:islam_app/domain/usecase/mushaf_file.dart';
 import 'package:islam_app/l10n/gen/app_localizations.dart';
 import 'package:islam_app/my_app/islam_mob_app/routes.dart';
 import 'package:islam_app/my_app/locator.dart';
@@ -99,10 +100,10 @@ class NoPDFView extends StatelessWidget {
     }
     final file = File(filePath);
 
-    if (file.existsSync() && context.mounted) {
+    if (MushafFile.isWhole(file) && context.mounted) {
       await context.read<QuranKareemBloc>().initialize();
     } else {
-      debugPrint("File does NOT exist at: ${file.path}");
+      debugPrint("No whole file at: ${file.path}");
     }
   }
 }
