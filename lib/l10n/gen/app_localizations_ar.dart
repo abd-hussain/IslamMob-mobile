@@ -9,7 +9,7 @@ class IslamMobLocalizationsAr extends IslamMobLocalizations {
   IslamMobLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'اسلام موب';
+  String get appName => 'إسلام موب';
 
   @override
   String get appshortdesc => 'لكل مسلم';
