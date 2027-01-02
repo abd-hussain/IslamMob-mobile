@@ -63,8 +63,13 @@ class NotificationIdleView extends StatelessWidget {
                 await FirebaseMessagesRepository.checkAndRequestPermission();
             await _initializeLocalNotifications();
 
-            // Update status based on permission result
-            final newStatus = hasPermission
+            // The request's answer can differ from the phone's own setting,
+            // which decides whether the adhan notification is shown.
+            final allowed = await locator<LocalNotificationRepository>()
+                .areNotificationsAllowed();
+
+            // Update status based on the phone's setting
+            final newStatus = allowed
                 ? const NotificationsProcessStateHavePermission()
                 : const NotificationsProcessStateNoPermission();
 
